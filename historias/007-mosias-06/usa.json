@@ -1,0 +1,31 @@
+{
+ "audio": "007_mosias-06-a-lista-de-nomes",
+ "personagens": [
+  "benjamim",
+  "mosias",
+  "zar1",
+  "zar2",
+  "zar3",
+  "zar4",
+  "zar5",
+  "zar6",
+  "zar7",
+  "zar8",
+  "crianca"
+ ],
+ "pecas": [
+  "fundo-zaraenla",
+  "fundo-palacio",
+  "fundo-jerusalem",
+  "torre",
+  "torre-grade",
+  "pergaminho",
+  "coroa",
+  "pedestal",
+  "enxada",
+  "broto",
+  "moeda-ouro",
+  "tenda-costas",
+  "tabuas"
+ ]
+}

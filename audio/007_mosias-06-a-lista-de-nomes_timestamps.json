@@ -1,0 +1,594 @@
+{
+ "timestamps": [
+  {
+   "word": "Quantos",
+   "start": 0.06,
+   "end": 0.44
+  },
+  {
+   "word": "nomes",
+   "start": 0.44,
+   "end": 1.0
+  },
+  {
+   "word": "cabem",
+   "start": 1.0,
+   "end": 1.32
+  },
+  {
+   "word": "numa",
+   "start": 1.32,
+   "end": 1.46
+  },
+  {
+   "word": "lista",
+   "start": 1.46,
+   "end": 1.82
+  },
+  {
+   "word": "só?",
+   "start": 1.82,
+   "end": 2.16
+  },
+  {
+   "word": "O",
+   "start": 2.863,
+   "end": 2.963
+  },
+  {
+   "word": "rei",
+   "start": 2.963,
+   "end": 3.203
+  },
+  {
+   "word": "Benjamim",
+   "start": 3.203,
+   "end": 3.703
+  },
+  {
+   "word": "manda",
+   "start": 3.703,
+   "end": 4.083
+  },
+  {
+   "word": "anotar",
+   "start": 4.083,
+   "end": 4.443
+  },
+  {
+   "word": "o",
+   "start": 4.443,
+   "end": 4.503
+  },
+  {
+   "word": "nome",
+   "start": 4.503,
+   "end": 4.743
+  },
+  {
+   "word": "de",
+   "start": 4.743,
+   "end": 4.923
+  },
+  {
+   "word": "cada",
+   "start": 4.923,
+   "end": 5.263
+  },
+  {
+   "word": "pessoa",
+   "start": 5.263,
+   "end": 5.843
+  },
+  {
+   "word": "que",
+   "start": 5.843,
+   "end": 6.043
+  },
+  {
+   "word": "fez",
+   "start": 6.043,
+   "end": 6.263
+  },
+  {
+   "word": "o",
+   "start": 6.263,
+   "end": 6.363
+  },
+  {
+   "word": "convênio.",
+   "start": 6.363,
+   "end": 6.863
+  },
+  {
+   "word": "E",
+   "start": 7.251,
+   "end": 7.451
+  },
+  {
+   "word": "entrou",
+   "start": 7.451,
+   "end": 7.811
+  },
+  {
+   "word": "quase",
+   "start": 7.811,
+   "end": 8.311
+  },
+  {
+   "word": "todo",
+   "start": 8.311,
+   "end": 8.731
+  },
+  {
+   "word": "mundo.",
+   "start": 8.731,
+   "end": 9.191
+  },
+  {
+   "word": "Só",
+   "start": 9.807,
+   "end": 9.967
+  },
+  {
+   "word": "as",
+   "start": 9.967,
+   "end": 10.087
+  },
+  {
+   "word": "crianças",
+   "start": 10.087,
+   "end": 10.347
+  },
+  {
+   "word": "pequenas",
+   "start": 10.347,
+   "end": 10.967
+  },
+  {
+   "word": "ficaram",
+   "start": 10.967,
+   "end": 11.387
+  },
+  {
+   "word": "de",
+   "start": 11.387,
+   "end": 11.487
+  },
+  {
+   "word": "fora.",
+   "start": 11.487,
+   "end": 11.807
+  },
+  {
+   "word": "Depois",
+   "start": 12.451,
+   "end": 12.691
+  },
+  {
+   "word": "disso,",
+   "start": 12.691,
+   "end": 13.151
+  },
+  {
+   "word": "Benjamim",
+   "start": 13.571,
+   "end": 14.031
+  },
+  {
+   "word": "consagra",
+   "start": 14.031,
+   "end": 14.751
+  },
+  {
+   "word": "o",
+   "start": 14.751,
+   "end": 14.851
+  },
+  {
+   "word": "filho:",
+   "start": 14.851,
+   "end": 15.131
+  },
+  {
+   "word": "Mosias",
+   "start": 15.751,
+   "end": 16.291
+  },
+  {
+   "word": "vira",
+   "start": 16.291,
+   "end": 16.711
+  },
+  {
+   "word": "rei",
+   "start": 16.711,
+   "end": 16.951
+  },
+  {
+   "word": "aos",
+   "start": 16.951,
+   "end": 17.111
+  },
+  {
+   "word": "trinta",
+   "start": 17.111,
+   "end": 17.611
+  },
+  {
+   "word": "anos.",
+   "start": 17.611,
+   "end": 18.011
+  },
+  {
+   "word": "Já",
+   "start": 18.6,
+   "end": 18.76
+  },
+  {
+   "word": "tinham",
+   "start": 18.76,
+   "end": 19.0
+  },
+  {
+   "word": "passado",
+   "start": 19.0,
+   "end": 19.38
+  },
+  {
+   "word": "quase",
+   "start": 19.38,
+   "end": 19.78
+  },
+  {
+   "word": "quinhentos",
+   "start": 19.78,
+   "end": 20.54
+  },
+  {
+   "word": "anos",
+   "start": 20.54,
+   "end": 21.1
+  },
+  {
+   "word": "desde",
+   "start": 21.1,
+   "end": 21.5
+  },
+  {
+   "word": "que",
+   "start": 21.5,
+   "end": 21.78
+  },
+  {
+   "word": "Leí",
+   "start": 21.78,
+   "end": 22.08
+  },
+  {
+   "word": "saiu",
+   "start": 22.08,
+   "end": 22.46
+  },
+  {
+   "word": "de",
+   "start": 22.46,
+   "end": 22.58
+  },
+  {
+   "word": "Jerusalém.",
+   "start": 22.58,
+   "end": 23.24
+  },
+  {
+   "word": "O",
+   "start": 24.168,
+   "end": 24.308
+  },
+  {
+   "word": "rei",
+   "start": 24.308,
+   "end": 24.588
+  },
+  {
+   "word": "escolhe",
+   "start": 24.588,
+   "end": 25.008
+  },
+  {
+   "word": "também",
+   "start": 25.008,
+   "end": 25.348
+  },
+  {
+   "word": "sacerdotes",
+   "start": 25.348,
+   "end": 26.288
+  },
+  {
+   "word": "pra",
+   "start": 26.288,
+   "end": 26.528
+  },
+  {
+   "word": "ensinar",
+   "start": 26.528,
+   "end": 26.928
+  },
+  {
+   "word": "o",
+   "start": 26.928,
+   "end": 27.068
+  },
+  {
+   "word": "povo.",
+   "start": 27.068,
+   "end": 27.348
+  },
+  {
+   "word": "Aí",
+   "start": 27.92,
+   "end": 28.28
+  },
+  {
+   "word": "cada",
+   "start": 28.52,
+   "end": 28.76
+  },
+  {
+   "word": "família",
+   "start": 28.76,
+   "end": 29.28
+  },
+  {
+   "word": "pega",
+   "start": 29.28,
+   "end": 29.54
+  },
+  {
+   "word": "suas",
+   "start": 29.7,
+   "end": 29.8
+  },
+  {
+   "word": "coisas",
+   "start": 29.8,
+   "end": 30.28
+  },
+  {
+   "word": "e",
+   "start": 30.28,
+   "end": 30.64
+  },
+  {
+   "word": "volta",
+   "start": 30.64,
+   "end": 30.9
+  },
+  {
+   "word": "pra",
+   "start": 30.9,
+   "end": 31.1
+  },
+  {
+   "word": "casa.",
+   "start": 31.1,
+   "end": 31.4
+  },
+  {
+   "word": "Três",
+   "start": 32.205,
+   "end": 32.565
+  },
+  {
+   "word": "anos",
+   "start": 32.565,
+   "end": 32.745
+  },
+  {
+   "word": "depois,",
+   "start": 32.745,
+   "end": 33.205
+  },
+  {
+   "word": "o",
+   "start": 33.625,
+   "end": 33.785
+  },
+  {
+   "word": "velho",
+   "start": 33.785,
+   "end": 34.165
+  },
+  {
+   "word": "rei",
+   "start": 34.165,
+   "end": 34.465
+  },
+  {
+   "word": "Benjamim",
+   "start": 34.465,
+   "end": 34.945
+  },
+  {
+   "word": "morre.",
+   "start": 34.945,
+   "end": 35.525
+  },
+  {
+   "word": "E",
+   "start": 35.968,
+   "end": 36.088
+  },
+  {
+   "word": "Mosias?",
+   "start": 36.088,
+   "end": 36.448
+  },
+  {
+   "word": "Segue",
+   "start": 37.079,
+   "end": 37.499
+  },
+  {
+   "word": "o",
+   "start": 37.499,
+   "end": 37.619
+  },
+  {
+   "word": "Senhor",
+   "start": 37.619,
+   "end": 37.879
+  },
+  {
+   "word": "em",
+   "start": 37.879,
+   "end": 38.179
+  },
+  {
+   "word": "tudo.",
+   "start": 38.179,
+   "end": 38.559
+  },
+  {
+   "word": "Pede",
+   "start": 39.116,
+   "end": 39.476
+  },
+  {
+   "word": "que",
+   "start": 39.476,
+   "end": 39.596
+  },
+  {
+   "word": "todo",
+   "start": 39.596,
+   "end": 39.896
+  },
+  {
+   "word": "mundo",
+   "start": 39.896,
+   "end": 40.276
+  },
+  {
+   "word": "cuide",
+   "start": 40.276,
+   "end": 40.716
+  },
+  {
+   "word": "da",
+   "start": 40.716,
+   "end": 40.836
+  },
+  {
+   "word": "terra…",
+   "start": 40.836,
+   "end": 41.256
+  },
+  {
+   "word": "e",
+   "start": 41.667,
+   "end": 41.74
+  },
+  {
+   "word": "vai",
+   "start": 41.74,
+   "end": 41.88
+  },
+  {
+   "word": "lavrar",
+   "start": 41.88,
+   "end": 42.22
+  },
+  {
+   "word": "junto,",
+   "start": 42.22,
+   "end": 42.58
+  },
+  {
+   "word": "pra",
+   "start": 42.58,
+   "end": 42.98
+  },
+  {
+   "word": "não",
+   "start": 42.98,
+   "end": 43.1
+  },
+  {
+   "word": "pesar",
+   "start": 43.1,
+   "end": 43.46
+  },
+  {
+   "word": "no",
+   "start": 43.46,
+   "end": 43.58
+  },
+  {
+   "word": "bolso",
+   "start": 43.58,
+   "end": 43.9
+  },
+  {
+   "word": "de",
+   "start": 43.9,
+   "end": 44.04
+  },
+  {
+   "word": "ninguém.",
+   "start": 44.04,
+   "end": 44.32
+  },
+  {
+   "word": "O",
+   "start": 44.977,
+   "end": 45.037
+  },
+  {
+   "word": "resultado?",
+   "start": 45.037,
+   "end": 45.457
+  },
+  {
+   "word": "Três",
+   "start": 46.118,
+   "end": 46.48
+  },
+  {
+   "word": "anos",
+   "start": 46.48,
+   "end": 46.8
+  },
+  {
+   "word": "sem",
+   "start": 46.8,
+   "end": 47.06
+  },
+  {
+   "word": "uma",
+   "start": 47.06,
+   "end": 47.4
+  },
+  {
+   "word": "briga",
+   "start": 47.4,
+   "end": 47.84
+  },
+  {
+   "word": "sequer",
+   "start": 47.84,
+   "end": 48.46
+  },
+  {
+   "word": "em",
+   "start": 48.46,
+   "end": 48.54
+  },
+  {
+   "word": "Zaraenla.",
+   "start": 48.54,
+   "end": 49.2
+  }
+ ]
+}

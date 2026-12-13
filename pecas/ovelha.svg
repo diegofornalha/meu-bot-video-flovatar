@@ -1,0 +1,15 @@
+<g id="ovelha">
+<ellipse cx="1500" cy="2690" rx="420" ry="46" opacity=".22"/>
+<g fill="#6b5a4e" stroke="#000" stroke-width="15" stroke-linejoin="round">
+<rect x="1280" y="2420" width="78" height="250" rx="34"/><rect x="1430" y="2420" width="78" height="250" rx="34"/>
+<rect x="1620" y="2420" width="78" height="250" rx="34"/><rect x="1770" y="2420" width="78" height="250" rx="34"/>
+</g>
+<path d="M1230,2300q-60,-170 110,-200q40,-150 220,-120q130,-130 290,-10q190,-40 180,150q120,90 10,230q-100,100 -400,96q-330,-4 -410,-146Z" fill="#f4f1e6" stroke="#000" stroke-width="16" stroke-linejoin="round"/>
+<g fill="none" stroke="#000" stroke-width="10" opacity=".45">
+<path d="M1360,2170q60,-50 130,-10"/><path d="M1580,2140q70,-50 140,-6"/><path d="M1480,2320q70,-50 140,-6"/>
+</g>
+<path d="M1138,2256q-110,-30 -96,-150q10,-96 110,-110q120,-16 160,80q40,100 -40,160q-60,44 -134,20Z" fill="#3f3a35" stroke="#000" stroke-width="16" stroke-linejoin="round"/>
+<circle cx="1110" cy="2160" r="26" fill="#fff" stroke="#000" stroke-width="12"/><circle cx="1114" cy="2166" r="11" fill="#000"/>
+<path d="M1046,2246q-56,24 -74,-20q-16,-44 36,-60Z" fill="#3f3a35" stroke="#000" stroke-width="14" stroke-linejoin="round"/>
+<path d="M1226,2044q-70,-70 -14,-120q50,-44 96,26Z" fill="#3f3a35" stroke="#000" stroke-width="14" stroke-linejoin="round"/>
+</g>

@@ -1,0 +1,8 @@
+<g id="cama-fundo">
+<ellipse cx="1500" cy="2700" rx="720" ry="44" opacity=".27"/>
+<g stroke="#000" stroke-width="13" stroke-linejoin="round" stroke-linecap="round">
+<rect x="820" y="2060" width="90" height="630" rx="18" fill="#8a5a33"/><rect x="2090" y="2330" width="80" height="360" rx="18" fill="#8a5a33"/>
+<rect x="880" y="2360" width="1240" height="150" fill="#efe3c8"/>
+<path d="M930,2370C930,2260,1010,2230,1160,2230C1330,2230,1420,2270,1420,2370Z" fill="#fff"/>
+</g>
+</g>

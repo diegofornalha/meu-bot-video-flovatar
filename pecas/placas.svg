@@ -1,0 +1,17 @@
+<g id="placas">
+<ellipse cx="1500" cy="2690" rx="460" ry="40" opacity=".27"/>
+<g stroke="#000" stroke-width="13" stroke-linejoin="round" stroke-linecap="round">
+<rect x="1186" y="2196" width="740" height="490" rx="26" fill="#a9741f"/>
+<rect x="1164" y="2174" width="740" height="490" rx="26" fill="#bf8a2a"/>
+<rect x="1142" y="2152" width="740" height="490" rx="26" fill="#cf9a36"/>
+<rect x="1120" y="2130" width="740" height="490" rx="26" fill="#e0ad47"/>
+<path d="M1120,2156a26,26 0 0 1 26,-26h300l-250,490h-50a26,26 0 0 1 -26,-26Z" fill="#fff" stroke="none" opacity=".2"/>
+<g stroke="#8a5a14" stroke-width="11" fill="none">
+<path d="M1290,2215h190M1520,2215h110M1670,2215h120"/><path d="M1290,2285h90M1420,2285h230M1690,2285h100"/>
+<path d="M1290,2355h260M1590,2355h200"/><path d="M1290,2425h140M1470,2425h90M1600,2425h190"/>
+<path d="M1290,2495h210M1540,2495h250"/><path d="M1290,2560h120M1450,2560h180"/>
+</g>
+<g fill="none" stroke-width="30" stroke="#000"><ellipse cx="1126" cy="2240" rx="62" ry="44"/><ellipse cx="1126" cy="2385" rx="62" ry="44"/><ellipse cx="1126" cy="2530" rx="62" ry="44"/></g>
+<g fill="none" stroke-width="12" stroke="#f3d27a"><ellipse cx="1126" cy="2240" rx="62" ry="44"/><ellipse cx="1126" cy="2385" rx="62" ry="44"/><ellipse cx="1126" cy="2530" rx="62" ry="44"/></g>
+</g>
+</g>

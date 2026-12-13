@@ -1,0 +1,9 @@
+<g id="coroa">
+<g stroke="#000" stroke-width="13" stroke-linejoin="round">
+<path d="M1230,2560L1190,2300L1345,2430L1500,2240L1655,2430L1810,2300L1770,2560Z" fill="#f3c300"/>
+<path d="M1500,2240L1655,2430L1810,2300L1770,2560H1500Z" stroke="none" opacity=".12"/>
+<rect x="1215" y="2550" width="570" height="140" rx="22" fill="#e2b93b"/>
+<circle cx="1500" cy="2620" r="34" fill="#d1332e" stroke-width="9"/><circle cx="1340" cy="2620" r="24" fill="#3f6fb5" stroke-width="9"/><circle cx="1660" cy="2620" r="24" fill="#3f6fb5" stroke-width="9"/>
+<circle cx="1190" cy="2296" r="30" fill="#fff3b8" stroke-width="9"/><circle cx="1500" cy="2236" r="30" fill="#fff3b8" stroke-width="9"/><circle cx="1810" cy="2296" r="30" fill="#fff3b8" stroke-width="9"/>
+</g>
+</g>

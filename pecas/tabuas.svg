@@ -1,0 +1,8 @@
+<g id="tabuas">
+<ellipse cx="1500" cy="2696" rx="330" ry="30" opacity=".27"/>
+<g stroke="#000" stroke-width="13" stroke-linejoin="round" stroke-linecap="round">
+<path d="M1190,2690V2330a150,150 0 0 1 300,0V2690Z" fill="#c9c3b4"/><path d="M1510,2690V2330a150,150 0 0 1 300,0V2690Z" fill="#c9c3b4"/>
+<path d="M1700,2200a150,150 0 0 1 110,130V2690h-70V2330a150,150 0 0 0 -40,-130Z" stroke="none" opacity=".14"/>
+<path d="M1250,2350h180M1250,2420h180M1250,2490h140M1250,2560h180M1250,2630h120M1570,2350h180M1570,2420h140M1570,2490h180M1570,2560h180M1570,2630h130" fill="none" stroke="#7d776a" stroke-width="12"/>
+</g>
+</g>

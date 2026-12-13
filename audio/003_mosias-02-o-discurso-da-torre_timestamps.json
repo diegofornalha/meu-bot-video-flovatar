@@ -1,0 +1,694 @@
+{
+ "timestamps": [
+  {
+   "word": "Como",
+   "start": 0.04,
+   "end": 0.22
+  },
+  {
+   "word": "falar",
+   "start": 0.22,
+   "end": 0.6
+  },
+  {
+   "word": "pra",
+   "start": 0.6,
+   "end": 0.84
+  },
+  {
+   "word": "uma",
+   "start": 0.84,
+   "end": 0.96
+  },
+  {
+   "word": "multidão",
+   "start": 0.96,
+   "end": 1.52
+  },
+  {
+   "word": "inteira…",
+   "start": 1.52,
+   "end": 2.24
+  },
+  {
+   "word": "sem",
+   "start": 2.648,
+   "end": 2.948
+  },
+  {
+   "word": "microfone?",
+   "start": 2.948,
+   "end": 3.688
+  },
+  {
+   "word": "Mosias",
+   "start": 4.4,
+   "end": 4.84
+  },
+  {
+   "word": "chama",
+   "start": 4.84,
+   "end": 5.22
+  },
+  {
+   "word": "o",
+   "start": 5.22,
+   "end": 5.4
+  },
+  {
+   "word": "povo,",
+   "start": 5.4,
+   "end": 5.78
+  },
+  {
+   "word": "e",
+   "start": 5.78,
+   "end": 6.14
+  },
+  {
+   "word": "vem",
+   "start": 6.14,
+   "end": 6.26
+  },
+  {
+   "word": "gente",
+   "start": 6.26,
+   "end": 6.58
+  },
+  {
+   "word": "de",
+   "start": 6.58,
+   "end": 6.78
+  },
+  {
+   "word": "todo",
+   "start": 6.78,
+   "end": 7.14
+  },
+  {
+   "word": "lado.",
+   "start": 7.14,
+   "end": 7.54
+  },
+  {
+   "word": "Cada",
+   "start": 8.045,
+   "end": 8.305
+  },
+  {
+   "word": "família",
+   "start": 8.305,
+   "end": 8.845
+  },
+  {
+   "word": "arma",
+   "start": 8.845,
+   "end": 9.245
+  },
+  {
+   "word": "sua",
+   "start": 9.245,
+   "end": 9.445
+  },
+  {
+   "word": "tenda",
+   "start": 9.445,
+   "end": 9.945
+  },
+  {
+   "word": "com",
+   "start": 9.945,
+   "end": 10.085
+  },
+  {
+   "word": "a",
+   "start": 10.085,
+   "end": 10.165
+  },
+  {
+   "word": "porta",
+   "start": 10.165,
+   "end": 10.465
+  },
+  {
+   "word": "virada",
+   "start": 10.465,
+   "end": 11.005
+  },
+  {
+   "word": "pro",
+   "start": 11.005,
+   "end": 11.225
+  },
+  {
+   "word": "templo.",
+   "start": 11.225,
+   "end": 11.705
+  },
+  {
+   "word": "Só",
+   "start": 12.091,
+   "end": 12.231
+  },
+  {
+   "word": "que",
+   "start": 12.231,
+   "end": 12.351
+  },
+  {
+   "word": "é",
+   "start": 12.351,
+   "end": 12.411
+  },
+  {
+   "word": "tanta",
+   "start": 12.411,
+   "end": 12.771
+  },
+  {
+   "word": "gente",
+   "start": 12.771,
+   "end": 13.231
+  },
+  {
+   "word": "que",
+   "start": 13.231,
+   "end": 13.491
+  },
+  {
+   "word": "não",
+   "start": 13.491,
+   "end": 13.611
+  },
+  {
+   "word": "cabe!",
+   "start": 13.611,
+   "end": 14.111
+  },
+  {
+   "word": "Então",
+   "start": 14.624,
+   "end": 14.984
+  },
+  {
+   "word": "o",
+   "start": 15.164,
+   "end": 15.264
+  },
+  {
+   "word": "rei",
+   "start": 15.264,
+   "end": 15.524
+  },
+  {
+   "word": "Benjamim",
+   "start": 15.524,
+   "end": 16.024
+  },
+  {
+   "word": "manda",
+   "start": 16.024,
+   "end": 16.364
+  },
+  {
+   "word": "construir",
+   "start": 16.364,
+   "end": 16.784
+  },
+  {
+   "word": "uma",
+   "start": 16.784,
+   "end": 17.064
+  },
+  {
+   "word": "torre.",
+   "start": 17.064,
+   "end": 17.624
+  },
+  {
+   "word": "E",
+   "start": 18.016,
+   "end": 18.136
+  },
+  {
+   "word": "quem",
+   "start": 18.136,
+   "end": 18.256
+  },
+  {
+   "word": "fica",
+   "start": 18.256,
+   "end": 18.516
+  },
+  {
+   "word": "longe",
+   "start": 18.516,
+   "end": 18.856
+  },
+  {
+   "word": "demais",
+   "start": 18.856,
+   "end": 19.376
+  },
+  {
+   "word": "recebe",
+   "start": 19.376,
+   "end": 20.136
+  },
+  {
+   "word": "o",
+   "start": 20.136,
+   "end": 20.156
+  },
+  {
+   "word": "discurso",
+   "start": 20.156,
+   "end": 20.716
+  },
+  {
+   "word": "por",
+   "start": 20.716,
+   "end": 20.896
+  },
+  {
+   "word": "escrito.",
+   "start": 20.896,
+   "end": 21.296
+  },
+  {
+   "word": "Lá",
+   "start": 21.919,
+   "end": 22.199
+  },
+  {
+   "word": "do",
+   "start": 22.199,
+   "end": 22.319
+  },
+  {
+   "word": "alto,",
+   "start": 22.319,
+   "end": 22.699
+  },
+  {
+   "word": "ele",
+   "start": 23.039,
+   "end": 23.239
+  },
+  {
+   "word": "abre",
+   "start": 23.239,
+   "end": 23.579
+  },
+  {
+   "word": "o",
+   "start": 23.579,
+   "end": 23.719
+  },
+  {
+   "word": "coração.",
+   "start": 23.719,
+   "end": 23.999
+  },
+  {
+   "word": "Diz",
+   "start": 25.193,
+   "end": 25.493
+  },
+  {
+   "word": "que",
+   "start": 25.493,
+   "end": 25.613
+  },
+  {
+   "word": "não",
+   "start": 25.613,
+   "end": 25.733
+  },
+  {
+   "word": "é",
+   "start": 25.733,
+   "end": 25.853
+  },
+  {
+   "word": "melhor",
+   "start": 25.853,
+   "end": 26.153
+  },
+  {
+   "word": "que",
+   "start": 26.153,
+   "end": 26.333
+  },
+  {
+   "word": "ninguém,",
+   "start": 26.333,
+   "end": 26.713
+  },
+  {
+   "word": "que",
+   "start": 27.093,
+   "end": 27.353
+  },
+  {
+   "word": "nunca",
+   "start": 27.353,
+   "end": 27.713
+  },
+  {
+   "word": "cobrou",
+   "start": 27.713,
+   "end": 28.173
+  },
+  {
+   "word": "ouro",
+   "start": 28.173,
+   "end": 28.613
+  },
+  {
+   "word": "nem",
+   "start": 28.613,
+   "end": 28.833
+  },
+  {
+   "word": "prata",
+   "start": 28.833,
+   "end": 29.213
+  },
+  {
+   "word": "do",
+   "start": 29.213,
+   "end": 29.413
+  },
+  {
+   "word": "povo,",
+   "start": 29.413,
+   "end": 29.833
+  },
+  {
+   "word": "e",
+   "start": 29.833,
+   "end": 30.313
+  },
+  {
+   "word": "que",
+   "start": 30.313,
+   "end": 30.413
+  },
+  {
+   "word": "sempre",
+   "start": 30.413,
+   "end": 30.813
+  },
+  {
+   "word": "trabalhou",
+   "start": 30.813,
+   "end": 31.393
+  },
+  {
+   "word": "com",
+   "start": 31.393,
+   "end": 31.553
+  },
+  {
+   "word": "as",
+   "start": 31.553,
+   "end": 31.693
+  },
+  {
+   "word": "próprias",
+   "start": 31.693,
+   "end": 32.093
+  },
+  {
+   "word": "mãos.",
+   "start": 32.093,
+   "end": 32.613
+  },
+  {
+   "word": "E",
+   "start": 33.098,
+   "end": 33.218
+  },
+  {
+   "word": "ensina",
+   "start": 33.218,
+   "end": 33.558
+  },
+  {
+   "word": "uma",
+   "start": 33.558,
+   "end": 33.738
+  },
+  {
+   "word": "frase",
+   "start": 33.738,
+   "end": 34.178
+  },
+  {
+   "word": "que",
+   "start": 34.178,
+   "end": 34.338
+  },
+  {
+   "word": "ficou",
+   "start": 34.338,
+   "end": 34.598
+  },
+  {
+   "word": "famosa:",
+   "start": 34.598,
+   "end": 35.258
+  },
+  {
+   "word": "quem",
+   "start": 35.258,
+   "end": 35.978
+  },
+  {
+   "word": "serve",
+   "start": 35.978,
+   "end": 36.378
+  },
+  {
+   "word": "o",
+   "start": 36.378,
+   "end": 36.538
+  },
+  {
+   "word": "próximo",
+   "start": 36.538,
+   "end": 37.038
+  },
+  {
+   "word": "está",
+   "start": 37.038,
+   "end": 37.458
+  },
+  {
+   "word": "servindo",
+   "start": 37.458,
+   "end": 37.998
+  },
+  {
+   "word": "a",
+   "start": 37.998,
+   "end": 38.158
+  },
+  {
+   "word": "Deus.",
+   "start": 38.158,
+   "end": 38.338
+  },
+  {
+   "word": "Lembra",
+   "start": 39.051,
+   "end": 39.351
+  },
+  {
+   "word": "que",
+   "start": 39.351,
+   "end": 39.491
+  },
+  {
+   "word": "tudo",
+   "start": 39.491,
+   "end": 39.811
+  },
+  {
+   "word": "vem",
+   "start": 39.811,
+   "end": 40.111
+  },
+  {
+   "word": "de",
+   "start": 40.111,
+   "end": 40.231
+  },
+  {
+   "word": "Deus,",
+   "start": 40.231,
+   "end": 40.531
+  },
+  {
+   "word": "até",
+   "start": 40.871,
+   "end": 41.111
+  },
+  {
+   "word": "o",
+   "start": 41.111,
+   "end": 41.331
+  },
+  {
+   "word": "ar",
+   "start": 41.331,
+   "end": 41.511
+  },
+  {
+   "word": "que",
+   "start": 41.511,
+   "end": 41.651
+  },
+  {
+   "word": "a",
+   "start": 41.651,
+   "end": 41.691
+  },
+  {
+   "word": "gente",
+   "start": 41.691,
+   "end": 41.831
+  },
+  {
+   "word": "respira.",
+   "start": 41.831,
+   "end": 42.491
+  },
+  {
+   "word": "E",
+   "start": 42.94,
+   "end": 43.06
+  },
+  {
+   "word": "o",
+   "start": 43.06,
+   "end": 43.12
+  },
+  {
+   "word": "que",
+   "start": 43.12,
+   "end": 43.22
+  },
+  {
+   "word": "Ele",
+   "start": 43.22,
+   "end": 43.34
+  },
+  {
+   "word": "pede",
+   "start": 43.34,
+   "end": 43.64
+  },
+  {
+   "word": "em",
+   "start": 43.64,
+   "end": 43.72
+  },
+  {
+   "word": "troca?",
+   "start": 43.72,
+   "end": 44.14
+  },
+  {
+   "word": "Só",
+   "start": 44.575,
+   "end": 44.855
+  },
+  {
+   "word": "guardar",
+   "start": 44.855,
+   "end": 45.355
+  },
+  {
+   "word": "os",
+   "start": 45.355,
+   "end": 45.455
+  },
+  {
+   "word": "mandamentos.",
+   "start": 45.455,
+   "end": 46.035
+  },
+  {
+   "word": "Por",
+   "start": 46.743,
+   "end": 46.863
+  },
+  {
+   "word": "fim,",
+   "start": 46.863,
+   "end": 47.143
+  },
+  {
+   "word": "Benjamim",
+   "start": 47.443,
+   "end": 47.983
+  },
+  {
+   "word": "apresenta",
+   "start": 47.983,
+   "end": 48.483
+  },
+  {
+   "word": "Mosias,",
+   "start": 48.483,
+   "end": 49.163
+  },
+  {
+   "word": "o",
+   "start": 49.483,
+   "end": 49.543
+  },
+  {
+   "word": "novo",
+   "start": 49.543,
+   "end": 49.883
+  },
+  {
+   "word": "rei.",
+   "start": 49.883,
+   "end": 50.323
+  },
+  {
+   "word": "Mas",
+   "start": 50.854,
+   "end": 51.154
+  },
+  {
+   "word": "o",
+   "start": 51.154,
+   "end": 51.294
+  },
+  {
+   "word": "discurso",
+   "start": 51.294,
+   "end": 51.854
+  },
+  {
+   "word": "ainda",
+   "start": 51.854,
+   "end": 52.034
+  },
+  {
+   "word": "não",
+   "start": 52.034,
+   "end": 52.494
+  },
+  {
+   "word": "acabou…",
+   "start": 52.494,
+   "end": 52.834
+  }
+ ]
+}

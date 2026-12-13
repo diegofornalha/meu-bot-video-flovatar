@@ -1,0 +1,12 @@
+<g id="tenda">
+<ellipse cx="1500" cy="2700" rx="900" ry="56" opacity=".27"/>
+<path d="M700,2690L1420,1560Q1500,1500,1580,1560L2300,2690Z" fill="#ead8a8" stroke="#000" stroke-width="13" stroke-linejoin="round"/>
+<path d="M840,2470L2160,2470L2102,2380L897,2380Z" fill="#b5523b" stroke="#000" stroke-width="11" stroke-linejoin="round"/>
+<path d="M1089,2080L1911,2080L1860,2000L1140,2000Z" fill="#b5523b" stroke="#000" stroke-width="11" stroke-linejoin="round"/>
+<path d="M700,2690L1420,1560Q1460,1530,1500,1528L1500,1900L1130,2690Z" opacity=".14"/>
+<path d="M1260,2690L1500,1900L1740,2690Z" fill="#3a2630" stroke="#000" stroke-width="13" stroke-linejoin="round"/>
+<path d="M1500,1900Q1330,2300,1130,2690L1260,2690Z" fill="#d6bf88" stroke="#000" stroke-width="13" stroke-linejoin="round"/>
+<path d="M1500,1900Q1670,2300,1870,2690L1740,2690Z" fill="#d6bf88" stroke="#000" stroke-width="13" stroke-linejoin="round"/>
+<line x1="1500" y1="1530" x2="1500" y2="1370" stroke="#000" stroke-width="13" stroke-linecap="round"/>
+<path d="M1500,1375L1660,1420L1500,1470Z" fill="#e23fd9" stroke="#000" stroke-width="11" stroke-linejoin="round"/>
+</g>

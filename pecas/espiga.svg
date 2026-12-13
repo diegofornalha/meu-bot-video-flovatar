@@ -1,0 +1,10 @@
+<g id="espiga">
+<ellipse cx="1500" cy="2690" rx="300" ry="38" opacity=".22"/>
+<path d="M1500,1880q230,150 230,440q0,290 -230,370q-230,-80 -230,-370q0,-290 230,-440Z" fill="#f6c93f" stroke="#000" stroke-width="16" stroke-linejoin="round"/>
+<g stroke="#000" stroke-width="9" opacity=".65" fill="none">
+<path d="M1500,1960L1500,2670"/><path d="M1390,2030L1390,2600"/><path d="M1610,2030L1610,2600"/><path d="M1300,2180L1300,2500"/><path d="M1700,2180L1700,2500"/>
+<path d="M1280,2120q220,-60 440,0"/><path d="M1272,2290q228,-60 456,0"/><path d="M1290,2460q210,-60 420,0"/>
+</g>
+<path d="M1270,2200q-260,-120 -300,-420q250,30 330,300Z" fill="#7fae52" stroke="#000" stroke-width="16" stroke-linejoin="round"/>
+<path d="M1730,2240q270,-100 330,-400q-250,10 -350,280Z" fill="#8cbb5c" stroke="#000" stroke-width="16" stroke-linejoin="round"/>
+</g>

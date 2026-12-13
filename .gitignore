@@ -1,0 +1,19 @@
+# catálogo baixado do site e folhas de estudo (dezenas de MB; refaz com ferramentas/catalogo.mjs)
+referencia/
+# gerado pelo montar e pelo render
+historias/*/pecas.json
+historias/*/tempos.json
+historias/*/flov.js
+historias/*/index.html
+historias/*/fontes/
+historias/*/out/
+historias/*/stills/
+saida/
+.DS_Store
+__pycache__/
+
+# narrações (voz de terceiros, plano gratuito do json2video): fora do repo público
+audio/*.mp3
+audio/antigos/
+*.antes
+historias/*/*.ttf

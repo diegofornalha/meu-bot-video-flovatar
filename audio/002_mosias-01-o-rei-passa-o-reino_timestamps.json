@@ -1,0 +1,619 @@
+{
+ "timestamps": [
+  {
+   "word": "Imagina",
+   "start": 0.0,
+   "end": 0.54
+  },
+  {
+   "word": "ganhar",
+   "start": 0.54,
+   "end": 0.8
+  },
+  {
+   "word": "do",
+   "start": 0.8,
+   "end": 1.0
+  },
+  {
+   "word": "seu",
+   "start": 1.0,
+   "end": 1.16
+  },
+  {
+   "word": "pai",
+   "start": 1.16,
+   "end": 1.48
+  },
+  {
+   "word": "uma",
+   "start": 1.48,
+   "end": 1.68
+  },
+  {
+   "word": "espada,",
+   "start": 1.68,
+   "end": 2.46
+  },
+  {
+   "word": "uma",
+   "start": 2.84,
+   "end": 2.96
+  },
+  {
+   "word": "bússola",
+   "start": 2.96,
+   "end": 3.64
+  },
+  {
+   "word": "misteriosa…",
+   "start": 3.64,
+   "end": 4.5
+  },
+  {
+   "word": "e",
+   "start": 4.5,
+   "end": 5.24
+  },
+  {
+   "word": "um",
+   "start": 5.24,
+   "end": 5.38
+  },
+  {
+   "word": "reino",
+   "start": 5.38,
+   "end": 5.84
+  },
+  {
+   "word": "inteiro!",
+   "start": 5.84,
+   "end": 6.38
+  },
+  {
+   "word": "Zaraenla.",
+   "start": 6.71,
+   "end": 7.78
+  },
+  {
+   "word": "Depois",
+   "start": 8.05,
+   "end": 8.61
+  },
+  {
+   "word": "de",
+   "start": 8.61,
+   "end": 8.87
+  },
+  {
+   "word": "muita",
+   "start": 8.87,
+   "end": 9.31
+  },
+  {
+   "word": "confusão,",
+   "start": 9.31,
+   "end": 10.03
+  },
+  {
+   "word": "o",
+   "start": 10.47,
+   "end": 10.557
+  },
+  {
+   "word": "rei",
+   "start": 10.557,
+   "end": 10.73
+  },
+  {
+   "word": "Benjamim",
+   "start": 10.73,
+   "end": 11.15
+  },
+  {
+   "word": "finalmente",
+   "start": 11.15,
+   "end": 11.93
+  },
+  {
+   "word": "vive",
+   "start": 11.93,
+   "end": 12.33
+  },
+  {
+   "word": "em",
+   "start": 12.33,
+   "end": 12.51
+  },
+  {
+   "word": "paz.",
+   "start": 12.51,
+   "end": 12.75
+  },
+  {
+   "word": "Ele",
+   "start": 13.13,
+   "end": 13.65
+  },
+  {
+   "word": "tem",
+   "start": 13.65,
+   "end": 13.83
+  },
+  {
+   "word": "três",
+   "start": 13.83,
+   "end": 14.19
+  },
+  {
+   "word": "filhos:",
+   "start": 14.19,
+   "end": 14.77
+  },
+  {
+   "word": "Mosias,",
+   "start": 15.09,
+   "end": 15.67
+  },
+  {
+   "word": "Helorum",
+   "start": 16.15,
+   "end": 16.51
+  },
+  {
+   "word": "e",
+   "start": 16.51,
+   "end": 16.99
+  },
+  {
+   "word": "Helamã.",
+   "start": 16.99,
+   "end": 17.45
+  },
+  {
+   "word": "E",
+   "start": 17.96,
+   "end": 18.12
+  },
+  {
+   "word": "ensina",
+   "start": 18.12,
+   "end": 18.46
+  },
+  {
+   "word": "tudo",
+   "start": 18.46,
+   "end": 18.94
+  },
+  {
+   "word": "pra",
+   "start": 18.94,
+   "end": 19.22
+  },
+  {
+   "word": "eles,",
+   "start": 19.22,
+   "end": 19.5
+  },
+  {
+   "word": "principalmente",
+   "start": 19.94,
+   "end": 20.56
+  },
+  {
+   "word": "sobre",
+   "start": 20.56,
+   "end": 21.06
+  },
+  {
+   "word": "as",
+   "start": 21.06,
+   "end": 21.24
+  },
+  {
+   "word": "placas",
+   "start": 21.24,
+   "end": 21.68
+  },
+  {
+   "word": "de",
+   "start": 21.68,
+   "end": 21.78
+  },
+  {
+   "word": "latão.",
+   "start": 21.78,
+   "end": 22.18
+  },
+  {
+   "word": "Sem",
+   "start": 22.44,
+   "end": 23.02
+  },
+  {
+   "word": "esses",
+   "start": 23.02,
+   "end": 23.22
+  },
+  {
+   "word": "registros,",
+   "start": 23.22,
+   "end": 23.98
+  },
+  {
+   "word": "o",
+   "start": 24.2,
+   "end": 24.26
+  },
+  {
+   "word": "povo",
+   "start": 24.26,
+   "end": 24.52
+  },
+  {
+   "word": "ia",
+   "start": 24.52,
+   "end": 24.74
+  },
+  {
+   "word": "esquecer",
+   "start": 24.74,
+   "end": 25.42
+  },
+  {
+   "word": "os",
+   "start": 25.42,
+   "end": 25.56
+  },
+  {
+   "word": "mandamentos",
+   "start": 25.56,
+   "end": 26.1
+  },
+  {
+   "word": "de",
+   "start": 26.1,
+   "end": 26.26
+  },
+  {
+   "word": "Deus.",
+   "start": 26.26,
+   "end": 26.54
+  },
+  {
+   "word": "Só",
+   "start": 26.86,
+   "end": 27.42
+  },
+  {
+   "word": "que",
+   "start": 27.42,
+   "end": 27.56
+  },
+  {
+   "word": "Benjamim",
+   "start": 27.56,
+   "end": 28.14
+  },
+  {
+   "word": "vai",
+   "start": 28.14,
+   "end": 28.32
+  },
+  {
+   "word": "ficando",
+   "start": 28.32,
+   "end": 28.74
+  },
+  {
+   "word": "velhinho…",
+   "start": 28.74,
+   "end": 29.38
+  },
+  {
+   "word": "é",
+   "start": 29.38,
+   "end": 29.46
+  },
+  {
+   "word": "hora",
+   "start": 29.46,
+   "end": 30.2
+  },
+  {
+   "word": "de",
+   "start": 30.2,
+   "end": 30.36
+  },
+  {
+   "word": "passar",
+   "start": 30.36,
+   "end": 30.64
+  },
+  {
+   "word": "o",
+   "start": 30.64,
+   "end": 30.84
+  },
+  {
+   "word": "reino.",
+   "start": 30.84,
+   "end": 31.22
+  },
+  {
+   "word": "Ele",
+   "start": 31.49,
+   "end": 31.95
+  },
+  {
+   "word": "chama",
+   "start": 31.95,
+   "end": 32.21
+  },
+  {
+   "word": "Mosias",
+   "start": 32.21,
+   "end": 32.81
+  },
+  {
+   "word": "e",
+   "start": 32.81,
+   "end": 33.13
+  },
+  {
+   "word": "manda",
+   "start": 33.13,
+   "end": 33.37
+  },
+  {
+   "word": "reunir",
+   "start": 33.37,
+   "end": 33.83
+  },
+  {
+   "word": "todo",
+   "start": 33.83,
+   "end": 34.17
+  },
+  {
+   "word": "mundo",
+   "start": 34.17,
+   "end": 34.53
+  },
+  {
+   "word": "no",
+   "start": 34.53,
+   "end": 34.75
+  },
+  {
+   "word": "templo,",
+   "start": 34.75,
+   "end": 35.27
+  },
+  {
+   "word": "no",
+   "start": 35.27,
+   "end": 35.37
+  },
+  {
+   "word": "dia",
+   "start": 35.37,
+   "end": 35.61
+  },
+  {
+   "word": "seguinte,",
+   "start": 35.61,
+   "end": 36.05
+  },
+  {
+   "word": "pra",
+   "start": 36.05,
+   "end": 36.59
+  },
+  {
+   "word": "anunciar",
+   "start": 36.59,
+   "end": 37.25
+  },
+  {
+   "word": "o",
+   "start": 37.25,
+   "end": 37.31
+  },
+  {
+   "word": "novo",
+   "start": 37.31,
+   "end": 37.65
+  },
+  {
+   "word": "rei.",
+   "start": 37.65,
+   "end": 38.07
+  },
+  {
+   "word": "E",
+   "start": 38.2,
+   "end": 38.6
+  },
+  {
+   "word": "entrega",
+   "start": 38.6,
+   "end": 39.08
+  },
+  {
+   "word": "os",
+   "start": 39.08,
+   "end": 39.2
+  },
+  {
+   "word": "tesouros:",
+   "start": 39.2,
+   "end": 39.84
+  },
+  {
+   "word": "as",
+   "start": 40.3,
+   "end": 40.4
+  },
+  {
+   "word": "placas,",
+   "start": 40.4,
+   "end": 41.04
+  },
+  {
+   "word": "a",
+   "start": 41.34,
+   "end": 41.38
+  },
+  {
+   "word": "espada",
+   "start": 41.38,
+   "end": 41.82
+  },
+  {
+   "word": "de",
+   "start": 41.82,
+   "end": 41.96
+  },
+  {
+   "word": "Labão",
+   "start": 41.96,
+   "end": 42.4
+  },
+  {
+   "word": "e",
+   "start": 42.4,
+   "end": 42.82
+  },
+  {
+   "word": "a",
+   "start": 42.82,
+   "end": 42.92
+  },
+  {
+   "word": "esfera",
+   "start": 42.92,
+   "end": 43.4
+  },
+  {
+   "word": "que",
+   "start": 43.4,
+   "end": 43.66
+  },
+  {
+   "word": "guiou",
+   "start": 43.66,
+   "end": 44.0
+  },
+  {
+   "word": "a",
+   "start": 44.0,
+   "end": 44.1
+  },
+  {
+   "word": "família",
+   "start": 44.1,
+   "end": 44.4
+  },
+  {
+   "word": "de",
+   "start": 44.4,
+   "end": 44.62
+  },
+  {
+   "word": "Leí",
+   "start": 44.62,
+   "end": 44.9
+  },
+  {
+   "word": "no",
+   "start": 44.9,
+   "end": 45.02
+  },
+  {
+   "word": "deserto.",
+   "start": 45.02,
+   "end": 45.66
+  },
+  {
+   "word": "Mosias",
+   "start": 45.7,
+   "end": 46.56
+  },
+  {
+   "word": "obedece,",
+   "start": 46.56,
+   "end": 47.3
+  },
+  {
+   "word": "e",
+   "start": 47.3,
+   "end": 47.58
+  },
+  {
+   "word": "convoca",
+   "start": 47.58,
+   "end": 48.12
+  },
+  {
+   "word": "o",
+   "start": 48.12,
+   "end": 48.22
+  },
+  {
+   "word": "povo",
+   "start": 48.22,
+   "end": 48.48
+  },
+  {
+   "word": "inteiro.",
+   "start": 48.48,
+   "end": 48.94
+  },
+  {
+   "word": "E",
+   "start": 48.98,
+   "end": 49.74
+  },
+  {
+   "word": "o",
+   "start": 49.74,
+   "end": 49.82
+  },
+  {
+   "word": "discurso",
+   "start": 49.82,
+   "end": 50.48
+  },
+  {
+   "word": "do",
+   "start": 50.48,
+   "end": 50.62
+  },
+  {
+   "word": "dia",
+   "start": 50.62,
+   "end": 50.84
+  },
+  {
+   "word": "seguinte…",
+   "start": 50.84,
+   "end": 51.34
+  },
+  {
+   "word": "entrou",
+   "start": 51.34,
+   "end": 52.36
+  },
+  {
+   "word": "pra",
+   "start": 52.36,
+   "end": 52.6
+  },
+  {
+   "word": "história.",
+   "start": 52.6,
+   "end": 52.9
+  }
+ ]
+}

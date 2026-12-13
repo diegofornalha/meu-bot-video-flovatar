@@ -1,0 +1,9 @@
+<g id="pedestal">
+<ellipse cx="1500" cy="2690" rx="400" ry="36" opacity=".27"/>
+<g stroke="#000" stroke-width="13" stroke-linejoin="round" stroke-linecap="round">
+<path d="M1290,2400L1250,2680h90L1370,2400Z" fill="#8a5a33"/><path d="M1630,2400L1660,2680h90L1710,2400Z" fill="#8a5a33"/>
+<rect x="1300" y="2520" width="400" height="50" rx="10" fill="#8a5a33"/>
+<rect x="1170" y="2320" width="660" height="90" rx="18" fill="#b47a45"/>
+<path d="M1230,2352h300M1600,2378h170" stroke-width="7" opacity=".3" fill="none"/>
+</g>
+</g>

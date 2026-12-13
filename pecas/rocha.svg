@@ -1,0 +1,7 @@
+<g id="rocha">
+<ellipse cx="1500" cy="2692" rx="560" ry="48" opacity=".27"/>
+<path d="M1060,2690C1015,2560,1080,2385,1230,2300C1330,2235,1500,2205,1640,2250C1800,2290,1930,2400,1950,2540C1962,2610,1950,2660,1930,2690Z" fill="#9c9aa8" stroke="#000" stroke-width="13" stroke-linejoin="round"/>
+<path d="M1060,2690C1015,2560,1080,2385,1230,2300C1175,2420,1190,2580,1262,2690Z" opacity=".2"/>
+<path d="M1480,2318C1590,2322,1700,2368,1765,2436" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" opacity=".75"/>
+<path d="M1352,2496l62,42M1706,2556l-52,46M1520,2610l40,-30" fill="none" stroke="#000" stroke-width="11" stroke-linecap="round"/>
+</g>

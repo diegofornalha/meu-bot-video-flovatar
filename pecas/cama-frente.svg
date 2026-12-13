@@ -1,0 +1,7 @@
+<g id="cama-frente">
+<g stroke="#000" stroke-width="13" stroke-linejoin="round" stroke-linecap="round">
+<path d="M1500,2380C1620,2330,1980,2330,2110,2380L2110,2560L1500,2560Z" fill="#b5523b"/><path d="M1500,2380C1560,2356,1620,2346,1660,2342L1660,2560L1500,2560Z" fill="#d98a6f"/>
+<rect x="870" y="2500" width="1260" height="110" rx="14" fill="#a9742f"/><rect x="870" y="2560" width="1260" height="50" rx="14" stroke="none" opacity=".16"/>
+<rect x="900" y="2600" width="70" height="90" fill="#8a5a33"/><rect x="2030" y="2600" width="70" height="90" fill="#8a5a33"/>
+</g>
+</g>

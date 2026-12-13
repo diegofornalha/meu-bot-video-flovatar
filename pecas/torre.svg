@@ -1,0 +1,10 @@
+<g id="torre">
+<ellipse cx="1500" cy="2700" rx="560" ry="44" opacity=".27"/>
+<g stroke="#000" stroke-width="13" stroke-linejoin="round" stroke-linecap="round">
+<path d="M1225,2200L1775,1720M1775,2200L1225,1720" stroke-width="52" fill="none"/><path d="M1225,2200L1775,1720M1775,2200L1225,1720" stroke="#a9742f" stroke-width="28" fill="none"/>
+<path d="M1245,1700L1755,1290M1755,1700L1245,1290" stroke-width="52" fill="none"/><path d="M1245,1700L1755,1290M1755,1700L1245,1290" stroke="#a9742f" stroke-width="28" fill="none"/>
+<path d="M1120,2690L1205,1230h80L1215,2690Z" fill="#8a5a33"/><path d="M1880,2690L1795,1230h-80L1785,2690Z" fill="#8a5a33"/>
+<rect x="1180" y="2180" width="640" height="52" rx="10" fill="#b47a45"/><rect x="1205" y="1690" width="590" height="52" rx="10" fill="#b47a45"/>
+<rect x="1060" y="1190" width="880" height="78" rx="14" fill="#b47a45"/><rect x="1060" y="1232" width="880" height="36" rx="14" stroke="none" opacity=".16"/>
+</g>
+</g>

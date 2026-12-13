@@ -1,0 +1,130 @@
+{
+  "cabelo-longo-grisalho": {
+    "base": 334,
+    "troca": {
+      "#333": "#b9b9c2"
+    },
+    "nota": "Long Black em grisalho (Leí)"
+  },
+  "vestido-saria": {
+    "base": 101,
+    "troca": {
+      "#e7e7e7": "#8d5bb5"
+    },
+    "nota": "Dress White em roxo Flovatar (Saria)"
+  },
+  "manto-lemuel": {
+    "base": 206,
+    "troca": {
+      "#7a6b67": "#6f7a55",
+      "#8e5054": "#c9a24a"
+    },
+    "nota": "Viking em verde-oliva com faixa ocre (Lemuel)"
+  },
+  "tunica-sam": {
+    "base": 143,
+    "troca": {
+      "#eaeaea": "#9cc3e0"
+    },
+    "nota": "Tunic White em azul-claro (Sam)"
+  },
+  "tunica-areia": {
+    "base": 143,
+    "troca": {
+      "#eaeaea": "#dccba4"
+    },
+    "nota": "Tunic White em areia (profeta)"
+  },
+  "bau-prata": {
+    "base": 564,
+    "troca": {
+      "#f3c300": "#c3ccd6",
+      "#f3efa1": "#f1f4f7"
+    },
+    "nota": "Treasure Chest com moedas de prata"
+  },
+  "tunica-azul": {
+    "base": 143,
+    "troca": {
+      "#eaeaea": "#3f6fb5"
+    },
+    "nota": "Tunic White em azul (Mosias)"
+  },
+  "tunica-verde": {
+    "base": 143,
+    "troca": {
+      "#eaeaea": "#5f9a5a"
+    },
+    "nota": "Tunic White em verde (Helorum)"
+  },
+  "tunica-laranja": {
+    "base": 143,
+    "troca": {
+      "#eaeaea": "#d98a3d"
+    },
+    "nota": "Tunic White em laranja queimado (Helamã)"
+  },
+  "tunica-vinho": {
+    "base": 143,
+    "troca": {
+      "#eaeaea": "#a8574e"
+    },
+    "nota": "Tunic White em vinho (povo)"
+  },
+  "vestido-terra": {
+    "base": 101,
+    "troca": {
+      "#e7e7e7": "#c96f5a"
+    },
+    "nota": "Dress White em terracota (povo)"
+  },
+  "vestido-agua": {
+    "base": 101,
+    "troca": {
+      "#e7e7e7": "#5aa39a"
+    },
+    "nota": "Dress White em verde-água (povo)"
+  },
+  "tunica-real": {
+    "base": 143,
+    "troca": {
+      "#eaeaea": "#7b3fa0"
+    },
+    "nota": "Tunic White em roxo (rei Benjamim: túnica simples, não roupão)"
+  },
+  "tunica-ocre": {
+    "base": 143,
+    "troca": {
+      "#eaeaea": "#c9a24a"
+    },
+    "nota": "Tunic White em ocre (povo)"
+  },
+  "tunica-cinza": {
+    "base": 143,
+    "troca": {
+      "#eaeaea": "#8f97a3"
+    },
+    "nota": "Tunic White em cinza (povo)"
+  },
+  "vestido-rosa": {
+    "base": 101,
+    "troca": {
+      "#e7e7e7": "#c9788c"
+    },
+    "nota": "Dress White em rosa queimado (povo)"
+  },
+  "vestido-oliva": {
+    "base": 101,
+    "troca": {
+      "#e7e7e7": "#8a9a5b"
+    },
+    "nota": "Dress White em oliva (povo)"
+  },
+  "vestido-maria": {
+    "base": 101,
+    "troca": {
+      "#e7e7e7": "#6f9fd8"
+    },
+    "nota": "Dress White em azul-claro (Maria)"
+  }
+}

@@ -1,0 +1,15 @@
+<g id="esfera">
+<ellipse cx="1500" cy="2690" rx="300" ry="34" opacity=".27"/>
+<g stroke="#000" stroke-width="13" stroke-linejoin="round" stroke-linecap="round">
+<path d="M1380,2690l40,-90h160l40,90Z" fill="#a9741f"/>
+<circle cx="1500" cy="2330" r="300" fill="#e0ad47"/>
+<path d="M1500,2030a300,300 0 0 1 0,600a380,300 0 0 0 0,-600Z" stroke="none" opacity=".16"/>
+<g fill="none" stroke="#8a5a14" stroke-width="11"><ellipse cx="1500" cy="2330" rx="300" ry="96"/><ellipse cx="1500" cy="2330" rx="120" ry="300"/><path d="M1232,2196c90,50,446,50,536,0"/><path d="M1232,2464c90,-50,446,-50,536,0"/></g>
+<path d="M1290,2140a290,290 0 0 1 150,-90" fill="none" stroke="#fff" stroke-width="26" opacity=".55"/>
+<path d="M1500,2180L1650,2330L1500,2480L1350,2330Z" fill="#6b4512"/>
+<path d="M1500,2180L1650,2330L1500,2480L1350,2330Z" fill="none" stroke="#f3d27a" stroke-width="11"/>
+<path d="M1590,2225L1515,2343L1485,2317Z" fill="#fff3b8" stroke-width="8"/><path d="M1410,2435L1515,2343L1485,2317Z" fill="#f3c300" stroke-width="8"/>
+<path d="M1455,2250L1512,2323L1488,2337Z" fill="#fff3b8" stroke-width="8"/><path d="M1545,2410L1512,2323L1488,2337Z" fill="#f3c300" stroke-width="8"/>
+<circle cx="1500" cy="2330" r="13" fill="#6b4512" stroke-width="7"/>
+</g>
+</g>

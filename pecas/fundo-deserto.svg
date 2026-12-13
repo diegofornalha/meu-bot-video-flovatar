@@ -1,0 +1,26 @@
+<defs><linearGradient id="des-ceu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc3ef"/><stop offset=".62" stop-color="#d9ecf5"/><stop offset="1" stop-color="#f3e3bb"/></linearGradient></defs>
+<g id="deserto">
+<rect width="3000" height="3000" fill="url(#des-ceu)"/>
+<circle cx="2180" cy="520" r="250" fill="#fff6cf" opacity=".45"/><circle cx="2180" cy="520" r="160" fill="#fff0a8" stroke="#000" stroke-width="11"/>
+<path d="M0,1460C260,1210,520,1150,760,1270C980,1120,1230,1150,1400,1330C1620,1200,1860,1250,2000,1430L2000,1900L0,1900Z" fill="#c9ab7d" stroke="#000" stroke-width="10" stroke-linejoin="round"/>
+<path d="M1680,1480C1900,1180,2140,1120,2340,1260C2560,1130,2820,1210,3000,1420L3000,1900L1680,1900Z" fill="#b89968" stroke="#000" stroke-width="10" stroke-linejoin="round"/>
+<path d="M0,1700C400,1600,760,1680,1180,1640C1700,1590,2300,1680,3000,1600L3000,2100L0,2100Z" fill="#e6cf9b" stroke="#000" stroke-width="10"/>
+<path d="M0,1960C520,1860,1000,1960,1560,1910C2160,1860,2600,1960,3000,1900L3000,3000L0,3000Z" fill="#dfc389" stroke="#000" stroke-width="10"/>
+<path d="M0,2360C600,2290,1120,2380,1700,2330C2300,2280,2660,2370,3000,2320L3000,3000L0,3000Z" fill="#d4b479" stroke="#000" stroke-width="10"/>
+<g stroke="#000" stroke-width="9" stroke-linecap="round" opacity=".55">
+<path d="M300,2520q120,-30 240,0" fill="none"/><path d="M1180,2660q140,-34 280,0" fill="none"/><path d="M2180,2480q130,-32 260,0" fill="none"/><path d="M820,2880q150,-36 300,0" fill="none"/><path d="M2420,2850q140,-34 280,0" fill="none"/>
+</g>
+<g transform="translate(640 2320) scale(1.05)">
+<path d="M-28,0L-28,-300Q-28,-330 0,-330Q28,-330 28,-300L28,0Z" fill="#6f9a52" stroke="#000" stroke-width="12" stroke-linejoin="round"/>
+<path d="M-26,-180L-120,-180Q-150,-180 -150,-215L-150,-300Q-150,-330 -122,-330Q-94,-330 -94,-300L-94,-236L-26,-236Z" fill="#6f9a52" stroke="#000" stroke-width="12" stroke-linejoin="round"/>
+<path d="M26,-220L120,-220Q150,-220 150,-255L150,-330Q150,-360 122,-360Q94,-360 94,-330L94,-276L26,-276Z" fill="#6f9a52" stroke="#000" stroke-width="12" stroke-linejoin="round"/>
+</g>
+<g transform="translate(2520 2560) scale(0.8)">
+<path d="M-28,0L-28,-300Q-28,-330 0,-330Q28,-330 28,-300L28,0Z" fill="#658f4b" stroke="#000" stroke-width="12" stroke-linejoin="round"/>
+<path d="M26,-200L120,-200Q150,-200 150,-235L150,-320Q150,-350 122,-350Q94,-350 94,-320L94,-256L26,-256Z" fill="#658f4b" stroke="#000" stroke-width="12" stroke-linejoin="round"/>
+</g>
+<g fill="#b49a6a" stroke="#000" stroke-width="10" stroke-linejoin="round">
+<path d="M1760,2560q70,-110 160,-60q70,-60 130,40q40,60 -40,70l-230,4q-50,-8 -20,-54Z"/>
+<path d="M380,2960q60,-96 150,-50q70,-50 120,36q36,54 -36,64l-210,4q-48,-6 -24,-54Z"/>
+</g>
+</g>

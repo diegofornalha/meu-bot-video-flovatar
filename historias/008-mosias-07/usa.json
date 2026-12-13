@@ -1,0 +1,33 @@
+{
+ "audio": "008_mosias-07-a-expedicao-de-amon",
+ "personagens": [
+  "mosias",
+  "amon",
+  "limi",
+  "lamanita1",
+  "lamanita2",
+  "profeta",
+  "zar1",
+  "zar2",
+  "zar3",
+  "zar4",
+  "zar5",
+  "zar6",
+  "zar7",
+  "zar8"
+ ],
+ "pecas": [
+  "fundo-zaraenla",
+  "fundo-palacio",
+  "fundo-deserto",
+  "grade-prisao",
+  "espiga",
+  "ovelha",
+  "moeda-ouro",
+  "enxada",
+  "broto",
+  "tenda-costas",
+  "pergaminho",
+  "espada"
+ ]
+}

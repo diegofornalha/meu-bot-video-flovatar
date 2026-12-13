@@ -1,0 +1,8 @@
+<g id="moeda">
+<ellipse cx="1500" cy="2696" rx="150" ry="20" opacity=".27"/>
+<g stroke="#000" stroke-width="13" stroke-linejoin="round" stroke-linecap="round">
+<circle cx="1500" cy="2540" r="150" fill="#c3ccd6"/><circle cx="1500" cy="2540" r="104" fill="none" stroke="#7f8a96" stroke-width="10"/>
+<path d="M1500,2470v140M1455,2505l45,-38l45,38" fill="none" stroke="#7f8a96" stroke-width="16" display="none"/>
+<path d="M1392,2480a120,120 0 0 1 70,-62" fill="none" stroke="#ffffff" stroke-width="20" opacity=".8"/>
+</g>
+</g>

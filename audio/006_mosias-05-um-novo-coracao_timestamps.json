@@ -1,0 +1,609 @@
+{
+ "timestamps": [
+  {
+   "word": "E",
+   "start": 0.08,
+   "end": 0.24
+  },
+  {
+   "word": "se",
+   "start": 0.24,
+   "end": 0.34
+  },
+  {
+   "word": "desse",
+   "start": 0.34,
+   "end": 0.652
+  },
+  {
+   "word": "pra",
+   "start": 0.652,
+   "end": 0.86
+  },
+  {
+   "word": "trocar",
+   "start": 0.86,
+   "end": 1.34
+  },
+  {
+   "word": "de",
+   "start": 1.34,
+   "end": 1.52
+  },
+  {
+   "word": "coração?",
+   "start": 1.52,
+   "end": 1.86
+  },
+  {
+   "word": "O",
+   "start": 2.624,
+   "end": 2.724
+  },
+  {
+   "word": "rei",
+   "start": 2.724,
+   "end": 2.964
+  },
+  {
+   "word": "Benjamim",
+   "start": 2.964,
+   "end": 3.404
+  },
+  {
+   "word": "termina",
+   "start": 3.404,
+   "end": 3.944
+  },
+  {
+   "word": "de",
+   "start": 3.944,
+   "end": 4.064
+  },
+  {
+   "word": "falar",
+   "start": 4.064,
+   "end": 4.424
+  },
+  {
+   "word": "e",
+   "start": 4.424,
+   "end": 4.804
+  },
+  {
+   "word": "quer",
+   "start": 4.804,
+   "end": 4.924
+  },
+  {
+   "word": "saber:",
+   "start": 4.924,
+   "end": 5.284
+  },
+  {
+   "word": "o",
+   "start": 5.924,
+   "end": 6.024
+  },
+  {
+   "word": "povo",
+   "start": 6.024,
+   "end": 6.204
+  },
+  {
+   "word": "acreditou?",
+   "start": 6.204,
+   "end": 6.864
+  },
+  {
+   "word": "A",
+   "start": 7.359,
+   "end": 7.479
+  },
+  {
+   "word": "resposta",
+   "start": 7.479,
+   "end": 7.899
+  },
+  {
+   "word": "vem",
+   "start": 7.899,
+   "end": 8.299
+  },
+  {
+   "word": "numa",
+   "start": 8.299,
+   "end": 8.499
+  },
+  {
+   "word": "voz",
+   "start": 8.499,
+   "end": 8.979
+  },
+  {
+   "word": "só:",
+   "start": 8.979,
+   "end": 9.219
+  },
+  {
+   "word": "sim!",
+   "start": 9.939,
+   "end": 10.119
+  },
+  {
+   "word": "E",
+   "start": 10.789,
+   "end": 10.909
+  },
+  {
+   "word": "eles",
+   "start": 10.909,
+   "end": 11.069
+  },
+  {
+   "word": "contam",
+   "start": 11.069,
+   "end": 11.609
+  },
+  {
+   "word": "o",
+   "start": 11.609,
+   "end": 11.809
+  },
+  {
+   "word": "que",
+   "start": 11.809,
+   "end": 11.869
+  },
+  {
+   "word": "sentiram.",
+   "start": 11.869,
+   "end": 12.529
+  },
+  {
+   "word": "O",
+   "start": 12.923,
+   "end": 13.023
+  },
+  {
+   "word": "Espírito",
+   "start": 13.023,
+   "end": 13.543
+  },
+  {
+   "word": "do",
+   "start": 13.543,
+   "end": 13.683
+  },
+  {
+   "word": "Senhor",
+   "start": 13.683,
+   "end": 14.023
+  },
+  {
+   "word": "mudou",
+   "start": 14.023,
+   "end": 14.623
+  },
+  {
+   "word": "o",
+   "start": 14.623,
+   "end": 14.743
+  },
+  {
+   "word": "coração",
+   "start": 14.743,
+   "end": 15.043
+  },
+  {
+   "word": "de",
+   "start": 15.043,
+   "end": 15.303
+  },
+  {
+   "word": "todo",
+   "start": 15.303,
+   "end": 15.683
+  },
+  {
+   "word": "mundo.",
+   "start": 15.863,
+   "end": 16.183
+  },
+  {
+   "word": "A",
+   "start": 16.64,
+   "end": 16.8
+  },
+  {
+   "word": "vontade",
+   "start": 16.8,
+   "end": 17.12
+  },
+  {
+   "word": "de",
+   "start": 17.12,
+   "end": 17.34
+  },
+  {
+   "word": "fazer",
+   "start": 17.34,
+   "end": 17.58
+  },
+  {
+   "word": "o",
+   "start": 17.58,
+   "end": 17.76
+  },
+  {
+   "word": "mal",
+   "start": 17.76,
+   "end": 17.98
+  },
+  {
+   "word": "sumiu.",
+   "start": 17.98,
+   "end": 18.62
+  },
+  {
+   "word": "Agora",
+   "start": 19.067,
+   "end": 19.467
+  },
+  {
+   "word": "só",
+   "start": 19.647,
+   "end": 19.827
+  },
+  {
+   "word": "querem",
+   "start": 19.827,
+   "end": 20.267
+  },
+  {
+   "word": "fazer",
+   "start": 20.267,
+   "end": 20.567
+  },
+  {
+   "word": "o",
+   "start": 20.567,
+   "end": 20.747
+  },
+  {
+   "word": "bem.",
+   "start": 20.747,
+   "end": 20.967
+  },
+  {
+   "word": "Aí",
+   "start": 21.396,
+   "end": 21.716
+  },
+  {
+   "word": "o",
+   "start": 21.716,
+   "end": 21.996
+  },
+  {
+   "word": "povo",
+   "start": 21.996,
+   "end": 22.216
+  },
+  {
+   "word": "decide",
+   "start": 22.216,
+   "end": 22.596
+  },
+  {
+   "word": "fazer",
+   "start": 22.596,
+   "end": 22.956
+  },
+  {
+   "word": "um",
+   "start": 22.956,
+   "end": 23.136
+  },
+  {
+   "word": "convênio:",
+   "start": 23.136,
+   "end": 23.776
+  },
+  {
+   "word": "obedecer",
+   "start": 24.136,
+   "end": 24.776
+  },
+  {
+   "word": "a",
+   "start": 24.776,
+   "end": 24.916
+  },
+  {
+   "word": "Deus",
+   "start": 24.916,
+   "end": 25.176
+  },
+  {
+   "word": "pelo",
+   "start": 25.176,
+   "end": 25.556
+  },
+  {
+   "word": "resto",
+   "start": 25.556,
+   "end": 26.056
+  },
+  {
+   "word": "da",
+   "start": 26.056,
+   "end": 26.316
+  },
+  {
+   "word": "vida.",
+   "start": 26.316,
+   "end": 26.636
+  },
+  {
+   "word": "Era",
+   "start": 27.75,
+   "end": 27.91
+  },
+  {
+   "word": "isso",
+   "start": 27.91,
+   "end": 28.33
+  },
+  {
+   "word": "que",
+   "start": 28.33,
+   "end": 28.53
+  },
+  {
+   "word": "o",
+   "start": 28.53,
+   "end": 28.61
+  },
+  {
+   "word": "rei",
+   "start": 28.61,
+   "end": 28.91
+  },
+  {
+   "word": "esperava",
+   "start": 28.91,
+   "end": 29.27
+  },
+  {
+   "word": "ouvir.",
+   "start": 29.27,
+   "end": 29.73
+  },
+  {
+   "word": "Ele",
+   "start": 30.116,
+   "end": 30.376
+  },
+  {
+   "word": "anuncia",
+   "start": 30.376,
+   "end": 30.916
+  },
+  {
+   "word": "que,",
+   "start": 30.916,
+   "end": 31.216
+  },
+  {
+   "word": "a",
+   "start": 31.496,
+   "end": 31.536
+  },
+  {
+   "word": "partir",
+   "start": 31.536,
+   "end": 31.936
+  },
+  {
+   "word": "daquele",
+   "start": 31.936,
+   "end": 32.396
+  },
+  {
+   "word": "dia,",
+   "start": 32.396,
+   "end": 32.796
+  },
+  {
+   "word": "todos",
+   "start": 33.196,
+   "end": 33.516
+  },
+  {
+   "word": "ali",
+   "start": 33.516,
+   "end": 33.896
+  },
+  {
+   "word": "são",
+   "start": 33.896,
+   "end": 34.196
+  },
+  {
+   "word": "filhos",
+   "start": 34.196,
+   "end": 34.796
+  },
+  {
+   "word": "e",
+   "start": 34.796,
+   "end": 34.976
+  },
+  {
+   "word": "filhas",
+   "start": 34.976,
+   "end": 35.476
+  },
+  {
+   "word": "de",
+   "start": 35.476,
+   "end": 35.576
+  },
+  {
+   "word": "Cristo.",
+   "start": 35.576,
+   "end": 35.956
+  },
+  {
+   "word": "E",
+   "start": 36.526,
+   "end": 36.686
+  },
+  {
+   "word": "ganham",
+   "start": 36.686,
+   "end": 36.986
+  },
+  {
+   "word": "um",
+   "start": 36.986,
+   "end": 37.146
+  },
+  {
+   "word": "nome",
+   "start": 37.146,
+   "end": 37.366
+  },
+  {
+   "word": "novo,",
+   "start": 37.366,
+   "end": 37.726
+  },
+  {
+   "word": "o",
+   "start": 38.186,
+   "end": 38.266
+  },
+  {
+   "word": "nome",
+   "start": 38.266,
+   "end": 38.506
+  },
+  {
+   "word": "de",
+   "start": 38.506,
+   "end": 38.686
+  },
+  {
+   "word": "Cristo,",
+   "start": 38.686,
+   "end": 39.226
+  },
+  {
+   "word": "pra",
+   "start": 39.226,
+   "end": 39.706
+  },
+  {
+   "word": "guardar",
+   "start": 39.706,
+   "end": 40.126
+  },
+  {
+   "word": "escrito",
+   "start": 40.126,
+   "end": 40.586
+  },
+  {
+   "word": "no",
+   "start": 40.586,
+   "end": 40.826
+  },
+  {
+   "word": "coração.",
+   "start": 40.826,
+   "end": 41.206
+  },
+  {
+   "word": "O",
+   "start": 42.059,
+   "end": 42.16
+  },
+  {
+   "word": "último",
+   "start": 42.16,
+   "end": 42.42
+  },
+  {
+   "word": "conselho?",
+   "start": 42.42,
+   "end": 43.04
+  },
+  {
+   "word": "Ficar",
+   "start": 43.598,
+   "end": 43.84
+  },
+  {
+   "word": "firme,",
+   "start": 43.84,
+   "end": 44.48
+  },
+  {
+   "word": "sempre",
+   "start": 44.62,
+   "end": 45.12
+  },
+  {
+   "word": "fazendo",
+   "start": 45.12,
+   "end": 45.7
+  },
+  {
+   "word": "o",
+   "start": 45.7,
+   "end": 45.9
+  },
+  {
+   "word": "bem.",
+   "start": 45.9,
+   "end": 46.08
+  },
+  {
+   "word": "E",
+   "start": 46.632,
+   "end": 46.732
+  },
+  {
+   "word": "o",
+   "start": 46.732,
+   "end": 46.772
+  },
+  {
+   "word": "discurso",
+   "start": 46.772,
+   "end": 47.292
+  },
+  {
+   "word": "da",
+   "start": 47.292,
+   "end": 47.432
+  },
+  {
+   "word": "torre",
+   "start": 47.432,
+   "end": 47.872
+  },
+  {
+   "word": "termina",
+   "start": 47.872,
+   "end": 48.352
+  },
+  {
+   "word": "assim.",
+   "start": 48.352,
+   "end": 48.652
+  }
+ ]
+}

@@ -1,0 +1,30 @@
+{
+ "audio": "003_mosias-02-o-discurso-da-torre",
+ "personagens": [
+  "benjamim",
+  "mosias",
+  "zar1",
+  "zar2",
+  "zar3",
+  "zar4",
+  "zar5",
+  "zar6",
+  "zar7",
+  "zar8",
+  "crianca"
+ ],
+ "pecas": [
+  "fundo-zaraenla",
+  "torre",
+  "torre-grade",
+  "tenda-costas",
+  "pergaminho",
+  "moeda-ouro",
+  "moeda-prata",
+  "enxada",
+  "broto",
+  "pao",
+  "tabuas",
+  "coroa"
+ ]
+}

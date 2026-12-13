@@ -1,0 +1,12 @@
+<g id="trono">
+<ellipse cx="1500" cy="2690" rx="620" ry="46" opacity=".27"/>
+<g stroke="#000" stroke-width="13" stroke-linejoin="round">
+<path d="M1130,2520V1640a370,330 0 0 1 740,0V2520Z" fill="#8a5a33"/>
+<path d="M1200,2400V1680a300,270 0 0 1 600,0V2400Z" fill="#b5523b"/>
+<path d="M1500,1410a300,270 0 0 1 300,270V2400H1640V1680a300,270 0 0 0 -140,-270Z" stroke="none" opacity=".13"/>
+<rect x="1060" y="2300" width="880" height="170" rx="30" fill="#c46a3f"/>
+<rect x="1100" y="2460" width="800" height="230" fill="#8a5a33"/><rect x="1660" y="2460" width="240" height="230" stroke="none" opacity=".13"/>
+<rect x="1000" y="2130" width="150" height="560" rx="24" fill="#a06a3c"/><rect x="1850" y="2130" width="150" height="560" rx="24" fill="#a06a3c"/>
+<circle cx="1075" cy="2120" r="70" fill="#a06a3c"/><circle cx="1925" cy="2120" r="70" fill="#a06a3c"/>
+</g>
+</g>

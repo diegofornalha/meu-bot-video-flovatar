@@ -1,0 +1,684 @@
+{
+ "timestamps": [
+  {
+   "word": "Você",
+   "start": 0.0,
+   "end": 0.33
+  },
+  {
+   "word": "largaria",
+   "start": 0.33,
+   "end": 0.924
+  },
+  {
+   "word": "tudo",
+   "start": 0.924,
+   "end": 1.254
+  },
+  {
+   "word": "por",
+   "start": 1.254,
+   "end": 1.519
+  },
+  {
+   "word": "causa",
+   "start": 1.519,
+   "end": 1.915
+  },
+  {
+   "word": "de",
+   "start": 1.915,
+   "end": 2.113
+  },
+  {
+   "word": "um",
+   "start": 2.113,
+   "end": 2.311
+  },
+  {
+   "word": "sonho?",
+   "start": 2.311,
+   "end": 2.773
+  },
+  {
+   "word": "Jerusalém,",
+   "start": 3.64,
+   "end": 4.82
+  },
+  {
+   "word": "seiscentos",
+   "start": 4.82,
+   "end": 5.368
+  },
+  {
+   "word": "anos",
+   "start": 5.368,
+   "end": 5.618
+  },
+  {
+   "word": "antes",
+   "start": 5.618,
+   "end": 5.917
+  },
+  {
+   "word": "de",
+   "start": 5.917,
+   "end": 6.066
+  },
+  {
+   "word": "Cristo.",
+   "start": 6.066,
+   "end": 6.465
+  },
+  {
+   "word": "O",
+   "start": 7.115,
+   "end": 7.115
+  },
+  {
+   "word": "povo",
+   "start": 7.115,
+   "end": 7.115
+  },
+  {
+   "word": "não",
+   "start": 7.115,
+   "end": 7.88
+  },
+  {
+   "word": "queria",
+   "start": 7.88,
+   "end": 8.12
+  },
+  {
+   "word": "mais",
+   "start": 8.12,
+   "end": 8.56
+  },
+  {
+   "word": "saber",
+   "start": 8.56,
+   "end": 8.94
+  },
+  {
+   "word": "de",
+   "start": 8.94,
+   "end": 9.22
+  },
+  {
+   "word": "Deus,",
+   "start": 9.22,
+   "end": 9.52
+  },
+  {
+   "word": "nem",
+   "start": 10.138,
+   "end": 10.36
+  },
+  {
+   "word": "dos",
+   "start": 10.36,
+   "end": 10.66
+  },
+  {
+   "word": "profetas.",
+   "start": 10.66,
+   "end": 11.36
+  },
+  {
+   "word": "Aí",
+   "start": 12.359,
+   "end": 12.52
+  },
+  {
+   "word": "um",
+   "start": 12.52,
+   "end": 12.64
+  },
+  {
+   "word": "pai",
+   "start": 12.64,
+   "end": 12.86
+  },
+  {
+   "word": "de",
+   "start": 12.86,
+   "end": 13.02
+  },
+  {
+   "word": "família",
+   "start": 13.02,
+   "end": 13.44
+  },
+  {
+   "word": "chamado",
+   "start": 13.44,
+   "end": 13.92
+  },
+  {
+   "word": "Leí",
+   "start": 13.92,
+   "end": 14.32
+  },
+  {
+   "word": "resolve",
+   "start": 14.32,
+   "end": 14.7
+  },
+  {
+   "word": "orar",
+   "start": 14.7,
+   "end": 15.12
+  },
+  {
+   "word": "por",
+   "start": 15.12,
+   "end": 15.34
+  },
+  {
+   "word": "eles…",
+   "start": 15.34,
+   "end": 15.58
+  },
+  {
+   "word": "e",
+   "start": 16.414,
+   "end": 16.52
+  },
+  {
+   "word": "aparece",
+   "start": 16.52,
+   "end": 16.88
+  },
+  {
+   "word": "uma",
+   "start": 16.88,
+   "end": 17.16
+  },
+  {
+   "word": "coluna",
+   "start": 17.16,
+   "end": 17.56
+  },
+  {
+   "word": "de",
+   "start": 17.56,
+   "end": 17.74
+  },
+  {
+   "word": "fogo",
+   "start": 17.74,
+   "end": 18.16
+  },
+  {
+   "word": "bem",
+   "start": 18.16,
+   "end": 18.44
+  },
+  {
+   "word": "na",
+   "start": 18.44,
+   "end": 18.72
+  },
+  {
+   "word": "frente",
+   "start": 18.72,
+   "end": 19.04
+  },
+  {
+   "word": "dele!",
+   "start": 19.04,
+   "end": 19.48
+  },
+  {
+   "word": "Numa",
+   "start": 20.263,
+   "end": 20.54
+  },
+  {
+   "word": "visão,",
+   "start": 20.54,
+   "end": 21.04
+  },
+  {
+   "word": "ele",
+   "start": 21.59,
+   "end": 21.78
+  },
+  {
+   "word": "vê",
+   "start": 21.78,
+   "end": 22.04
+  },
+  {
+   "word": "que",
+   "start": 22.04,
+   "end": 22.22
+  },
+  {
+   "word": "Jerusalém",
+   "start": 22.22,
+   "end": 22.92
+  },
+  {
+   "word": "vai",
+   "start": 22.92,
+   "end": 23.2
+  },
+  {
+   "word": "ser",
+   "start": 23.2,
+   "end": 23.48
+  },
+  {
+   "word": "destruída,",
+   "start": 23.48,
+   "end": 24.24
+  },
+  {
+   "word": "e",
+   "start": 24.72,
+   "end": 24.86
+  },
+  {
+   "word": "sai",
+   "start": 24.86,
+   "end": 25.1
+  },
+  {
+   "word": "avisando",
+   "start": 25.1,
+   "end": 25.68
+  },
+  {
+   "word": "todo",
+   "start": 25.68,
+   "end": 26.06
+  },
+  {
+   "word": "mundo.",
+   "start": 26.06,
+   "end": 26.52
+  },
+  {
+   "word": "O",
+   "start": 27.4,
+   "end": 27.52
+  },
+  {
+   "word": "povo?",
+   "start": 27.52,
+   "end": 28.0
+  },
+  {
+   "word": "Ri",
+   "start": 28.91,
+   "end": 29.145
+  },
+  {
+   "word": "da",
+   "start": 29.145,
+   "end": 29.38
+  },
+  {
+   "word": "cara",
+   "start": 29.38,
+   "end": 29.64
+  },
+  {
+   "word": "dele…",
+   "start": 29.64,
+   "end": 30.293
+  },
+  {
+   "word": "e",
+   "start": 30.793,
+   "end": 30.92
+  },
+  {
+   "word": "depois",
+   "start": 30.92,
+   "end": 31.3
+  },
+  {
+   "word": "quer",
+   "start": 31.3,
+   "end": 31.62
+  },
+  {
+   "word": "acabar",
+   "start": 31.62,
+   "end": 31.98
+  },
+  {
+   "word": "com",
+   "start": 31.98,
+   "end": 32.32
+  },
+  {
+   "word": "ele.",
+   "start": 32.32,
+   "end": 32.876
+  },
+  {
+   "word": "Então",
+   "start": 33.526,
+   "end": 33.84
+  },
+  {
+   "word": "Deus",
+   "start": 33.84,
+   "end": 34.22
+  },
+  {
+   "word": "avisa",
+   "start": 34.22,
+   "end": 34.76
+  },
+  {
+   "word": "num",
+   "start": 34.76,
+   "end": 35.0
+  },
+  {
+   "word": "sonho:",
+   "start": 35.0,
+   "end": 35.5
+  },
+  {
+   "word": "pega",
+   "start": 35.96,
+   "end": 36.1
+  },
+  {
+   "word": "a",
+   "start": 36.1,
+   "end": 36.22
+  },
+  {
+   "word": "sua",
+   "start": 36.22,
+   "end": 36.34
+  },
+  {
+   "word": "família",
+   "start": 36.34,
+   "end": 36.84
+  },
+  {
+   "word": "e",
+   "start": 36.84,
+   "end": 37.18
+  },
+  {
+   "word": "vai",
+   "start": 37.18,
+   "end": 37.34
+  },
+  {
+   "word": "embora.",
+   "start": 37.34,
+   "end": 37.74
+  },
+  {
+   "word": "E",
+   "start": 38.696,
+   "end": 38.84
+  },
+  {
+   "word": "Leí",
+   "start": 38.84,
+   "end": 39.3
+  },
+  {
+   "word": "vai!",
+   "start": 39.3,
+   "end": 39.54
+  },
+  {
+   "word": "Larga",
+   "start": 40.48,
+   "end": 40.9
+  },
+  {
+   "word": "a",
+   "start": 40.9,
+   "end": 41.06
+  },
+  {
+   "word": "casa,",
+   "start": 41.06,
+   "end": 41.5
+  },
+  {
+   "word": "o",
+   "start": 42.048,
+   "end": 42.261
+  },
+  {
+   "word": "ouro,",
+   "start": 42.261,
+   "end": 42.899
+  },
+  {
+   "word": "a",
+   "start": 43.24,
+   "end": 43.36
+  },
+  {
+   "word": "prata,",
+   "start": 43.36,
+   "end": 44.099
+  },
+  {
+   "word": "e",
+   "start": 44.399,
+   "end": 44.52
+  },
+  {
+   "word": "some",
+   "start": 44.52,
+   "end": 44.84
+  },
+  {
+   "word": "no",
+   "start": 44.84,
+   "end": 45.1
+  },
+  {
+   "word": "deserto",
+   "start": 45.1,
+   "end": 45.68
+  },
+  {
+   "word": "com",
+   "start": 45.68,
+   "end": 45.84
+  },
+  {
+   "word": "a",
+   "start": 45.84,
+   "end": 45.94
+  },
+  {
+   "word": "esposa,",
+   "start": 45.94,
+   "end": 46.48
+  },
+  {
+   "word": "Saria,",
+   "start": 46.963,
+   "end": 47.44
+  },
+  {
+   "word": "e",
+   "start": 47.44,
+   "end": 47.64
+  },
+  {
+   "word": "os",
+   "start": 47.64,
+   "end": 47.76
+  },
+  {
+   "word": "quatro",
+   "start": 47.76,
+   "end": 47.98
+  },
+  {
+   "word": "filhos.",
+   "start": 47.98,
+   "end": 48.66
+  },
+  {
+   "word": "Lamã",
+   "start": 49.52,
+   "end": 49.94
+  },
+  {
+   "word": "e",
+   "start": 49.94,
+   "end": 50.12
+  },
+  {
+   "word": "Lemuel",
+   "start": 50.12,
+   "end": 50.46
+  },
+  {
+   "word": "só",
+   "start": 50.46,
+   "end": 50.7
+  },
+  {
+   "word": "reclamam:",
+   "start": 50.7,
+   "end": 51.3
+  },
+  {
+   "word": "o",
+   "start": 51.78,
+   "end": 51.88
+  },
+  {
+   "word": "pai",
+   "start": 51.88,
+   "end": 52.12
+  },
+  {
+   "word": "ficou",
+   "start": 52.12,
+   "end": 52.52
+  },
+  {
+   "word": "maluco!",
+   "start": 52.52,
+   "end": 53.18
+  },
+  {
+   "word": "Já",
+   "start": 54.02,
+   "end": 54.22
+  },
+  {
+   "word": "o",
+   "start": 54.22,
+   "end": 54.36
+  },
+  {
+   "word": "mais",
+   "start": 54.36,
+   "end": 54.68
+  },
+  {
+   "word": "novo,",
+   "start": 54.68,
+   "end": 55.2
+  },
+  {
+   "word": "Néfi,",
+   "start": 55.724,
+   "end": 56.14
+  },
+  {
+   "word": "ora",
+   "start": 56.14,
+   "end": 56.46
+  },
+  {
+   "word": "pra",
+   "start": 56.46,
+   "end": 56.66
+  },
+  {
+   "word": "saber",
+   "start": 56.66,
+   "end": 57.06
+  },
+  {
+   "word": "se",
+   "start": 57.06,
+   "end": 57.24
+  },
+  {
+   "word": "é",
+   "start": 57.24,
+   "end": 57.32
+  },
+  {
+   "word": "verdade…",
+   "start": 57.32,
+   "end": 57.66
+  },
+  {
+   "word": "e",
+   "start": 58.66,
+   "end": 58.78
+  },
+  {
+   "word": "Deus",
+   "start": 58.78,
+   "end": 59.02
+  },
+  {
+   "word": "responde.",
+   "start": 59.02,
+   "end": 60.08
+  },
+  {
+   "word": "E",
+   "start": 60.841,
+   "end": 60.98
+  },
+  {
+   "word": "é",
+   "start": 60.98,
+   "end": 61.1
+  },
+  {
+   "word": "aí",
+   "start": 61.1,
+   "end": 61.34
+  },
+  {
+   "word": "que",
+   "start": 61.34,
+   "end": 61.54
+  },
+  {
+   "word": "a",
+   "start": 61.54,
+   "end": 61.62
+  },
+  {
+   "word": "aventura",
+   "start": 61.62,
+   "end": 62.12
+  },
+  {
+   "word": "começa.",
+   "start": 62.12,
+   "end": 62.6
+  }
+ ]
+}
