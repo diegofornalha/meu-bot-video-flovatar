@@ -1,0 +1,21 @@
+/* Tema claro por padrão e escuro em prefers-color-scheme: dark (o meu-bot faz a página seguir o tema escolhido nele).
+   Toda cor é uma variável daqui: nenhuma regra abaixo traz cor fixa. */
+:root { --fundo: #f6f7f9; --cartao: #fff; --campo: #f6f7f9; --texto: #1b1e24; --suave: #5d6573; --linha: #dde1e7; --destaque: #7a3fd0; --sobre-destaque: #fff; --leve: #e9ebf0; --verde: #1f8a4c; --vermelho: #c62f2f; --sobre-vermelho: #fff; --amarelo: #a86b00; --palco: #000; color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root { --fundo: #121418; --cartao: #1b1e24; --campo: #121418; --texto: #e9ecf1; --suave: #9aa3b1; --linha: #2c313a; --destaque: #b28cf5; --sobre-destaque: #17121f; --leve: #2c313a; --verde: #4cc38a; --vermelho: #ff6b6b; --sobre-vermelho: #1b1e24; --amarelo: #f0b341; --palco: #000; color-scheme: dark; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fundo); color: var(--texto); font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; }
+header { padding: 18px 24px 6px; } h1 { margin: 0; font-size: 22px; color: var(--destaque); } h2 { margin: 0 0 8px; font-size: 18px; }
+main { padding: 0 24px 40px; max-width: 1100px; }
+.cartao { background: var(--cartao); border: 1px solid var(--linha); border-radius: 12px; padding: 16px 18px; margin: 14px 0; }
+.sutil { color: var(--suave); font-size: 13px; } code { font-size: 12px; }
+label { display: block; margin: 8px 0; font-size: 14px; }
+input:not([type=file]), textarea { width: 100%; background: var(--campo); color: var(--texto); border: 1px solid var(--linha); border-radius: 6px; padding: 6px 8px; font: inherit; }
+button { background: var(--destaque); color: var(--sobre-destaque); border: 1px solid var(--destaque); border-radius: 6px; padding: 7px 14px; font: inherit; font-weight: 600; cursor: pointer; margin: 4px 6px 4px 0; }
+button.leve { background: var(--leve); border-color: var(--linha); color: var(--texto); } button.perigo { background: var(--vermelho); border-color: var(--vermelho); color: var(--sobre-vermelho); } button:disabled { opacity: .5; cursor: default; }
+.etapa { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 8px; border: 1px solid var(--linha); border-radius: 10px; background: var(--leve); color: var(--suave); margin-left: 8px; vertical-align: middle; }
+.erro { color: var(--vermelho); } .ok { color: var(--verde); } .aviso { color: var(--amarelo); }
+pre.log { background: var(--campo); color: var(--suave); border: 1px solid var(--linha); border-radius: 6px; padding: 8px; font: 12px/1.4 ui-monospace, Menlo, monospace; max-height: 180px; overflow: auto; white-space: pre-wrap; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; margin: 8px 0; } td, th { border-bottom: 1px solid var(--linha); padding: 4px 6px; text-align: left; vertical-align: top; }
+img.folha { max-width: 100%; border: 1px solid var(--linha); border-radius: 6px; margin: 6px 0; } video { max-height: 560px; border-radius: 8px; background: var(--palco); }
+ul.problemas { margin: 4px 0 8px 18px; font-size: 13px; color: var(--amarelo); } details { margin: 6px 0; } summary { cursor: pointer; color: var(--suave); font-size: 13px; }
+a { color: var(--destaque); }

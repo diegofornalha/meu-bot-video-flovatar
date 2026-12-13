@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Estúdio Flovatar</title>
+<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><link rel="stylesheet" href="estilo.css"></head>
+<body>
+<header><h1>Estúdio Flovatar</h1><p id="ferramentas" class="sutil"></p></header>
+<main>
+  <section class="cartao" id="novo">
+    <h2>Vídeo novo</h2>
+    <p class="sutil">Envie a narração (obrigatória) e, se tiver, o JSON com o tempo de cada palavra (<code>{"timestamps": [{"word", "start", "end"}]}</code>). Sem o JSON, o Estúdio ouve o áudio e marca os tempos.</p>
+    <label>Título <input id="titulo" maxlength="90" placeholder="Mosias 8 — o rei Lími e as placas"></label>
+    <label>Nota (opcional) <textarea id="nota" rows="2" maxlength="2000" placeholder="o capítulo, o tom, quem aparece, o que não pode faltar"></textarea></label>
+    <label>Narração (mp3, wav, m4a…) <input id="audio" type="file" accept="audio/*"></label>
+    <label>Tempos (JSON, opcional) <input id="tempos" type="file" accept=".json,application/json"></label>
+    <button id="criar">Começar</button> <span id="criando" class="sutil"></span>
+  </section>
+  <section id="projetos"></section>
+</main>
+<script src="app.js"></script>
+</body></html>
