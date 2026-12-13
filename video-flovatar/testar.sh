@@ -1,0 +1,27 @@
+#!/bin/sh
+# Teste do módulo (contrato do meu-bot): uma linha "ferramenta<TAB>nome<TAB>descrição" por coisa que o módulo oferece
+# e, no fim, "teste=ok" ou "teste=erro <motivo>" (o motivo aparece para a pessoa).
+AQUI=$(cd "$(dirname "$0")" && pwd)
+export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
+MODULO_DIR=${MODULO_DIR:-$HOME/.local/share/meu-bot/modulos/video-flovatar}
+. "$AQUI/config.sh"
+printf 'ferramenta\testudio-flovatar\tEstúdio Flovatar em 127.0.0.1:%s\n' "$PORTA"
+printf 'ferramenta\tauditoria\tConferência quadro a quadro da cena: cortes, bordas e legenda (tools/audit.mjs)\n'
+printf 'ferramenta\trender\tRender 1080x1920 com o áudio (tools/render.sh, um por vez na máquina)\n'
+command -v node >/dev/null 2>&1 || { echo "teste=erro falta o Node (20 ou mais novo)"; exit 0; }
+command -v ffmpeg >/dev/null 2>&1 || { echo "teste=erro falta o ffmpeg (no Mac: brew install ffmpeg)"; exit 0; }
+command -v claude >/dev/null 2>&1 || { echo "teste=erro falta o Claude Code (comando claude)"; exit 0; }
+lemo_pronto || { echo "teste=erro o renderizador lemo-opuscar ainda está sendo preparado em $LEMO_DIR (veja $DADOS/lemo.log) ou falta: sh preparar-lemo.sh"; exit 0; }
+[ -f "$CATALOGO" ] || { echo "teste=erro falta o catálogo de peças do Flovatar em $CATALOGO (ele não vem no repositório: node tools/catalogo.mjs <series1.js>)"; exit 0; }
+TOKEN=""
+for f in "${MODULO_PAGINA_TOKEN:-}" "$MODULO_DIR/pagina.token"; do [ -n "$f" ] && [ -f "$f" ] && { TOKEN=$(cat "$f"); break; }; done
+[ -n "$TOKEN" ] || { echo "teste=erro o módulo não está ligado nesta máquina (sem o token da página)"; exit 0; }
+R=$(node -e '
+fetch(`http://127.0.0.1:${process.argv[1]}/api/saude`, { headers: { authorization: `Bearer ${process.argv[2]}` }, signal: AbortSignal.timeout(5000) })
+  .then(async r => { const j = await r.json().catch(() => ({})); console.log(r.ok && j.ok ? "ok" : `resposta ${r.status}`); })
+  .catch(() => console.log("fora"));' "$PORTA" "$TOKEN")
+case "$R" in
+  ok) echo "teste=ok" ;;
+  fora) echo "teste=erro o Estúdio não respondeu em 127.0.0.1:$PORTA (desligue e ligue o módulo)" ;;
+  *) echo "teste=erro o Estúdio respondeu errado ($R)" ;;
+esac

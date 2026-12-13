@@ -4,6 +4,10 @@ Vídeos curtos do Livro de Mórmon no traço do Flovatar: verticais (1080×1920)
 com narração feita no Voice Studio do json2video (voz Ana Alice) e legenda presa a cada palavra. Hoje são histórias feitas à mão (a série começa por Mosias);
 o gerador e o app vêm depois.
 
+> Este é o diário da série feita à mão. O módulo do meu-bot (o Estúdio Flovatar), a instalação pelo link e o uso pelo
+> terminal estão no [`README.md`](README.md). `pecas/`, `personagens/` e os arquivos de `motor/` agora moram em
+> `video-flovatar/` (aqui na raiz ficaram links), e os comandos abaixo continuam valendo.
+
 ## Do roteiro ao mp4
 
 ```sh

@@ -1,0 +1,119 @@
+// node tools/montar.mjs <cena>            deixa a pasta da cena pronta para abrir (o renderizador só serve a pasta dela)
+// node tools/montar.mjs --lista [saida]   a lista do que há para usar: catálogo (id, categoria, nome), peças e fichas do módulo
+// Lê <cena>/usa.json:
+//   { "personagens": ["benjamim", "guarda"],            fichas de personagens/ ou as de "fichas" (abaixo)
+//     "pecas": [834, "trono", "tunica-vinho"],          número = id do catálogo; texto = derivada ou pecas/<nome>.svg
+//     "fichas": { "guarda": { "nome": "Guarda", "corpo": 50, "roupa": "tunica-vinho", "cabelo": 322, "nariz": 455 } },   (opcional)
+//     "derivadas": { "tunica-cinza": { "base": 143, "troca": { "#eaeaea": "#888" } } } }                               (opcional)
+// e grava na pasta: pecas.json (só as peças usadas + as fichas resolvidas), flov.js, tempos.js, index.html e a fonte.
+// O tempos.json (o tempo de cada palavra) já fica na pasta da cena; num clone do repositório, "audio": "NNN_slug" busca em audio/.
+import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+import { RAIZ, catalogoCaminho, FALTA_CATALOGO } from './comum.mjs';
+
+export class SemCatalogo extends Error {}
+const ler = f => JSON.parse(fs.readFileSync(f, 'utf8'));
+const NOME = /^[a-z0-9][a-z0-9_-]{0,60}$/i;
+
+// Conjuntos de rosto: o nome da expressão escolhe um par (olhos, boca) no flov.js
+export const OLHOS = {
+  padrao: { aberto: 266, fechado: 259, bravo: 258, choro: 260, desconfiado: 263, tedio: 252 },
+  cilios: { aberto: 262, fechado: 259, bravo: 258, choro: 260, desconfiado: 263, tedio: 252 },
+};
+export const BOCAS = { padrao: { sorriso: 442, feliz: 434, aberta: 437, triste: 429, grito: 440, dentes: 428 } };
+const ANIMADA = /@keyframes|<animate/;
+
+let cache = null;
+export function catalogo() {
+  const f = catalogoCaminho();
+  if (cache && cache.f === f) return cache.mapa;
+  if (!fs.existsSync(f)) throw new SemCatalogo(FALTA_CATALOGO(f));
+  const mapa = new Map(ler(f).map(p => [p.id, p])); cache = { f, mapa }; return mapa;
+}
+
+/** Peça derivada: troca cores e dá nomes próprios às classes e aos ids, para não brigar com a peça original na mesma página. */
+export function derivar(nome, d, base, avisos = []) {
+  let svg = base; const suf = '_' + nome.replace(/[^a-z0-9]/gi, '');
+  for (const [de, para] of Object.entries(d.troca || {})) {
+    if (!/^#[0-9a-f]{3,8}$/i.test(de) || !/^#[0-9a-f]{3,8}$/i.test(String(para))) throw new Error(`derivada ${nome}: as cores da troca são #hex ("${de}" → "${para}")`);
+    const re = new RegExp(de + '(?![0-9a-fA-F])', 'gi');
+    if (!re.test(svg)) avisos.push(`derivada ${nome}: a cor ${de} não aparece na peça ${d.base}`);
+    svg = svg.replace(re, para);
+  }
+  const classes = new Set(); for (const m of svg.matchAll(/class="([^"]+)"/g)) for (const c of m[1].split(/\s+/)) if (c) classes.add(c);
+  svg = svg.replace(/class="([^"]+)"/g, (_, cs) => `class="${cs.split(/\s+/).filter(Boolean).map(c => c + suf).join(' ')}"`);
+  svg = svg.replace(/<style>([\s\S]*?)<\/style>/g, (_, css) => '<style>' + css.replace(/\.([A-Za-z_][\w-]*)/g, (m, c) => classes.has(c) ? '.' + c + suf : m) + '</style>');
+  const ids = new Set([...svg.matchAll(/\sid="([^"]+)"/g)].map(m => m[1]));
+  return svg.replace(/\sid="([^"]+)"/g, (_, i) => ` id="${i}${suf}"`)
+    .replace(/url\(#([^)]+)\)/g, (m, i) => ids.has(i) ? `url(#${i}${suf})` : m)
+    .replace(/href="#([^"]+)"/g, (m, i) => ids.has(i) ? `href="#${i}${suf}"` : m);
+}
+
+/** Monta a pasta da cena. Devolve { pecas, personagens, avisos }. Lança com a frase do problema (SemCatalogo quando falta o catálogo). */
+export function montar(H) {
+  H = path.resolve(H);
+  if (!fs.existsSync(path.join(H, 'usa.json'))) throw new Error(`não achei usa.json em ${H}`);
+  let usa; try { usa = ler(path.join(H, 'usa.json')); } catch (e) { throw new Error(`o usa.json não é um JSON válido (${e.message})`); }
+  if (!usa || typeof usa !== 'object' || Array.isArray(usa)) throw new Error('o usa.json precisa ser um objeto { personagens, pecas }');
+  const derivadas = { ...ler(path.join(RAIZ, 'pecas/derivadas.json')), ...(usa.derivadas || {}) }, avisos = [], pecas = {};
+  let cat = null; const doCatalogo = id => { cat ||= catalogo(); return cat.get(id); };
+  /** Devolve a chave da peça no pecas.json: número = id do catálogo; texto = derivada ou arquivo de pecas/. */
+  function usar(ref, onde) {
+    const k = String(ref); if (pecas[k]) return k;
+    if (typeof ref === 'number' || /^\d+$/.test(k)) {
+      const p = doCatalogo(+k); if (!p) throw new Error(`${onde}: não existe a peça ${k} no catálogo`);
+      if (ANIMADA.test(p.svg)) avisos.push(`peça ${k} (${p.nome}) tem animação própria: o palco a prende ao tempo do vídeo`);
+      pecas[k] = p.svg;
+    } else if (!NOME.test(k)) throw new Error(`${onde}: nome de peça inválido "${k.slice(0, 40)}"`);
+    else if (derivadas[k]) { const b = doCatalogo(derivadas[k].base); if (!b) throw new Error(`derivada ${k}: não existe a peça ${derivadas[k].base} no catálogo`); pecas[k] = derivar(k, derivadas[k], b.svg, avisos); }
+    else {
+      const f = path.join(RAIZ, 'pecas', k + '.svg'); if (!fs.existsSync(f)) throw new Error(`${onde}: não achei a peça "${k}" (nem nas derivadas nem em pecas/${k}.svg)`);
+      pecas[k] = fs.readFileSync(f, 'utf8');
+    }
+    return k;
+  }
+  const personagens = {};
+  for (const nome of usa.personagens || []) {
+    if (!NOME.test(String(nome))) throw new Error(`nome de personagem inválido "${String(nome).slice(0, 40)}"`);
+    const arq = path.join(RAIZ, 'personagens', nome + '.json'), f = usa.fichas?.[nome] || (fs.existsSync(arq) ? ler(arq) : null);
+    if (!f) throw new Error(`personagem "${nome}": não há ficha em personagens/${nome}.json nem em "fichas" do usa.json`);
+    for (const k of ['corpo', 'nariz']) if (f[k] == null) throw new Error(`personagem "${nome}": a ficha precisa de "${k}"`);
+    const mapa = (tab, v, oQue) => { const t = typeof v === 'string' ? tab[v] : v; if (!t || typeof t !== 'object') throw new Error(`personagem "${nome}": ${oQue} "${v}" não existe`); return Object.fromEntries(Object.entries(t).map(([e, ref]) => [e, usar(ref, nome)])); };
+    const op = k => f[k] != null ? usar(f[k], nome) : null;
+    personagens[nome] = { nome: f.nome || nome, corpo: usar(f.corpo, nome), roupa: op('roupa'), cabelo: op('cabelo'),
+      olhos: mapa(OLHOS, f.olhos || 'padrao', 'olhos'), nariz: usar(f.nariz, nome), boca: mapa(BOCAS, f.boca || 'padrao', 'boca'),
+      barba: op('barba'), chapeu: op('chapeu'), acessorios: Object.fromEntries(Object.entries(f.acessorios || {}).map(([n, ref]) => [n, usar(ref, nome)])) };
+  }
+  for (const ref of usa.pecas || []) usar(ref, 'pecas');
+
+  fs.writeFileSync(path.join(H, 'pecas.json'), JSON.stringify({ pecas, personagens }));
+  if (usa.audio && NOME.test(String(usa.audio))) { const t = path.join(RAIZ, '..', 'audio', usa.audio + '_timestamps.json'); if (fs.existsSync(t)) fs.copyFileSync(t, path.join(H, 'tempos.json')); }
+  for (const f of ['flov.js', 'tempos.js', 'index.html']) fs.copyFileSync(path.join(RAIZ, 'lib', f), path.join(H, f));
+  fs.copyFileSync(path.join(RAIZ, 'lib/fontes/Staatliches-Regular.ttf'), path.join(H, 'Staatliches-Regular.ttf'));
+  return { pecas, personagens, avisos };
+}
+
+/** A lista do que a cena pode usar (texto): fichas e peças do módulo e, se houver catálogo, id · categoria · nome de cada peça. */
+export function lista() {
+  const l = ['# O que a cena pode usar (usa.json)', '', '## Fichas prontas (personagens/)'];
+  for (const f of fs.readdirSync(path.join(RAIZ, 'personagens')).filter(f => f.endsWith('.json')).sort()) { const j = ler(path.join(RAIZ, 'personagens', f)); l.push(`${f.slice(0, -5)} · ${j.nome || ''} · ${JSON.stringify(j)}`); }
+  l.push('', '## Peças do módulo (pecas/*.svg; "fundo-*" são cenários 3000×3000)');
+  l.push(fs.readdirSync(path.join(RAIZ, 'pecas')).filter(f => f.endsWith('.svg')).map(f => f.slice(0, -4)).sort().join(', '));
+  l.push('', '## Derivadas prontas (peça do catálogo com cores trocadas)');
+  for (const [k, d] of Object.entries(ler(path.join(RAIZ, 'pecas/derivadas.json')))) l.push(`${k} · base ${d.base} · ${d.nota || ''}`);
+  l.push('', '## Catálogo do Flovatar (id · categoria · nome)');
+  try { for (const p of [...catalogo().values()].sort((a, b) => String(a.categoria).localeCompare(String(b.categoria)) || a.id - b.id)) l.push(`${p.id} · ${p.categoria} · ${p.nome}`); }
+  catch (e) { if (!(e instanceof SemCatalogo)) throw e; l.push('(sem catálogo neste computador: só as peças do módulo podem ser usadas, e nenhum personagem)'); }
+  return l.join('\n') + '\n';
+}
+
+if (process.argv[1] && fs.realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const a = process.argv.slice(2);
+  try {
+    if (a[0] === '--lista') { const t = lista(); if (a[1]) fs.writeFileSync(a[1], t); else process.stdout.write(t); }
+    else if (!a[0]) { console.error('uso: node tools/montar.mjs <cena>  |  node tools/montar.mjs --lista [saida.txt]'); process.exit(2); }
+    else { const r = montar(a[0]); for (const x of r.avisos) console.log('aviso: ' + x);
+      console.log(`${path.basename(path.resolve(a[0]))}: ${Object.keys(r.pecas).length} peças (${Math.round(fs.statSync(path.join(a[0], 'pecas.json')).size / 1024)} KB), ${Object.keys(r.personagens).length} personagens`); }
+  } catch (e) { console.error(e.message); process.exit(e instanceof SemCatalogo ? 2 : 1); }
+}

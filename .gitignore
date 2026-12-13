@@ -17,3 +17,15 @@ audio/*.mp3
 audio/antigos/
 *.antes
 historias/*/*.ttf
+
+# áudio e vídeo nunca entram no repositório (os testes geram um tom na hora)
+*.mp3
+*.wav
+*.m4a
+*.mp4
+*.mov
+node_modules/
+# cenas de trabalho e o que o montar gera nelas
+cenas/
+video-flovatar/cenas/
+pecas.json

@@ -1,0 +1,8 @@
+{
+  "name": "video-flovatar",
+  "private": true,
+  "type": "module",
+  "description": "O módulo Vídeo Flovatar do meu-bot: o Estúdio (server.mjs) e o motor (lib/, tools/, pecas/, personagens/, modelo/). Sem dependências npm.",
+  "license": "MIT",
+  "engines": { "node": ">=20" }
+}

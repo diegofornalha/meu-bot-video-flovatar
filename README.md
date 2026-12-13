@@ -1,0 +1,125 @@
+# Vídeo Flovatar — o Livro de Mórmon em vídeo vertical, no traço do Flovatar
+
+Vídeos verticais (1080×1920), curtos, em linguagem de bate-papo: personagens montados com peças no traço do Flovatar
+sobre um palco SVG, com legenda presa a cada palavra da narração e cada evento da tela no segundo da palavra. Funciona
+de dois jeitos: como módulo do **meu-bot** (o Estúdio) e **direto pelo terminal**.
+
+A história da série, as lições e o fluxo à mão (roteiro, narração, alinhamento) estão no [`LEIA-ME.md`](LEIA-ME.md).
+
+## Instalar colando o link
+
+No meu-bot, abra **Módulos → Importar pelo link** e cole:
+
+```
+https://github.com/diegofornalha/meu-bot-video-flovatar
+```
+
+O app lê o `modulos.json`, mostra a prévia, roda o `video-flovatar/instalar.sh` e abre o **Estúdio Flovatar** em
+`127.0.0.1:8884`. Na primeira vez ele baixa o renderizador (lemo-opuscar, uns 300 MB). Depois falta uma coisa que o
+módulo **não traz**: o catálogo de peças do Flovatar (veja [O catálogo](#o-catálogo-de-peças-do-flovatar)). O botão
+"Testar" diz o que ainda falta.
+
+As etapas do Estúdio: **entrada** (o áudio; o JSON de tempos é opcional: sem ele, o faster-whisper do lemo-opuscar
+marca as palavras) → **planos** (um agente propõe, você aprova ou pede outros) → **construção** (um agente escreve a
+cena, `main.js` e `usa.json`, só pode escrever esses dois arquivos, e roda a auditoria até zero erros) → **revisão**
+(um revisor só de leitura olha folhas de 1 s e tiras a 15/30 fps com as REGRAS-CURTAS; até `REVISOES_MAX` rodadas; a
+lição de cada reprovação vai para as REGRAS-CURTAS da pasta de dados, não do repositório) → **folha de teste** (você
+aprova) → **render** (`tools/render.sh` + `tools/med.mjs`) → **entrega** (`<dados>/entregas`). Parar, Continuar e
+Refazer valem em qualquer etapa. Nada é publicado: o MP4 fica na pasta de entregas.
+
+Os dados ficam em `MODULO_DADOS`, ou `$MEU_BOT_VIDEO_DADOS/flovatar`, ou `~/.local/share/meu-bot-video/flovatar`.
+Desligar ou atualizar o módulo nunca os apaga.
+
+## Rodar pelo terminal
+
+### 1. Clonar e provar
+```sh
+git clone https://github.com/diegofornalha/meu-bot-video-flovatar
+cd meu-bot-video-flovatar
+sh ferramentas/checar.sh        # sintaxe, manifesto, Estúdio sem o Claude e uma instalação de teste: termina em "erros: 0"
+```
+Precisa de Node 20+, `ffmpeg`/`ffprobe` e, para a narração sem JSON, `python3`.
+
+### 2. O renderizador (lemo-opuscar)
+A auditoria, as folhas e o render abrem a página com o [lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar), que
+fica FORA deste repositório (dependência externa, com a licença dele), em `LEMO_DIR` (padrão
+`~/.local/share/meu-bot-video/fontes/lemo-opuscar`):
+```sh
+sh video-flovatar/preparar-lemo.sh     # clona no commit 439b98a, instala as dependências e o navegador sem janela
+```
+
+### 3. O catálogo de peças do Flovatar
+Veja a seção abaixo. Em resumo: `node video-flovatar/tools/catalogo.mjs <series1.js>`.
+
+### 4. Uma cena nova
+```sh
+cd video-flovatar
+cp -R modelo cenas/009-minha-cena
+cp minha-narracao_timestamps.json cenas/009-minha-cena/tempos.json     # { "timestamps": [{ "word", "start", "end" }] }
+node tools/montar.mjs --lista                                    # fichas, peças e fundos que existem
+node tools/audit.mjs cenas/009-minha-cena --dur 61.3             # até "OK" (--dur = áudio + 0,8 s)
+node tools/folha.mjs cenas/009-minha-cena --cada 1 --fiscais --saida folha.jpg
+sh tools/render.sh cenas/009-minha-cena minha-narracao.mp3 saida.mp4   # um render por vez na máquina (trava em /tmp)
+node tools/med.mjs saida.mp4 --audio minha-narracao.mp3
+```
+Como se escreve a cena: `video-flovatar/CONTRATO.md` (o que ela precisa cumprir), `MANUAL.md` (o motor) e
+`REGRAS-CURTAS.md` (as lições que já reprovaram vídeos).
+
+### 5. O Estúdio sozinho
+```sh
+MEU_BOT_VIDEO_DADOS=/tmp/x PORTA=8884 node video-flovatar/server.mjs     # http://127.0.0.1:8884
+```
+
+## O catálogo de peças do Flovatar
+
+O corpo, os olhos, o nariz, a boca, os cabelos e parte das roupas e dos fundos dos personagens são **peças do
+[Flovatar](https://flovatar.com)**, não deste projeto. Por isso o catálogo **não está no repositório** e o instalador
+**não o baixa**: ele fica nos dados deste computador, em `<dados>/catalogo.json` (ou onde `FLOVATAR_CATALOGO` apontar).
+
+Com o arquivo de peças que o builder do flovatar.com serve (`series1.js`) salvo no computador:
+```sh
+node video-flovatar/tools/catalogo.mjs caminho/do/series1.js      # lê sem executar e grava <dados>/catalogo.json
+```
+Antes de publicar vídeos feitos com essas peças, confira os termos de uso do Flovatar: este repositório não concede
+nenhum direito sobre elas. Os testes e o CI usam um catálogo de mentira (retângulos), gerado na hora.
+
+O que é deste projeto e está aqui: o motor (`lib/flov.js`), as peças novas desenhadas no mesmo traço
+(`video-flovatar/pecas/*.svg`: cenários, coroa, trono, placas…), as fichas dos personagens (`personagens/*.json`, que
+só listam números de peças), os roteiros e as cenas.
+
+## Estrutura
+
+A pasta do módulo é **`video-flovatar/`**: ela se basta (o meu-bot copia só ela) e traz o Estúdio e o motor.
+- `server.mjs` + `estudio/` + `ui/` — o Estúdio (a página do módulo, tema claro e escuro); `instalar.sh`,
+  `desinstalar.sh`, `testar.sh`, `config.sh` (ID e PORTA), `preparar-lemo.sh`, `voz.py` (tempos sem o JSON), `CHANGELOG.md`.
+- `lib/` — `flov.js` (palco, personagem, câmera, legenda, luz), `tempos.js` (a linha do tempo), `index.html`, a fonte.
+- `tools/` — `montar.mjs`, `audit.mjs` + `regras.mjs`, `folha.mjs`, `render.sh`, `med.mjs`, `catalogo.mjs`.
+- `pecas/`, `personagens/`, `modelo/` — as peças próprias, as fichas e o ponto de partida de uma cena.
+- `CONTRATO.md`, `MANUAL.md`, `REGRAS-CURTAS.md`.
+
+Na raiz: `modulos.json` (a ficha do módulo), `ferramentas/checar.sh` (a prova), `tests/`, e o acervo da série feita à
+mão: `historias/` (as cenas de Mosias 1–7), `roteiros/`, `audio/` (só os tempos das palavras, em JSON),
+`ferramentas/` e `narrador/` (o fluxo antigo, descrito no `LEIA-ME.md`). `pecas`, `personagens` e os arquivos de
+`motor/` na raiz são links para dentro do módulo, para esse fluxo continuar funcionando.
+
+**Fork:** o `id` e a `porta` do módulo ficam no `modulos.json` e no `video-flovatar/config.sh` (o teste confere que
+batem). Num fork, troque os dois para instalar a sua versão ao lado da original. Nenhum caminho do código depende do
+dono do repositório ou da máquina: as pastas vêm de variáveis (`MODULO_DADOS`, `MEU_BOT_VIDEO_DADOS`, `LEMO_DIR`,
+`FLOVATAR_CATALOGO`, `RENDER_TRAVA`, `RENDER_WORKERS`) com padrões que funcionam sem elas.
+
+## Áudio e vídeo
+
+Nenhum áudio ou vídeo entra no repositório (o `.gitignore` barra e o `checar.sh` confere). As narrações da série foram
+feitas numa voz sintética de terceiros e ficam só na máquina de quem as gerou; aqui ficam os tempos das palavras
+(`audio/*_timestamps.json`), que são texto. Os testes usam um tom gerado na hora pelo ffmpeg.
+
+## Licenças e créditos
+
+- O código, as peças novas, as fichas, os roteiros e as cenas deste repositório: **MIT** (`LICENSE`).
+- As peças do [Flovatar](https://flovatar.com): do Flovatar; não estão aqui e não são cobertas pela licença acima.
+- A fonte Staatliches (`video-flovatar/lib/fontes/`): SIL Open Font License 1.1 (`OFL.txt`).
+- [lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar), de Lemomo (LemoLab): renderizador externo, nunca copiado
+  para cá; tem licença própria.
+- O texto do Livro de Mórmon não é copiado: os roteiros são paráfrases escritas para a série.
+
+Contribuições são bem-vindas, em português ou inglês: veja `CONTRIBUTING.md`.

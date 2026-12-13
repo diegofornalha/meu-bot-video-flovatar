@@ -1,0 +1,15 @@
+{
+  "name": "meu-bot-video-flovatar",
+  "version": "0.1.0",
+  "description": "Vídeo Flovatar: histórias do Livro de Mórmon em vídeo vertical no traço do Flovatar, presas ao tempo de cada palavra da narração (módulo do meu-bot, também roda pelo terminal).",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test tests/lib.test.mjs tests/tools.test.mjs tests/modulos.test.mjs tests/estudio.test.mjs",
+    "test:integracao": "node --test tests/integracao.test.mjs",
+    "checar": "sh ferramentas/checar.sh",
+    "estudio": "node video-flovatar/server.mjs"
+  }
+}
