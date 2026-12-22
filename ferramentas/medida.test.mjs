@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { diaDe, folgaDoMac, lerRodadas, mediana, medir, rodadaDoAssunto } from './medida.mjs';
+import { caminhoDasEtapas, diaDe, folgaDoMac, lerRodadas, limitesDoPeriodo, linhasDasEtapas, mediana, medir, rodadaDoAssunto } from './medida.mjs';
+import { resumoTempos } from '../video-flovatar/serie.mjs';
 
 const H = 3_600_000;
 const t0 = new Date(2026, 11, 23, 8, 0, 0).getTime(); // 23/12 às 8 h, na hora deste computador
@@ -59,4 +60,43 @@ test('a folga do Mac: só as medições com conversa trabalhando contam', () => 
   assert.deepEqual(folgaDoMac(csv), { medicoes: 2, semFolga: 1, cargaMediana: 20 });
   assert.equal(folgaDoMac('hora,vagas\n'), null);
   assert.equal(folgaDoMac(csv, { desde: '2027-01-01' }), null);
+});
+
+test('o período em dias vira instantes: do primeiro ao último milissegundo, na hora deste computador', () => {
+  assert.deepEqual(limitesDoPeriodo(), { desde: null, ate: null });
+  const l = limitesDoPeriodo('2026-12-23', '2026-12-25');
+  assert.equal(l.desde, new Date(2026, 11, 23, 0, 0, 0, 0).getTime());
+  assert.equal(l.ate, new Date(2026, 11, 25, 23, 59, 59, 999).getTime());
+  assert.equal(diaDe(l.desde), '2026-12-23'); assert.equal(diaDe(l.ate), '2026-12-25'); assert.equal(diaDe(l.ate + 1), '2026-12-26');
+  assert.equal(limitesDoPeriodo('2026-12-31', '2026-12-31').ate, new Date(2027, 0, 1).getTime() - 1, 'o último dia do ano não vira o dia 32');
+});
+
+test('o tempo por etapa: as linhas saem da medida do serie.mjs, só dos vídeos que fecharam aprovados no período', () => {
+  const MIN = 60_000, em = (min) => new Date(t0 + min * MIN).toISOString();
+  const caminho = (passos) => passos.map(([etapa, min]) => ({ etapa, em: em(min) }));
+  const historico = new Map([
+    ['v191', caminho([['planos', 0], ['construindo', 4], ['auditoria', 44], ['render', 50], ['conferencias', 59], ['revisao', 70], ['correcao', 84], ['revisao', 106], ['aprovado', 116], ['fim', 119]])],
+    ['v192', caminho([['planos', 200], ['construindo', 210], ['revisao', 260], ['aprovado', 270], ['fim', 272]])],
+    ['v193', caminho([['planos', 300], ['construindo', 302]])], // em produção: não entra
+    ['v150', caminho([['planos', -3000], ['aprovado', -2990], ['fim', -2980]])], // de antes do período
+  ]);
+  const t = resumoTempos(historico, { ...limitesDoPeriodo('2026-12-23'), duracoes: new Map([['v191', 60], ['v192', 120]]) });
+  const linhas = linhasDasEtapas(t);
+  assert.equal(linhas[0], 'tempo por etapa (mediana, 2 vídeo(s) com as etapas registradas): 1 h 36 min da primeira etapa ao commit, 78 min de produção por minuto de vídeo');
+  assert.deepEqual(linhas.slice(1), [
+    '  planos        7 min        7% do tempo   (2 de 2 passaram)',
+    '  construindo   45 min      47% do tempo   (2 de 2 passaram)',
+    '  auditoria     6 min        3% do tempo   (1 de 2 passaram)',
+    '  render        9 min        5% do tempo   (1 de 2 passaram)',
+    '  conferências  11 min       6% do tempo   (1 de 2 passaram)',
+    '  correção      22 min      12% do tempo   (1 de 2 passaram)',
+    '  revisão       17 min      18% do tempo   (2 de 2 passaram)',
+    '  aprovado      3 min        3% do tempo   (2 de 2 passaram)',
+  ]);
+  assert.equal(caminhoDasEtapas(t.lista[1].etapas), 'planos 10 min · construindo 50 min · revisão 10 min · aprovado 2 min');
+  // um vídeo só: não é mediana, e sem a duração da narração a conta por minuto não aparece
+  const um = linhasDasEtapas(resumoTempos(historico, { ...limitesDoPeriodo('2026-12-23'), ate: t0 + 150 * MIN }));
+  assert.equal(um[0], 'tempo por etapa (1 vídeo(s) com as etapas registradas): 1 h 59 min da primeira etapa ao commit');
+  assert.deepEqual(linhasDasEtapas(resumoTempos(new Map())), []);
+  assert.deepEqual(linhasDasEtapas(null), []);
 });
