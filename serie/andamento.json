@@ -9,12 +9,32 @@
    "mp4": false,
    "estado": "andamento",
    "producao": {
-    "etapa": "construindo",
-    "porcento": 25,
-    "nota": "cenarios novos prontos, main.js escrito",
-    "em": "2026-12-22T23:28:24.302Z",
+    "etapa": "auditoria",
+    "porcento": 40,
+    "nota": "conferindo a versao nova",
+    "em": "2026-12-22T23:44:22.942Z",
     "marcada": true,
-    "tempos": null
+    "tempos": {
+     "inicio": "2026-12-22T23:16:48.406Z",
+     "revisoes": 0,
+     "trechos": [
+      {
+       "etapa": "planos",
+       "de": "2026-12-22T23:16:48.406Z",
+       "ate": "2026-12-22T23:18:02.824Z"
+      },
+      {
+       "etapa": "construindo",
+       "de": "2026-12-22T23:18:02.824Z",
+       "ate": "2026-12-22T23:44:22.942Z"
+      },
+      {
+       "etapa": "auditoria",
+       "de": "2026-12-22T23:44:22.942Z",
+       "ate": null
+      }
+     ]
+    }
    },
    "titulo": null,
    "historia": null,
@@ -380,7 +400,7 @@
   "buracos": [],
   "feitos": 0,
   "porcento": 0,
-  "inicio": "2026-12-22T23:28:24.302Z",
+  "inicio": "2026-12-22T23:44:22.942Z",
   "youtube": {
    "total": 0,
    "publicados": 0,
@@ -508,5 +528,5 @@
   }
  ],
  "fonte": "copia",
- "geradoEm": "2026-12-22T23:42:30.798Z"
+ "geradoEm": "2026-12-22T23:44:23.011Z"
 }
