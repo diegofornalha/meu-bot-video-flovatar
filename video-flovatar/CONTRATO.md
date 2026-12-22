@@ -12,7 +12,7 @@ As lições que já reprovaram vídeos estão em `REGRAS-CURTAS.md`; o jeito de 
 | `tempos.json` | vem pronto | `{ "timestamps": [{ "word", "start", "end" }] }`: o tempo de cada palavra da narração |
 | `planos.json` | o Estúdio | os planos aprovados (quando a cena nasce no Estúdio) |
 | `pecas.json`, `flov.js`, `tempos.js`, `index.html`, `Staatliches-Regular.ttf` | o `montar` | gerados a cada auditoria, folha ou render: nunca edite |
-| `fundo3d.js`, `vendor/`, `vales/` | o `montar` | só com `"vale3d"` no `usa.json`: o motor 3D, o three.js e os vales pedidos |
+| `fundo3d.js`, `vendor/`, `vales/`, `ceus/` | o `montar` | só com `"vale3d"` no `usa.json`: o motor 3D, o three.js, os mundos pedidos e a foto do céu |
 
 O renderizador serve só a pasta da cena: por isso o `montar` copia o motor para dentro dela. Importe sempre
 `./flov.js` e `./tempos.js` (nunca `./lib/...`).
@@ -34,7 +34,7 @@ O renderizador serve só a pasta da cena: por isso o `montar` copia o motor para
 - Ficha: `corpo` e `nariz` são obrigatórios; `roupa`, `cabelo`, `barba`, `chapeu` e `acessorios` (`{ nome: peça }`) são
   opcionais; `olhos` é `"padrao"` ou `"cilios"`; `boca` é `"padrao"`.
 - Derivada: `base` (id do catálogo) e `troca` (cor `#hex` → cor `#hex`).
-- `vale3d` (opcional): o nome de um vale 3D de `lib/vales/` (ou uma lista deles), para usar como fundo de cena. Um
+- `vale3d` (opcional): o nome de um mundo 3D de `lib/vales/` (ou uma lista deles), para usar como fundo de cena. Um
   `main.js` que importa o `fundo3d.js` sem `vale3d` no `usa.json` é recusado na montagem.
 - Nomes: letras, números, `-` e `_`. O que existe para usar está em `catalogo.txt` (`node tools/montar.mjs --lista`).
 - O catálogo do Flovatar não vem no repositório (é de terceiros): fica em `<dados>/catalogo.json` ou em
@@ -53,10 +53,14 @@ A página precisa definir, nesta ordem:
 4. `window.DUR` = duração do áudio + 0,8 s (`TL.DUR` quando o áudio acaba na última palavra).
 5. `window.render = t => { … }`: função pura do tempo (o mesmo `t` dá sempre o mesmo quadro; nada de `Date`,
    `Math.random` sem semente ou estado que dependa da ordem das chamadas). Dentro dela: `palco.mostrar(t)`, o desenho
-   da cena atual, `palco.pintar()` (desenha o vale 3D da cena; em cena sem vale não faz nada), `legenda.mostrar(t)` e,
+   da cena atual, `palco.pintar()` (desenha o mundo 3D da cena; em cena sem mundo não faz nada), `legenda.mostrar(t)` e,
    por último, `palco.fiscal(atual)`.
-6. `window.READY = true` no fim.
+6. `window.READY = true` no fim. Em história com mundo 3D, `await palco.pronto()` na linha de cima (em história sem
+   mundo ele não faz nada).
 7. `palco.conferir = false` (o `folha.mjs --fiscais` liga as faixas de conferência sozinho; o render recusa `true`).
+8. Em cena com mundo 3D (parte 5 do `MANUAL.md`), a cada quadro: primeiro a câmera do mundo (`mundo.camera` ou
+   `mundo.cameraMove`), depois as poses, e a pose de cada personagem leva `...c.pe(x, z)` (ele pisa no mundo) ou
+   `solto: true` (fica preso à tela de propósito).
 
 ## 4. O que a auditoria confere (`node audit.mjs`, zero erros para seguir)
 
@@ -69,7 +73,9 @@ A página precisa definir, nesta ordem:
 | `palco.conferir` desligado | `palco.conferir está ligado` |
 | ninguém cortado na borda esquerda ou direita (folga de 30 px), a não ser com `sai: true` | `nome cortado na borda direita` |
 | queixo de todo mundo acima da faixa da legenda (y de 1425 a 1535 px) | `nome com o rosto na faixa da legenda` |
-| cena com vale 3D chama `palco.pintar()` em todo quadro | `a cena X tem vale 3D e o render(t) não chamou palco.pintar()` |
+| cena com mundo 3D chama `palco.pintar()` em todo quadro | `a cena X tem vale 3D e o render(t) não chamou palco.pintar()` |
+| história com mundo 3D chama `await palco.pronto()` antes do `window.READY = true` | `a cena X tem mundo 3D e a história não chamou await palco.pronto()` |
+| em cena com mundo 3D, todo personagem pisa no mundo (`...c.pe(x, z)`) ou leva `solto: true` | `nome está na cena X, que tem mundo 3D, sem pisar nele` |
 | cada plano aprovado termina num corte de cena (±0,07 s) | `o plano aprovado N termina em …, mas nenhuma cena começa aí` |
 | quem o plano aprovado põe no foco aparece em algum quadro dele | `nome é o foco do plano N e não aparece` |
 | a página abre sem erro de JavaScript e o `usa.json` monta | `a página da cena não abriu…`, `montagem (usa.json): …` |
@@ -81,7 +87,8 @@ A saída termina em `OK: …` ou em `TOTAL de quadros com problema: N`.
 Ela usa a medida fixa do corpo (`MED` no `flov.js`), não os pixels. Não vê: legenda sobre o rosto de quem está de
 lado ou inclinado além da medida, etiqueta sobre rosto, objeto cortado ou flutuando, plano parado por mais de 3 s,
 estrela sobre casa, luz lavando o personagem, fidelidade ao capítulo, nome próprio errado, sincronia da legenda com a
-voz. Por isso o revisor olha as folhas de quadros e a pessoa aprova a folha de teste.
+voz. No mundo 3D, não vê quem ficou escondido atrás de uma parede, enterrado num relevo ou com a sombra caindo para
+fora do quadro. Por isso o revisor olha as folhas de quadros e a pessoa aprova a folha de teste.
 
 ## 6. Conteúdo
 

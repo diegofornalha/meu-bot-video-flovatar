@@ -3,7 +3,8 @@
 O vídeo é vertical (1080×1920), curto, e conta um capítulo na voz da narração, com legenda presa a cada palavra.
 Os personagens são montados com peças no traço do Flovatar (corpo, roupa, cabelo, olhos, nariz, boca) sobre um palco
 SVG; tudo é função do tempo. O contrato está em `CONTRATO.md`; as lições, em `REGRAS-CURTAS.md`; o ponto de partida,
-em `modelo/main.js`; o motor, em `lib/flov.js` (leia os comentários: cada função diz o que recebe).
+em `modelo/main.js` (com mundo 3D, `modelo/main-3d.js`); o motor, em `lib/flov.js` (leia os comentários: cada função
+diz o que recebe).
 
 ## 1. Os espaços
 
@@ -38,29 +39,51 @@ em `modelo/main.js`; o motor, em `lib/flov.js` (leia os comentários: cada funç
 - `etiqueta(c.tela, 'Rei Benjamim')` (faixa com nome), `letreiro(c.tela, '?')` (texto solto), `veu(c.tela, cor)`.
 - `facho(c, 'atras')`, `halo(c, 'atras')`, `noite(c, { ceu, evita })`, `fogueira(c)`.
 
-## 5. Cenário 3D (o vale atrás dos personagens)
+## 5. Cenário 3D (os personagens dentro do mundo)
 
-O fundo de uma cena pode ser um vale 3D em vez de um cenário SVG. O vale é desenhado pelo three.js num canvas embaixo
-do palco; personagens, letreiros, legenda e auditoria continuam no SVG, por cima, como sempre.
+O fundo de uma cena pode ser um mundo 3D em vez de um cenário SVG. O mundo é desenhado pelo three.js num canvas embaixo
+do palco. Os personagens continuam desenhados no SVG, com o traço de sempre, mas **pisam no mundo**: o tamanho vem da
+distância à câmera, cada um lança no chão a sombra do próprio desenho, e o que do mundo está na frente (uma pedra, o
+capim, uma coluna) passa na frente dele. O ponto de partida é `modelo/main-3d.js` com `modelo/usa-3d.json`.
 
-- No `usa.json`: `"vale3d": "zaraenla"` (os vales que existem saem no `node tools/montar.mjs --lista`).
+- No `usa.json`: `"vale3d": "zaraenla"` (os mundos que existem saem no `node tools/montar.mjs --lista`).
 - No `main.js`: `import { mundo3d } from './fundo3d.js'` e `const vale = await mundo3d('zaraenla', { ambiente: 'manha' })`
-  antes das cenas; o vale entra no lugar do fundo: `palco.cena('gancho', 0, CORTE, vale)`.
-- No `render(t)`: `palco.pintar()` depois de desenhar a cena e antes da legenda (a auditoria reprova cena com vale sem ele).
-- **Câmera 3D**, dentro do desenho da cena, a cada quadro: `vale.camera(de, para, fov)` ou
-  `vale.cameraMove(t, a, b, de0, de1, para0, para1, fov0, fov1)`, em metros. A praça fica em (0, 0, 0). A câmera de
-  sempre: `de` = `[0, 1.6, 9]` (1,6 m do chão), olhando para o fundo (`para` com z negativo). Os lugares do vale ficam
-  em `vale.lugares` (no zaraenla: `templo`, `topoTemplo`, `torre`, `topoTorre`, `praca`).
-- **A câmera 2D continua mandando nos personagens** (`c.camera`, `PLANOS`, `piso`). Com a câmera 3D perto de 1,6 m e
-  olhando reto, o chão do vale passa sob os pés dos planos prontos (no `dupla`, a uns 6 m). Câmera 3D muito alta ou
-  muito baixa faz o personagem parecer flutuar.
-- **Movimento:** aproximar, subir devagar e virar pouco funcionam; deslizar de lado faz o personagem "patinar" sobre o
-  chão (só junto com `passo(t)`, quando ele anda para o mesmo lado).
+  antes das cenas; o mundo entra no lugar do fundo: `palco.cena('gancho', 0, CORTE, vale)`.
+- No `render(t)`: `palco.pintar()` depois de desenhar a cena e antes da legenda. No fim do arquivo:
+  `await palco.pronto()` antes do `window.READY = true` (tira a silhueta de cada personagem: a sombra e o que passa na
+  frente dependem dela). A auditoria reprova a cena com mundo sem um ou sem o outro.
+- **A câmera é a do mundo**, em metros, e é posta a cada quadro ANTES das poses. O jeito fácil:
+  `const P = vale.plano(x, z, { plano: 'dupla' })` devolve `{ de, para, fov }` para quem pisa em (x, z), e
+  `vale.camera(P.de, P.para, P.fov)` a põe. Com mundo não se chama `c.camera(...)`.
+  - Planos (`PLANOS3D`, a altura do personagem na tela): `rosto` 1400 px, `solo` 900, `dupla` 600, `grupo` 480,
+    `aberto` 380, `geral` 240.
+  - Opções: `giro` (graus em volta dele; 0 = de frente, a câmera olhando para −z), `olho` (altura da câmera, em metros),
+    `queixo` (o px da tela em que cai o queixo; padrão 1330, logo acima da legenda), `lado` (px para a direita),
+    `dist` (metros, no lugar do nome do plano) e `alt` (a altura dele; padrão 1,7).
+  - Movimento: `vale.cameraMove(t, a, b, A.de, B.de, A.para, B.para)` entre dois planos `A` e `B`. A câmera pode
+    aproximar, girar e subir à vontade: os pés ficam presos ao chão.
+- **Quem pisa no mundo:** `rei.pose({ ...c.pe(x, z), e: 'feliz' }, t)`. O `c.pe(x, z, { alt })` dá o `x`, o `y` e o `s`
+  da pose pelo ponto do chão e pela câmera do quadro (`alt` = a altura em metros: 1,7 o adulto, 1,1 a criança). No
+  zaraenla a praça fica em (0, 0); +x é a direita e −z é o fundo. O relevo do chão já entra na conta (`vale.altura`).
+  - Dois de frente um para o outro: pés a 1,96 m (`c.pe(-0.98, 0)` e `c.pe(0.98, 0.2)`). Mais perto, um braço entra
+    no outro.
+  - Três ou mais: profundidades diferentes (o `z`). Quem está mais perto da câmera é desenhado por cima, sozinho.
+  - Quem anda muda o `x, z` do `c.pe` a cada quadro, com `passo(t)`.
+- **Quem não pisa** (um rosto preso à tela, um narrador no canto): `solto: true` na pose, com `x, y, s` à mão. Sem
+  `c.pe` e sem `solto`, a auditoria reprova: é o personagem flutuando sobre o cenário.
+- **O que passa na frente:** tudo do mundo que fica entre a câmera e o personagem o cobre (com 12 cm de folga: quem
+  encosta numa parede não é comido por ela). Peça SVG (`c.peca`) não entra nessa conta: fica na camada em que nasceu.
+- **Preso a um ponto do mundo:** `vale.naTela(...vale.lugares.topoTorre)` dá o px da tela (para a etiqueta);
+  `c.doMundo(x, y, z)` dá o ponto do cenário (para `c.peca`, `halo` e `facho`). Os lugares ficam em `vale.lugares`
+  (no zaraenla: `praca`, `templo`, `topoTemplo`, `torre`, `topoTorre`).
 - **Luz:** `vale.ambiente('manha')` ou a mistura `vale.ambiente('manha', 'dia', k)` devolve a cor da luz; com
   `const luz = tinge(c)` (uma vez) e `luz(vale.ambiente(...), 0.45)` (a cada quadro), os personagens pegam a luz do
   lugar. Ambientes: `manha`, `dia`, `tarde`, `porDoSol`, `crepusculo`, `noite`.
-- **Filme:** `vinheta(c.tela)` escurece as bordas, por cima do vale e embaixo da legenda.
-- O corpo do Flovatar já traz a sombra no chão (`body_ground`): o personagem não precisa de outra sombra sobre o vale.
+- **Foco:** o filme foca sozinho em quem está mais perto; `vale.foco(distancia, desfoque)` troca (desfoque 0 = tudo
+  nítido).
+- **Filme:** `vinheta(c.tela)` escurece as bordas, por cima do mundo e embaixo da legenda.
+- A sombra chapada do corpo do Flovatar (`body_ground`) some sozinha em cena com mundo: quem lança a sombra é a luz
+  do lugar.
 
 ## 6. A forma da história
 
@@ -73,7 +96,8 @@ do palco; personagens, letreiros, legenda e auditoria continuam no SVG, por cima
 ## 7. Passo a passo (pelo terminal, na pasta do módulo)
 
 ```sh
-cp -R modelo cenas/009-minha-cena && cp meus_timestamps.json cenas/009-minha-cena/tempos.json
+mkdir cenas/009-minha-cena && cp modelo/main.js modelo/usa.json cenas/009-minha-cena/   # com mundo 3D: modelo/main-3d.js como main.js e modelo/usa-3d.json como usa.json
+cp meus_timestamps.json cenas/009-minha-cena/tempos.json
 node tools/montar.mjs --lista                      # o que existe para usar
 node tools/audit.mjs cenas/009-minha-cena --dur 61.3      # até "OK" (--dur = áudio + 0,8 s)
 node tools/folha.mjs cenas/009-minha-cena --cada 1 --fiscais --saida folha.jpg   # olhar ANTES do render
