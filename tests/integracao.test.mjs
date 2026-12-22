@@ -31,7 +31,7 @@ function cena3d(nome, mudar = s => s, usaMudar = u => u) {
   fs.writeFileSync(path.join(c, 'tempos.json'), JSON.stringify(TEMPOS));
   return c;
 }
-const PE_DO_FILHO = "filho.pose({ ...c.pe(0.85, 0.2), dir: -1,";
+const PE_DO_FILHO = "filho.pose({ ...c.pe(0.98, 0.2), dir: -1,";
 
 test('o modelo passa na auditoria e vira folha de quadros', opts, () => {
   const c = cena('modelo'), r = roda('audit.mjs', c, '--dur', '11');
