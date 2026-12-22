@@ -6,13 +6,13 @@
    "audio": 1,
    "video": "v001",
    "slug": "lei-sai-de-jerusalem",
-   "mp4": false,
+   "mp4": true,
    "estado": "andamento",
    "producao": {
-    "etapa": "render",
-    "porcento": 55,
-    "nota": "auditoria e conferir ok",
-    "em": "2026-12-22T23:49:46.447Z",
+    "etapa": "conferencias",
+    "porcento": 65,
+    "nota": "render feito",
+    "em": "2026-12-22T23:52:16.781Z",
     "marcada": true,
     "tempos": {
      "inicio": "2026-12-22T23:16:48.406Z",
@@ -36,6 +36,11 @@
       {
        "etapa": "render",
        "de": "2026-12-22T23:49:46.447Z",
+       "ate": "2026-12-22T23:52:16.781Z"
+      },
+      {
+       "etapa": "conferencias",
+       "de": "2026-12-22T23:52:16.781Z",
        "ate": null
       }
      ]
@@ -533,5 +538,5 @@
   }
  ],
  "fonte": "copia",
- "geradoEm": "2026-12-22T23:49:46.529Z"
+ "geradoEm": "2026-12-22T23:52:16.860Z"
 }
