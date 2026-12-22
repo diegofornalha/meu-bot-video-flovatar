@@ -2,13 +2,13 @@
 # A prova do repositório (a mesma do modelo de módulos do meu-bot). Só lê: não muda nada.
 #   sh ferramentas/checar.sh
 RAIZ=$(cd "$(dirname "$0")/.." && pwd); cd "$RAIZ"; export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"; ERROS=0
-for f in ferramentas/*.mjs tests/*.mjs video-flovatar/*.mjs video-flovatar/estudio/*.mjs video-flovatar/tools/*.mjs video-flovatar/ui/*.js video-flovatar/lib/*.js video-flovatar/lib/vales/*.js video-flovatar/modelo/main.js historias/*/main.js; do
+for f in ferramentas/*.mjs tests/*.mjs video-flovatar/*.mjs video-flovatar/estudio/*.mjs video-flovatar/tools/*.mjs video-flovatar/ui/*.js video-flovatar/lib/*.js video-flovatar/lib/vales/*.js video-flovatar/modelo/*.js historias/*/main.js; do
   [ -f "$f" ] || continue; node --check "$f" 2>/dev/null && echo "ok   js    $f" || { echo "ERRO js    $f"; ERROS=$((ERROS+1)); }; done
 for f in video-flovatar/*.sh video-flovatar/tools/*.sh ferramentas/*.sh motor/*.sh; do
   [ -f "$f" ] || continue; sh -n "$f" 2>/dev/null && echo "ok   sh    $f" || { echo "ERRO sh    $f"; ERROS=$((ERROS+1)); }; done
 for f in video-flovatar/voz.py ferramentas/*.py narrador/*.py; do
   [ -f "$f" ] || continue; python3 -c "import ast,sys; ast.parse(open(sys.argv[1], encoding='utf-8').read())" "$f" 2>/dev/null && echo "ok   py    $f" || { echo "ERRO py    $f"; ERROS=$((ERROS+1)); }; done
-for f in modulos.json serie/*.json serie/rodadas/*.json video-flovatar/modelo/usa.json video-flovatar/pecas/derivadas.json video-flovatar/personagens/*.json historias/*/usa.json; do
+for f in modulos.json serie/*.json serie/rodadas/*.json video-flovatar/modelo/*.json video-flovatar/pecas/derivadas.json video-flovatar/personagens/*.json historias/*/usa.json; do
   [ -f "$f" ] || continue; node -e "JSON.parse(require('fs').readFileSync(process.argv[1],'utf8'))" "$f" 2>/dev/null && echo "ok   json  $f" || { echo "ERRO json  $f"; ERROS=$((ERROS+1)); }; done
 # Áudio e vídeo nunca entram no repositório.
 M=$(git ls-files 2>/dev/null | grep -Ei '\.(mp3|wav|m4a|ogg|flac|mp4|mov|webm)$' | head -5)

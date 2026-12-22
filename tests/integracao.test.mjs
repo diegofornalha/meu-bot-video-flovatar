@@ -23,14 +23,15 @@ function cena(nome, mudar = s => s, usaExtra = {}) {
   return c;
 }
 const troca = (a, b) => s => { assert.ok(s.includes(a), `o modelo mudou: não achei "${a}"`); return s.replace(a, b); };
-const em = (...fs) => s => fs.reduce((x, f) => f(x), s);
-// o modelo com o vale 3D atrás da primeira cena (o mesmo caminho que o MANUAL ensina)
-const comVale = em(
-  troca("import { linhaDoTempo } from './tempos.js';", "import { linhaDoTempo } from './tempos.js';\nimport { mundo3d } from './fundo3d.js';"),
-  troca('const DUR = TL.DUR;', "const DUR = TL.DUR; const vale = await mundo3d('zaraenla');"),
-  troca("cena('gancho', 0, CORTE, 'fundo-zaraenla', c => {", "cena('gancho', 0, CORTE, vale, c => {"),
-  troca('    c.camera(...PLANOS.dupla.cam);', '    c.camera(...PLANOS.dupla.cam); vale.cameraMove(t, 0, CORTE, [0, 1.6, 9], [1, 2, 8], [0, 2, -30], [2, 3, -30]);'),
-  troca('  legenda.mostrar(t);', '  palco.pintar();\n  legenda.mostrar(t);'));
+// a cena com mundo 3D sai do modelo/main-3d.js e do modelo/usa-3d.json (o mesmo caminho que o MANUAL ensina)
+function cena3d(nome, mudar = s => s, usaMudar = u => u) {
+  const c = path.join(d, nome); fs.mkdirSync(c);
+  fs.writeFileSync(path.join(c, 'main.js'), mudar(fs.readFileSync(path.join(MODULO, 'modelo/main-3d.js'), 'utf8')));
+  fs.writeFileSync(path.join(c, 'usa.json'), JSON.stringify(usaMudar(JSON.parse(fs.readFileSync(path.join(MODULO, 'modelo/usa-3d.json'), 'utf8')))));
+  fs.writeFileSync(path.join(c, 'tempos.json'), JSON.stringify(TEMPOS));
+  return c;
+}
+const PE_DO_FILHO = "filho.pose({ ...c.pe(0.85, 0.2), dir: -1,";
 
 test('o modelo passa na auditoria e vira folha de quadros', opts, () => {
   const c = cena('modelo'), r = roda('audit.mjs', c, '--dur', '11');
@@ -52,15 +53,26 @@ for (const [nome, mudar, args, msg] of [
   assert.equal(r.status, 1, r.stdout + r.stderr); assert.match(r.stdout, msg); assert.match(r.stdout, /TOTAL de quadros com problema: \d+/);
 });
 
-test('vale 3D: a cena com o vale atrás passa na auditoria e vira folha; sem palco.pintar() PRECISA falhar', opts, () => {
-  const c = cena('vale', comVale, { vale3d: 'zaraenla' }), r = roda('audit.mjs', c, '--dur', '11');
+test('mundo 3D: o modelo com os personagens dentro do mundo passa na auditoria e vira folha', opts, () => {
+  const c = cena3d('mundo'), r = roda('audit.mjs', c, '--dur', '11');
   assert.equal(r.status, 0, r.stdout + r.stderr); assert.match(r.stdout, /^OK: 2 cenas/m);
-  const f = roda('folha.mjs', c, '--tempos', '1,3', '--saida', path.join(d, 'folha-vale.jpg'));
-  assert.equal(f.status, 0, f.stdout + f.stderr); assert.ok(fs.statSync(path.join(d, 'folha-vale.jpg')).size > 5000);
-  const s = roda('audit.mjs', cena('vale-sem-pintar', em(comVale, troca('  palco.pintar();\n', '')), { vale3d: 'zaraenla' }));
-  assert.equal(s.status, 1, s.stdout + s.stderr); assert.match(s.stdout, /a cena gancho tem vale 3D e o render\(t\) não chamou palco\.pintar\(\)/);
-  const v = roda('audit.mjs', cena('vale-fora-do-usa', comVale));      // o vale não foi pedido no usa.json: o montar diz o que fazer
-  assert.equal(v.status, 1, v.stdout + v.stderr); assert.match(v.stdout, /montagem \(usa\.json\): o main\.js usa o fundo3d\.js \(vale 3D\), mas o usa\.json não pede nenhum vale/);
+  const f = roda('folha.mjs', c, '--tempos', '1,3,8', '--saida', path.join(d, 'folha-mundo.jpg'));
+  assert.equal(f.status, 0, f.stdout + f.stderr); assert.ok(fs.statSync(path.join(d, 'folha-mundo.jpg')).size > 5000);
+});
+
+for (const [nome, mudar, usaMudar, msg] of [
+  ['sem-pintar', troca('  palco.pintar();', '  //'), u => u, /a cena gancho tem vale 3D e o render\(t\) não chamou palco\.pintar\(\)/],
+  ['sem-pronto', troca('await palco.pronto();', '//'), u => u, /a cena gancho tem mundo 3D e a história não chamou await palco\.pronto\(\) antes do window\.READY = true/],
+  ['fora-do-mundo', troca(PE_DO_FILHO, 'filho.pose({ x: 1900, y: 2300, s: 0.36, dir: -1,'), u => u, /mosias está na cena gancho, que tem mundo 3D, sem pisar nele \(ponha \.\.\.c\.pe\(x, z\) na pose/],
+  ['fora-do-usa', s => s, u => ({ ...u, vale3d: undefined }), /montagem \(usa\.json\): o main\.js usa o fundo3d\.js \(vale 3D\), mas o usa\.json não pede nenhum vale/],
+]) test(`mundo 3D: o caso "${nome}" PRECISA falhar`, opts, () => {
+  const r = roda('audit.mjs', cena3d(`mundo-${nome}`, mudar, usaMudar), '--dur', '11');
+  assert.equal(r.status, 1, r.stdout + r.stderr); assert.match(r.stdout, msg);
+});
+
+test('mundo 3D: quem fica preso à tela de propósito leva solto: true e passa', opts, () => {
+  const r = roda('audit.mjs', cena3d('mundo-solto', troca(PE_DO_FILHO, 'filho.pose({ x: 1900, y: 2300, s: 0.36, solto: true, dir: -1,')), '--dur', '11');
+  assert.equal(r.status, 0, r.stdout + r.stderr); assert.match(r.stdout, /^OK: 2 cenas/m);
 });
 
 test('auditoria: quem sai andando com sai: true não é erro', opts, () => {

@@ -50,6 +50,16 @@ test('regras: cena com vale 3D sem palco.pintar() PRECISA falhar; com pintar() p
   assert.equal(r.quadros, 2); assert.match(r.erros[0], /^0\.00–0\.10 a cena vale tem vale 3D e o render\(t\) não chamou palco\.pintar\(\) .*\(2 quadros\)$/);
 });
 
+test('regras: mundo 3D sem palco.pronto() e personagem que não pisa no mundo PRECISAM falhar; solto de propósito passa', () => {
+  const q = (t, semPronto, atores = []) => ({ t, cena: 'sala', semPintar: false, semPronto, atores });
+  const rei = { nome: 'rei', cortado: null, legenda: false, foraDoMundo: false };
+  assert.deepEqual(conferirQuadros([q(0, false, [rei]), q(0.1, false, [rei])]), { erros: [], quadros: 0 });
+  const p = conferirQuadros([q(0, true, [rei]), q(0.1, true, [rei])]);
+  assert.equal(p.quadros, 2); assert.equal(p.erros.length, 1); assert.match(p.erros[0], /^0\.00–0\.10 a cena sala tem mundo 3D e a história não chamou await palco\.pronto\(\) .*\(2 quadros\)$/);
+  const f = conferirQuadros([q(0, false, [rei]), q(0.1, false, [{ ...rei, foraDoMundo: true }]), q(0.2, false, [rei])]);
+  assert.equal(f.quadros, 1); assert.match(f.erros[0], /^0\.10 rei está na cena sala, que tem mundo 3D, sem pisar nele \(ponha \.\.\.c\.pe\(x, z\) na pose/);
+});
+
 test('montar: fichas prontas, ficha e derivada da própria cena, e as recusas', async () => {
   const d = tmp('montar-'), cat = catalogoFalso(path.join(d, 'catalogo.json')), cena = path.join(d, 'cena');
   process.env.FLOVATAR_CATALOGO = cat;

@@ -48,7 +48,7 @@ test('a pasta do módulo se basta: nada nela aponta para fora (cópia por SSH)',
     else if (e.isDirectory() && !['node_modules', 'out'].includes(e.name)) anda(p); } };
   anda(PASTA);
   assert.deepEqual(fora, []);
-  for (const f of ['server.mjs', 'lib/flov.js', 'lib/tempos.js', 'lib/index.html', 'lib/fontes/Staatliches-Regular.ttf', 'tools/montar.mjs', 'tools/audit.mjs', 'tools/folha.mjs', 'tools/render.sh', 'tools/med.mjs', 'modelo/main.js', 'modelo/usa.json', 'pecas/derivadas.json', 'personagens/benjamim.json', 'CONTRATO.md', 'REGRAS-CURTAS.md', 'MANUAL.md', 'package.json'])
+  for (const f of ['server.mjs', 'lib/flov.js', 'lib/tempos.js', 'lib/index.html', 'lib/fontes/Staatliches-Regular.ttf', 'tools/montar.mjs', 'tools/audit.mjs', 'tools/folha.mjs', 'tools/render.sh', 'tools/med.mjs', 'modelo/main.js', 'modelo/usa.json', 'modelo/main-3d.js', 'modelo/usa-3d.json', 'lib/fundo3d.js', 'pecas/derivadas.json', 'personagens/benjamim.json', 'CONTRATO.md', 'REGRAS-CURTAS.md', 'MANUAL.md', 'package.json'])
     assert.ok(fs.existsSync(path.join(PASTA, f)), `falta ${f} na pasta do módulo`);
 });
 
