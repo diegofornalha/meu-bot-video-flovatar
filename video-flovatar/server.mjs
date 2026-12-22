@@ -10,6 +10,7 @@ import { criarEstudio, Cortado } from './estudio/estudio.mjs';
 import { argsDoAgente } from './estudio/prompts.mjs';
 import { catalogoCaminho } from './tools/comum.mjs';
 import { lista } from './tools/montar.mjs';
+import { SERIE_PADRAO, lerSerie, novaRodada, urlDaCopia } from './serie.mjs';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url)), UI = path.join(AQUI, 'ui');
 const PORTA = Number(process.env.PORTA || 8884);
@@ -112,8 +113,48 @@ function ferramentas() {
   if (!vistas || Date.now() - vistas.em > 30000) vistas = { em: Date.now(), ffmpeg: temComando('ffmpeg'), claude: temComando('claude'), lemo: fs.existsSync(path.join(LEMO, 'core/render/page.mjs')) && fs.existsSync(path.join(LEMO, 'node_modules/playwright-core')), voz: fs.existsSync(path.join(LEMO, '.venv/bin/python')), catalogo: fs.existsSync(catalogoCaminho()) };
   return vistas;
 }
-const estado = () => ({ versao: VERSAO, dados: DADOS, entregas: E.ENTREGAS, catalogo: catalogoCaminho(), ferramentas: ferramentas(), opcoes: { REVISOES_MAX: opcao('REVISOES_MAX', 3) },
+// O "Vídeo novo" (fluxo de um vídeo avulso pela página) saiu da página na 0.7.0: a série é feita pela skill, e dois caminhos
+// repetem tema. A chave VIDEO_NOVO não é opção do app: só vale escrita à mão no opcoes.json da máquina. Sem ela, a página é
+// só o andamento da série e o servidor recusa criar projeto.
+const videoNovo = () => { const v = opcao('VIDEO_NOVO', false); return v === true || /^(1|true|sim|s|on)$/i.test(String(v).trim()); };
+const estado = () => ({ versao: VERSAO, dados: DADOS, entregas: E.ENTREGAS, catalogo: catalogoCaminho(), ferramentas: ferramentas(), opcoes: { REVISOES_MAX: opcao('REVISOES_MAX', 3), VIDEO_NOVO: videoNovo() },
   projetos: E.todos().map(({ sessao, ...p }) => ({ ...p, log: (p.log || []).slice(-12), ocupado: E.ocupado(p.id), proximo: E.proximoPasso(p)?.tipo || null })) });
+
+// o andamento da série: da pasta SERIE_DIR, se existe nesta máquina; senão, da cópia publicada no repositório
+// (serie/andamento.json, opção SERIE_URL ou a URL tirada do origem.json do módulo). Relido no máximo a cada 10 s (cópia: 30 s).
+// `agora` (o botão "Atualizar" da página) busca a cópia na hora, com um endereço novo para não cair na cópia guardada pelo caminho; no máximo 1 vez a cada 5 s.
+let serieCache = { em: 0, chave: null, valor: null };
+const origemRepo = () => { try { return JSON.parse(fs.readFileSync(path.join(AQUI, '..', 'origem.json'), 'utf8')).url; } catch { return null; } };
+async function serie(agora = false) {
+  const dir = String(opcao('SERIE_DIR', SERIE_PADRAO)), url = String(opcao('SERIE_URL', '') || urlDaCopia(origemRepo()) || ''), chave = `${dir}|${url}`;
+  const local = lerSerie(dir);
+  if (local.ok || !url) return local.ok ? local : { ...local, erro: `${local.erro}, e não sei a URL da cópia (opção SERIE_URL)` };
+  if (serieCache.valor && serieCache.chave === chave && Date.now() - serieCache.em < (agora ? 5000 : 30000)) return serieCache.valor;
+  try {
+    const r = await fetch(`${url}${url.includes('?') ? '&' : '?'}t=${agora ? Date.now() : Math.floor(Date.now() / 30000)}`, { signal: AbortSignal.timeout(8000), headers: { 'cache-control': 'no-cache' } });
+    if (!r.ok) throw new Error(`a cópia respondeu ${r.status}`);
+    const j = await r.json(); if (!j || !Array.isArray(j.itens) || !j.resumo) throw new Error('a cópia não tem o formato esperado');
+    serieCache = { em: Date.now(), chave, valor: { ...j, ok: true, fonte: 'copia', url } };
+  } catch (e) { return { ok: false, dir: local.dir, erro: `${local.erro}, e não consegui ler a cópia em ${url} (${e.message})` }; }
+  return serieCache.valor;
+}
+
+// A rodada nova (o botão "Começar nova rodada"): só na máquina que tem a pasta da série. Fecha a rodada no disco e publica
+// a cópia pelo ferramentas/andamento.sh do motor da série, se ele existe. Numa máquina que só vê a cópia, a página manda
+// o pedido para a caixa do chat do app (/__meu-bot/acao), e quem fecha é o computador da série.
+function rodadaNova(fecha) {
+  const dir = String(opcao('SERIE_DIR', SERIE_PADRAO));
+  if (!lerSerie(dir).ok) throw Object.assign(new Error('Esta máquina só vê a cópia do andamento. A rodada nova começa no computador da série: sh ferramentas/rodada.sh nova'), { status: 409 });
+  if (!Number.isInteger(fecha)) throw Object.assign(new Error('diga qual rodada fechar (fecha: o número da rodada atual)'), { status: 400 });
+  const r = novaRodada(dir, { fecha }), sh = path.join(casa(dir), 'motor', 'ferramentas', 'andamento.sh');
+  let publicado = false, aviso = 'a cópia publicada não foi atualizada (o motor desta pasta não tem o ferramentas/andamento.sh)';
+  if (fs.existsSync(sh)) {
+    const p = spawnSync('sh', [sh], { encoding: 'utf8', timeout: 90000, env: { ...process.env, PATH, SERIE_DIR: casa(dir), VIDEOS_DIR: casa(dir), ANDAMENTO_MSG: `rodada ${r.rodada.numero} da série: começa (a ${r.fechada.numero} fechou com ${r.fechada.total} vídeos)` } });
+    publicado = p.status === 0; aviso = publicado ? '' : `a rodada começou neste computador, mas a cópia não foi publicada: ${String(p.stdout || p.stderr || p.error?.message || '').trim().split('\n').pop().slice(0, 200)}`;
+  }
+  log(`rodada ${r.fechada.numero} fechada (${r.fechada.total} vídeos); rodada ${r.rodada.numero} começou${publicado ? ' e a cópia foi publicada' : ''}`);
+  return { ok: true, ...r, publicado, aviso };
+}
 
 // ——— HTTP ———
 const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.mp4': 'video/mp4', '.mp3': 'audio/mpeg', '.jpg': 'image/jpeg', '.png': 'image/png', '.json': 'application/json', '.svg': 'image/svg+xml' };
@@ -160,7 +201,11 @@ export const servidor = http.createServer(async (req, res) => {
   try {
     if (rota === '/api/saude') return json(res, 200, { ok: true, versao: VERSAO });
     if (rota === '/api/estado') return json(res, 200, estado());
-    if (rota === '/api/projeto/novo' && req.method === 'POST') { const b = await corpo(req); try { return json(res, 201, E.acoes.novo(b || {})); } catch (e) { return erroHttp(res, e); } }
+    if (rota === '/api/serie') return json(res, 200, await serie(u.searchParams.get('agora') === '1'));
+    if (rota === '/api/rodada/nova' && req.method === 'POST') { const b = await corpo(req); try { const r = rodadaNova(b?.fecha); serieCache = { em: 0, chave: null, valor: null }; return json(res, 201, r); } catch (e) { return erroHttp(res, e); } }
+    // dentro do app, quem atende este endereço é o próprio app (põe o texto na caixa do chat); aqui só chega fora dele
+    if (rota === '/__meu-bot/acao') return json(res, 404, { erro: 'Esta ação só funciona dentro do app meu-bot. Pelo terminal, no motor da série: sh ferramentas/rodada.sh nova' });
+    if (rota === '/api/projeto/novo' && req.method === 'POST') { if (!videoNovo()) return json(res, 403, { erro: 'O "Vídeo novo" foi retirado da página: a série é feita pela skill gerar-videos-flovatar.' }); const b = await corpo(req); try { return json(res, 201, E.acoes.novo(b || {})); } catch (e) { return erroHttp(res, e); } }
     const m = /^\/api\/projeto\/([\w-]+)(?:\/(audio|tempos|comecar|planos|outros-planos|aprovar|ajustar|continuar|refazer|parar))?$/.exec(rota);
     if (m && idOk(m[1])) {
       const id = m[1], b = req.method === 'POST' || (req.method === 'PUT' && m[2] === 'tempos') ? await corpo(req) : null;

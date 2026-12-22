@@ -4,17 +4,17 @@
     {
       "id": "video-flovatar",
       "rotulo": "Vídeo Flovatar",
-      "descricao": "Histórias do Livro de Mórmon em vídeo vertical (1080 × 1920) no traço do Flovatar: personagens montados com peças, legenda presa a cada palavra e cada evento da tela no segundo da narração. Você envia o áudio (e, se tiver, o tempo de cada palavra); o agente propõe os planos e você aprova; ele escreve a cena e confere quadro a quadro; um revisor independente aponta problemas; você aprova a folha de teste e o Estúdio renderiza e entrega o MP4.",
-      "versao": "0.2.0",
+      "descricao": "O Livro de Mórmon em vídeo vertical (1080 × 1920) no traço do Flovatar: personagens montados com peças, legenda presa a cada palavra e cada evento da tela no segundo da narração. A série é feita em rodadas pela skill gerar-videos-flovatar (um construtor, um revisor independente, até o aprovado), e o Estúdio mostra o andamento: o que está pronto, o que está em produção e o que falta programar no YouTube.",
+      "versao": "0.7.0",
       "pasta": "video-flovatar",
       "instalar": "instalar.sh",
       "desinstalar": "desinstalar.sh",
       "testar": "testar.sh",
       "categoria": "Vídeo",
       "exemplos": [
-        "Faça o vídeo de Mosias 8 com esta narração.",
-        "Monte um vídeo de Mosias 9 a partir do áudio e do JSON de tempos que eu enviei.",
-        "Refaça os planos do vídeo de ontem com o rei Lími em mais cenas."
+        "Como está a fila dos vídeos do Livro de Mórmon?",
+        "Faça os próximos vídeos da série do Flovatar.",
+        "Quais vídeos do Flovatar já posso programar no YouTube?"
       ],
       "opcoes": [
         {
@@ -22,7 +22,7 @@
           "rotulo": "Rodadas do revisor",
           "tipo": "numero",
           "padrao": 3,
-          "ajuda": "De 0 a 6. Quantas vezes o revisor independente olha o vídeo e manda corrigir antes da folha de teste. 0 desliga a revisão."
+          "ajuda": "De 0 a 6. Só vale para o vídeo avulso feito pela página (desligado por padrão); a série é revisada pela skill gerar-videos-flovatar."
         },
         {
           "chave": "FORMATO",
@@ -30,6 +30,20 @@
           "tipo": "texto",
           "padrao": "vertical",
           "ajuda": "Por enquanto só vertical (9:16, 1080 × 1920: Reels, Shorts, TikTok)."
+        },
+        {
+          "chave": "SERIE_DIR",
+          "rotulo": "Pasta da série",
+          "tipo": "texto",
+          "padrao": "~/Desktop/vídeos/flovatar",
+          "ajuda": "A pasta com o motor (motor/, este repositório, com as narrações em motor/audio) e as entregas (LDM/<livro>/cap-CC). O Estúdio mostra dela o andamento da rodada atual da série (prontos, em andamento e fila) e só escreve nela quando você começa uma rodada nova. Numa máquina sem essa pasta, ele mostra a cópia publicada no repositório (serie/andamento.json)."
+        },
+        {
+          "chave": "SERIE_URL",
+          "rotulo": "Cópia do andamento (URL)",
+          "tipo": "texto",
+          "padrao": "",
+          "ajuda": "Vazio: a cópia serie/andamento.json do repositório de onde o módulo veio. Só é usada quando a pasta da série não existe nesta máquina."
         }
       ],
       "pagina": {
@@ -38,17 +52,16 @@
         "caminho": "/"
       },
       "guia": {
-        "paraQue": "Transformar a narração de um capítulo do Livro de Mórmon num vídeo curto vertical, com personagens no traço do Flovatar e legenda palavra a palavra, para Reels, Shorts ou TikTok.",
+        "paraQue": "Acompanhar a série O Livro de Mórmon em vídeo curto vertical, no traço do Flovatar: quantos vídeos da rodada estão prontos, quais estão em produção e em que etapa, e o que falta programar no YouTube.",
         "cuidados": [
-          "Cada vídeo usa o Claude deste computador por 20 a 60 minutos (planos, construção e revisões).",
-          "Na primeira vez o módulo baixa o renderizador lemo-opuscar (clone fixado, dependências e um navegador sem janela, uns 300 MB).",
-          "O catálogo de peças do Flovatar não vem no módulo (as peças são do Flovatar): você o coloca na pasta de dados deste computador, e o teste diz como. Confira os termos de uso do Flovatar antes de publicar vídeos feitos com ele.",
-          "Sem o JSON de tempos, o tempo de cada palavra sai do reconhecimento de fala do lemo-opuscar (precisa da voz local preparada); com o JSON, não.",
+          "A página só mostra o andamento. Quem faz os vídeos é a skill gerar-videos-flovatar, no computador da série.",
+          "Numa máquina sem a pasta da série, a página mostra a cópia publicada no repositório (atualizada pelo computador da série).",
+          "O catálogo de peças do Flovatar não vem no módulo (as peças são do Flovatar) e só faz falta para construir cenas. Confira os termos de uso do Flovatar antes de publicar vídeos feitos com ele.",
           "Deus, anjos e visões aparecem só como luz; o roteiro e a narração são seus.",
-          "Nada é publicado: o MP4 fica na pasta de entregas do módulo para você ver e decidir."
+          "Nada é publicado pelo módulo: o MP4 fica na pasta de entregas da série para você ver e decidir."
         ],
         "texto": [
-          "Envie a narração. O agente propõe a lista de planos presa às palavras e você aprova. Ele escreve a cena e roda a auditoria até zero erros; o revisor olha as folhas de quadros e manda corrigir. Você aprova a folha de teste e o Estúdio renderiza, confere o MP4 e entrega o vídeo."
+          "Abra o Estúdio para ver a rodada atual: a barra do que já está feito, cada vídeo em produção com a etapa e a porcentagem, e os números do YouTube (postados, prontos para programar e o que falta). Com a rodada completa, o botão Começar nova rodada guarda esta em Rodadas anteriores e zera o painel para os próximos capítulos."
         ]
       },
       "passos": [
@@ -61,13 +74,13 @@
         {
           "id": "testar",
           "titulo": "Teste a conexão",
-          "texto": "O teste confere o Node, o ffmpeg, o Claude Code, o renderizador, o catálogo de peças e o Estúdio.",
+          "texto": "O teste confere o Node, o ffmpeg, o Claude Code, o renderizador e o Estúdio, e diz se o catálogo de peças está nesta máquina.",
           "conclui": "testado"
         },
         {
           "id": "abrir",
           "titulo": "Abra o Estúdio Flovatar",
-          "texto": "Envie a narração e acompanhe: planos, folha de teste e o vídeo.",
+          "texto": "A página mostra o andamento da rodada atual da série: o que está pronto, o que está em produção e o que falta programar no YouTube. Com a rodada completa, o botão Começar nova rodada guarda esta e zera o painel para os próximos capítulos.",
           "conclui": "manual"
         }
       ],
@@ -75,7 +88,7 @@
         "Node 20 ou mais novo e ffmpeg nesta máquina",
         "Claude Code (comando claude) com a conta conectada",
         "lemo-opuscar (o módulo baixa sozinho em LEMO_DIR, fixado no commit 439b98a); git e npm para isso",
-        "O catálogo de peças do Flovatar em <dados>/catalogo.json (não vem no módulo: node tools/catalogo.mjs <series1.js>)",
+        "Só para construir cenas nesta máquina: o catálogo de peças do Flovatar em <dados>/catalogo.json (não vem no módulo: node tools/catalogo.mjs <series1.js>)",
         "Para marcar os tempos sem o JSON: a voz local do lemo-opuscar (faster-whisper no .venv dele)"
       ]
     }
