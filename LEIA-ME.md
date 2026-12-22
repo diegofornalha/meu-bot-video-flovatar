@@ -73,6 +73,12 @@ capítulo). Antes de entregar, um revisor independente (agente sem o contexto de
   tem marca d'água; é dele que se tira o áudio — o MP3 sem marca é pago e não se busca por fora do botão.
   A voz local (Kokoro `pm_santa`) foi abandonada em 12/12/2026. Sem a palavra "juro", sem marcações entre colchetes;
   falas em narração indireta.
+- **A partir de Mosias 8 (roteiro 009), a linguagem é a dos textos bíblicos "bate-papo"** (pedido do dono em 18/12/2026):
+  abre já dentro da cena ("X tá lá em…"), gíria ("tipo", "do nada", "solta", "manda", "geral"), falas diretas entre aspas
+  retas e sempre com quem fala antes (sem aspas dentro de aspas), frases em minúsculas com os nomes próprios em
+  maiúscula (o alinhador usa a maiúscula como dica de nome), final com um sentimento ("e fica aquele…") em vez de
+  gancho. Tamanho de 1.000 a 1.100 caracteres (uns 80 s), ainda em 2 partes de até 700. Sem travessão solto. Os
+  roteiros 001 a 008, já narrados, ficaram no formato antigo (gancho, narração indireta, ~60 s).
 
 ## Lições
 

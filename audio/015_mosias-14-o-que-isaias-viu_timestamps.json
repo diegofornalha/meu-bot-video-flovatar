@@ -1,0 +1,979 @@
+{
+ "timestamps": [
+  {
+   "word": "Abinádi",
+   "start": 0.0,
+   "end": 0.65
+  },
+  {
+   "word": "tá",
+   "start": 0.65,
+   "end": 0.894
+  },
+  {
+   "word": "ali,",
+   "start": 0.894,
+   "end": 1.3
+  },
+  {
+   "word": "de",
+   "start": 1.3,
+   "end": 1.42
+  },
+  {
+   "word": "pé",
+   "start": 1.42,
+   "end": 1.72
+  },
+  {
+   "word": "na",
+   "start": 1.72,
+   "end": 1.86
+  },
+  {
+   "word": "frente",
+   "start": 1.86,
+   "end": 2.16
+  },
+  {
+   "word": "do",
+   "start": 2.16,
+   "end": 2.38
+  },
+  {
+   "word": "rei",
+   "start": 2.38,
+   "end": 2.66
+  },
+  {
+   "word": "Noé",
+   "start": 2.66,
+   "end": 2.96
+  },
+  {
+   "word": "e",
+   "start": 2.96,
+   "end": 3.18
+  },
+  {
+   "word": "dos",
+   "start": 3.18,
+   "end": 3.3
+  },
+  {
+   "word": "sacerdotes,",
+   "start": 3.3,
+   "end": 4.14
+  },
+  {
+   "word": "e",
+   "start": 4.58,
+   "end": 4.66
+  },
+  {
+   "word": "resolve",
+   "start": 4.66,
+   "end": 5.08
+  },
+  {
+   "word": "puxar",
+   "start": 5.08,
+   "end": 5.6
+  },
+  {
+   "word": "um",
+   "start": 5.6,
+   "end": 5.74
+  },
+  {
+   "word": "profeta",
+   "start": 5.74,
+   "end": 6.3
+  },
+  {
+   "word": "que",
+   "start": 6.3,
+   "end": 6.48
+  },
+  {
+   "word": "eles",
+   "start": 6.48,
+   "end": 6.64
+  },
+  {
+   "word": "conhecem",
+   "start": 6.64,
+   "end": 7.16
+  },
+  {
+   "word": "bem:",
+   "start": 7.16,
+   "end": 7.44
+  },
+  {
+   "word": "Isaías.",
+   "start": 7.82,
+   "end": 8.4
+  },
+  {
+   "word": "aí",
+   "start": 8.898,
+   "end": 9.178
+  },
+  {
+   "word": "ele",
+   "start": 9.178,
+   "end": 9.418
+  },
+  {
+   "word": "cita",
+   "start": 9.418,
+   "end": 9.838
+  },
+  {
+   "word": "o",
+   "start": 9.838,
+   "end": 9.898
+  },
+  {
+   "word": "retrato",
+   "start": 9.898,
+   "end": 10.438
+  },
+  {
+   "word": "que",
+   "start": 10.438,
+   "end": 10.618
+  },
+  {
+   "word": "Isaías",
+   "start": 10.618,
+   "end": 10.998
+  },
+  {
+   "word": "faz",
+   "start": 10.998,
+   "end": 11.318
+  },
+  {
+   "word": "do",
+   "start": 11.318,
+   "end": 11.518
+  },
+  {
+   "word": "Messias,",
+   "start": 11.518,
+   "end": 12.098
+  },
+  {
+   "word": "e",
+   "start": 12.318,
+   "end": 12.518
+  },
+  {
+   "word": "não",
+   "start": 12.518,
+   "end": 12.638
+  },
+  {
+   "word": "é",
+   "start": 12.638,
+   "end": 12.798
+  },
+  {
+   "word": "nada",
+   "start": 12.798,
+   "end": 13.138
+  },
+  {
+   "word": "do",
+   "start": 13.138,
+   "end": 13.298
+  },
+  {
+   "word": "que",
+   "start": 13.298,
+   "end": 13.418
+  },
+  {
+   "word": "a",
+   "start": 13.418,
+   "end": 13.518
+  },
+  {
+   "word": "galera",
+   "start": 13.518,
+   "end": 13.738
+  },
+  {
+   "word": "espera",
+   "start": 13.738,
+   "end": 14.158
+  },
+  {
+   "word": "de",
+   "start": 14.158,
+   "end": 14.398
+  },
+  {
+   "word": "um",
+   "start": 14.398,
+   "end": 14.498
+  },
+  {
+   "word": "rei.",
+   "start": 14.498,
+   "end": 14.798
+  },
+  {
+   "word": "ele",
+   "start": 14.993,
+   "end": 15.213
+  },
+  {
+   "word": "ia",
+   "start": 15.213,
+   "end": 15.433
+  },
+  {
+   "word": "crescer",
+   "start": 15.433,
+   "end": 15.973
+  },
+  {
+   "word": "como",
+   "start": 15.973,
+   "end": 16.233
+  },
+  {
+   "word": "uma",
+   "start": 16.233,
+   "end": 16.433
+  },
+  {
+   "word": "planta",
+   "start": 16.433,
+   "end": 16.893
+  },
+  {
+   "word": "novinha",
+   "start": 16.893,
+   "end": 17.373
+  },
+  {
+   "word": "em",
+   "start": 17.373,
+   "end": 17.453
+  },
+  {
+   "word": "terra",
+   "start": 17.453,
+   "end": 17.673
+  },
+  {
+   "word": "seca,",
+   "start": 17.673,
+   "end": 18.173
+  },
+  {
+   "word": "sem",
+   "start": 18.513,
+   "end": 18.593
+  },
+  {
+   "word": "beleza",
+   "start": 18.593,
+   "end": 19.013
+  },
+  {
+   "word": "nenhuma",
+   "start": 19.013,
+   "end": 19.473
+  },
+  {
+   "word": "pra",
+   "start": 19.473,
+   "end": 19.733
+  },
+  {
+   "word": "chamar",
+   "start": 19.733,
+   "end": 20.113
+  },
+  {
+   "word": "atenção,",
+   "start": 20.113,
+   "end": 20.513
+  },
+  {
+   "word": "desprezado",
+   "start": 21.173,
+   "end": 21.853
+  },
+  {
+   "word": "e",
+   "start": 21.853,
+   "end": 21.973
+  },
+  {
+   "word": "rejeitado,",
+   "start": 21.973,
+   "end": 22.693
+  },
+  {
+   "word": "um",
+   "start": 22.973,
+   "end": 23.073
+  },
+  {
+   "word": "homem",
+   "start": 23.073,
+   "end": 23.313
+  },
+  {
+   "word": "de",
+   "start": 23.313,
+   "end": 23.513
+  },
+  {
+   "word": "dores.",
+   "start": 23.513,
+   "end": 23.933
+  },
+  {
+   "word": "e",
+   "start": 24.374,
+   "end": 24.554
+  },
+  {
+   "word": "Isaías",
+   "start": 24.554,
+   "end": 25.174
+  },
+  {
+   "word": "explica",
+   "start": 25.174,
+   "end": 25.694
+  },
+  {
+   "word": "o",
+   "start": 25.694,
+   "end": 25.854
+  },
+  {
+   "word": "porquê:",
+   "start": 25.854,
+   "end": 26.234
+  },
+  {
+   "word": "ele",
+   "start": 26.554,
+   "end": 26.734
+  },
+  {
+   "word": "ia",
+   "start": 26.734,
+   "end": 26.974
+  },
+  {
+   "word": "carregar",
+   "start": 26.974,
+   "end": 27.534
+  },
+  {
+   "word": "as",
+   "start": 27.534,
+   "end": 27.734
+  },
+  {
+   "word": "nossas",
+   "start": 27.734,
+   "end": 28.074
+  },
+  {
+   "word": "dores",
+   "start": 28.074,
+   "end": 28.654
+  },
+  {
+   "word": "e",
+   "start": 28.654,
+   "end": 28.994
+  },
+  {
+   "word": "as",
+   "start": 28.994,
+   "end": 29.174
+  },
+  {
+   "word": "nossas",
+   "start": 29.174,
+   "end": 29.514
+  },
+  {
+   "word": "tristezas,",
+   "start": 29.514,
+   "end": 30.454
+  },
+  {
+   "word": "ser",
+   "start": 30.614,
+   "end": 30.874
+  },
+  {
+   "word": "ferido",
+   "start": 30.874,
+   "end": 31.394
+  },
+  {
+   "word": "pelos",
+   "start": 31.394,
+   "end": 31.654
+  },
+  {
+   "word": "nossos",
+   "start": 31.654,
+   "end": 32.074
+  },
+  {
+   "word": "erros,",
+   "start": 32.074,
+   "end": 32.734
+  },
+  {
+   "word": "e",
+   "start": 32.734,
+   "end": 33.054
+  },
+  {
+   "word": "pelas",
+   "start": 33.054,
+   "end": 33.414
+  },
+  {
+   "word": "feridas",
+   "start": 33.414,
+   "end": 33.854
+  },
+  {
+   "word": "dele",
+   "start": 33.854,
+   "end": 34.274
+  },
+  {
+   "word": "a",
+   "start": 34.534,
+   "end": 34.674
+  },
+  {
+   "word": "gente",
+   "start": 34.674,
+   "end": 34.994
+  },
+  {
+   "word": "ia",
+   "start": 34.994,
+   "end": 35.254
+  },
+  {
+   "word": "ser",
+   "start": 35.254,
+   "end": 35.494
+  },
+  {
+   "word": "curado.",
+   "start": 35.494,
+   "end": 36.054
+  },
+  {
+   "word": "tipo,",
+   "start": 37.424,
+   "end": 37.864
+  },
+  {
+   "word": "todo",
+   "start": 38.044,
+   "end": 38.184
+  },
+  {
+   "word": "mundo",
+   "start": 38.184,
+   "end": 38.464
+  },
+  {
+   "word": "andando",
+   "start": 38.464,
+   "end": 38.844
+  },
+  {
+   "word": "perdido",
+   "start": 38.844,
+   "end": 39.484
+  },
+  {
+   "word": "feito",
+   "start": 39.484,
+   "end": 39.684
+  },
+  {
+   "word": "ovelha,",
+   "start": 39.684,
+   "end": 40.324
+  },
+  {
+   "word": "cada",
+   "start": 40.484,
+   "end": 40.764
+  },
+  {
+   "word": "um",
+   "start": 40.764,
+   "end": 41.044
+  },
+  {
+   "word": "pro",
+   "start": 41.044,
+   "end": 41.164
+  },
+  {
+   "word": "seu",
+   "start": 41.164,
+   "end": 41.344
+  },
+  {
+   "word": "lado,",
+   "start": 41.344,
+   "end": 41.704
+  },
+  {
+   "word": "e",
+   "start": 41.704,
+   "end": 42.124
+  },
+  {
+   "word": "o",
+   "start": 42.124,
+   "end": 42.204
+  },
+  {
+   "word": "Senhor",
+   "start": 42.204,
+   "end": 42.524
+  },
+  {
+   "word": "colocando",
+   "start": 42.524,
+   "end": 43.344
+  },
+  {
+   "word": "nele",
+   "start": 43.344,
+   "end": 43.804
+  },
+  {
+   "word": "o",
+   "start": 43.804,
+   "end": 43.964
+  },
+  {
+   "word": "peso",
+   "start": 43.964,
+   "end": 44.304
+  },
+  {
+   "word": "de",
+   "start": 44.304,
+   "end": 44.484
+  },
+  {
+   "word": "todos",
+   "start": 44.484,
+   "end": 44.804
+  },
+  {
+   "word": "nós.",
+   "start": 44.804,
+   "end": 45.164
+  },
+  {
+   "word": "e",
+   "start": 45.639,
+   "end": 45.759
+  },
+  {
+   "word": "o",
+   "start": 45.759,
+   "end": 45.899
+  },
+  {
+   "word": "mais",
+   "start": 45.899,
+   "end": 46.099
+  },
+  {
+   "word": "forte:",
+   "start": 46.099,
+   "end": 46.639
+  },
+  {
+   "word": "ele",
+   "start": 46.919,
+   "end": 47.099
+  },
+  {
+   "word": "ia",
+   "start": 47.099,
+   "end": 47.279
+  },
+  {
+   "word": "sofrer",
+   "start": 47.279,
+   "end": 47.799
+  },
+  {
+   "word": "calado,",
+   "start": 47.799,
+   "end": 48.539
+  },
+  {
+   "word": "como",
+   "start": 48.699,
+   "end": 48.899
+  },
+  {
+   "word": "um",
+   "start": 48.899,
+   "end": 49.039
+  },
+  {
+   "word": "cordeiro",
+   "start": 49.039,
+   "end": 49.539
+  },
+  {
+   "word": "levado",
+   "start": 49.539,
+   "end": 49.999
+  },
+  {
+   "word": "pro",
+   "start": 49.999,
+   "end": 50.159
+  },
+  {
+   "word": "matadouro,",
+   "start": 50.159,
+   "end": 50.839
+  },
+  {
+   "word": "sem",
+   "start": 51.119,
+   "end": 51.359
+  },
+  {
+   "word": "abrir",
+   "start": 51.359,
+   "end": 51.679
+  },
+  {
+   "word": "a",
+   "start": 51.679,
+   "end": 51.819
+  },
+  {
+   "word": "boca,",
+   "start": 51.819,
+   "end": 52.139
+  },
+  {
+   "word": "mesmo",
+   "start": 52.459,
+   "end": 52.719
+  },
+  {
+   "word": "sem",
+   "start": 52.719,
+   "end": 53.039
+  },
+  {
+   "word": "ter",
+   "start": 53.039,
+   "end": 53.239
+  },
+  {
+   "word": "feito",
+   "start": 53.239,
+   "end": 53.659
+  },
+  {
+   "word": "mal",
+   "start": 53.659,
+   "end": 54.039
+  },
+  {
+   "word": "nenhum",
+   "start": 54.039,
+   "end": 54.379
+  },
+  {
+   "word": "e",
+   "start": 54.379,
+   "end": 54.779
+  },
+  {
+   "word": "sem",
+   "start": 54.779,
+   "end": 54.919
+  },
+  {
+   "word": "nunca",
+   "start": 54.919,
+   "end": 55.259
+  },
+  {
+   "word": "ter",
+   "start": 55.259,
+   "end": 55.539
+  },
+  {
+   "word": "enganado",
+   "start": 55.539,
+   "end": 56.059
+  },
+  {
+   "word": "ninguém.",
+   "start": 56.059,
+   "end": 56.419
+  },
+  {
+   "word": "ia",
+   "start": 56.87,
+   "end": 57.03
+  },
+  {
+   "word": "entregar",
+   "start": 57.03,
+   "end": 57.51
+  },
+  {
+   "word": "a",
+   "start": 57.51,
+   "end": 57.67
+  },
+  {
+   "word": "própria",
+   "start": 57.67,
+   "end": 58.05
+  },
+  {
+   "word": "vida",
+   "start": 58.05,
+   "end": 58.51
+  },
+  {
+   "word": "como",
+   "start": 58.51,
+   "end": 58.79
+  },
+  {
+   "word": "oferta,",
+   "start": 58.79,
+   "end": 59.33
+  },
+  {
+   "word": "carregar",
+   "start": 59.57,
+   "end": 59.97
+  },
+  {
+   "word": "o",
+   "start": 59.97,
+   "end": 60.05
+  },
+  {
+   "word": "pecado",
+   "start": 60.05,
+   "end": 60.45
+  },
+  {
+   "word": "de",
+   "start": 60.45,
+   "end": 60.61
+  },
+  {
+   "word": "muita",
+   "start": 60.61,
+   "end": 60.91
+  },
+  {
+   "word": "gente",
+   "start": 60.91,
+   "end": 61.43
+  },
+  {
+   "word": "e",
+   "start": 61.43,
+   "end": 61.85
+  },
+  {
+   "word": "ainda",
+   "start": 61.85,
+   "end": 62.13
+  },
+  {
+   "word": "interceder",
+   "start": 62.13,
+   "end": 63.07
+  },
+  {
+   "word": "pelos",
+   "start": 63.07,
+   "end": 63.29
+  },
+  {
+   "word": "culpados.",
+   "start": 63.29,
+   "end": 63.89
+  },
+  {
+   "word": "Abinádi",
+   "start": 64.154,
+   "end": 64.614
+  },
+  {
+   "word": "termina",
+   "start": 64.614,
+   "end": 65.174
+  },
+  {
+   "word": "a",
+   "start": 65.174,
+   "end": 65.294
+  },
+  {
+   "word": "citação",
+   "start": 65.294,
+   "end": 65.854
+  },
+  {
+   "word": "e",
+   "start": 65.854,
+   "end": 66.174
+  },
+  {
+   "word": "deixa",
+   "start": 66.174,
+   "end": 66.414
+  },
+  {
+   "word": "aquilo",
+   "start": 66.414,
+   "end": 66.714
+  },
+  {
+   "word": "no",
+   "start": 66.714,
+   "end": 66.914
+  },
+  {
+   "word": "ar,",
+   "start": 66.914,
+   "end": 67.174
+  },
+  {
+   "word": "e",
+   "start": 67.274,
+   "end": 67.474
+  },
+  {
+   "word": "fica",
+   "start": 67.474,
+   "end": 67.754
+  },
+  {
+   "word": "aquele",
+   "start": 67.754,
+   "end": 68.034
+  },
+  {
+   "word": "silêncio",
+   "start": 68.034,
+   "end": 68.794
+  },
+  {
+   "word": "de",
+   "start": 68.794,
+   "end": 69.014
+  },
+  {
+   "word": "quem",
+   "start": 69.014,
+   "end": 69.154
+  },
+  {
+   "word": "percebe",
+   "start": 69.154,
+   "end": 69.734
+  },
+  {
+   "word": "que",
+   "start": 69.734,
+   "end": 69.854
+  },
+  {
+   "word": "a",
+   "start": 69.854,
+   "end": 69.934
+  },
+  {
+   "word": "profecia",
+   "start": 69.934,
+   "end": 70.574
+  },
+  {
+   "word": "tá",
+   "start": 70.574,
+   "end": 70.974
+  },
+  {
+   "word": "falando",
+   "start": 70.974,
+   "end": 71.334
+  },
+  {
+   "word": "de",
+   "start": 71.334,
+   "end": 71.514
+  },
+  {
+   "word": "alguém",
+   "start": 71.514,
+   "end": 71.774
+  },
+  {
+   "word": "bem",
+   "start": 71.774,
+   "end": 72.154
+  },
+  {
+   "word": "maior",
+   "start": 72.154,
+   "end": 72.614
+  },
+  {
+   "word": "do",
+   "start": 72.614,
+   "end": 72.814
+  },
+  {
+   "word": "que",
+   "start": 72.814,
+   "end": 72.934
+  },
+  {
+   "word": "imaginava.",
+   "start": 72.934,
+   "end": 73.534
+  }
+ ]
+}
