@@ -1,0 +1,1064 @@
+{
+ "timestamps": [
+  {
+   "word": "o",
+   "start": 0.0,
+   "end": 0.12
+  },
+  {
+   "word": "rei",
+   "start": 0.12,
+   "end": 0.42
+  },
+  {
+   "word": "Mosias",
+   "start": 0.42,
+   "end": 0.82
+  },
+  {
+   "word": "tá",
+   "start": 0.82,
+   "end": 1.14
+  },
+  {
+   "word": "lá",
+   "start": 1.14,
+   "end": 1.32
+  },
+  {
+   "word": "precisando",
+   "start": 1.32,
+   "end": 1.92
+  },
+  {
+   "word": "resolver",
+   "start": 1.92,
+   "end": 2.42
+  },
+  {
+   "word": "quem",
+   "start": 2.42,
+   "end": 2.8
+  },
+  {
+   "word": "fica",
+   "start": 2.8,
+   "end": 3.2
+  },
+  {
+   "word": "no",
+   "start": 3.2,
+   "end": 3.34
+  },
+  {
+   "word": "trono,",
+   "start": 3.34,
+   "end": 3.72
+  },
+  {
+   "word": "e",
+   "start": 3.72,
+   "end": 4.06
+  },
+  {
+   "word": "manda",
+   "start": 4.06,
+   "end": 4.44
+  },
+  {
+   "word": "perguntar",
+   "start": 4.44,
+   "end": 5.06
+  },
+  {
+   "word": "pro",
+   "start": 5.06,
+   "end": 5.2
+  },
+  {
+   "word": "povo.",
+   "start": 5.2,
+   "end": 5.5
+  },
+  {
+   "word": "a",
+   "start": 5.891,
+   "end": 5.971
+  },
+  {
+   "word": "resposta",
+   "start": 5.971,
+   "end": 6.231
+  },
+  {
+   "word": "vem:",
+   "start": 6.231,
+   "end": 6.611
+  },
+  {
+   "word": "\"a",
+   "start": 7.031,
+   "end": 7.051
+  },
+  {
+   "word": "gente",
+   "start": 7.051,
+   "end": 7.271
+  },
+  {
+   "word": "quer",
+   "start": 7.271,
+   "end": 7.531
+  },
+  {
+   "word": "o",
+   "start": 7.531,
+   "end": 7.671
+  },
+  {
+   "word": "teu",
+   "start": 7.671,
+   "end": 7.791
+  },
+  {
+   "word": "filho",
+   "start": 7.791,
+   "end": 8.191
+  },
+  {
+   "word": "Aarão\".",
+   "start": 8.291,
+   "end": 8.591
+  },
+  {
+   "word": "só",
+   "start": 8.914,
+   "end": 9.034
+  },
+  {
+   "word": "que",
+   "start": 9.034,
+   "end": 9.194
+  },
+  {
+   "word": "Aarão",
+   "start": 9.194,
+   "end": 9.494
+  },
+  {
+   "word": "foi",
+   "start": 9.494,
+   "end": 9.774
+  },
+  {
+   "word": "pra",
+   "start": 9.774,
+   "end": 10.034
+  },
+  {
+   "word": "terra",
+   "start": 10.034,
+   "end": 10.194
+  },
+  {
+   "word": "de",
+   "start": 10.194,
+   "end": 10.354
+  },
+  {
+   "word": "Néfi,",
+   "start": 10.354,
+   "end": 10.834
+  },
+  {
+   "word": "e",
+   "start": 10.834,
+   "end": 11.174
+  },
+  {
+   "word": "nenhum",
+   "start": 11.174,
+   "end": 11.614
+  },
+  {
+   "word": "dos",
+   "start": 11.614,
+   "end": 11.874
+  },
+  {
+   "word": "irmãos",
+   "start": 11.874,
+   "end": 12.274
+  },
+  {
+   "word": "quer",
+   "start": 12.274,
+   "end": 12.534
+  },
+  {
+   "word": "o",
+   "start": 12.534,
+   "end": 12.674
+  },
+  {
+   "word": "reino.",
+   "start": 12.674,
+   "end": 12.974
+  },
+  {
+   "word": "aí",
+   "start": 13.243,
+   "end": 13.463
+  },
+  {
+   "word": "Mosias",
+   "start": 13.463,
+   "end": 14.023
+  },
+  {
+   "word": "escreve",
+   "start": 14.023,
+   "end": 14.623
+  },
+  {
+   "word": "pro",
+   "start": 14.623,
+   "end": 14.803
+  },
+  {
+   "word": "povo",
+   "start": 14.803,
+   "end": 15.103
+  },
+  {
+   "word": "inteiro:",
+   "start": 15.103,
+   "end": 15.523
+  },
+  {
+   "word": "se",
+   "start": 15.863,
+   "end": 16.043
+  },
+  {
+   "word": "colocar",
+   "start": 16.043,
+   "end": 16.483
+  },
+  {
+   "word": "outro",
+   "start": 16.483,
+   "end": 16.963
+  },
+  {
+   "word": "no",
+   "start": 16.963,
+   "end": 17.123
+  },
+  {
+   "word": "lugar,",
+   "start": 17.123,
+   "end": 17.503
+  },
+  {
+   "word": "pode",
+   "start": 17.843,
+   "end": 17.983
+  },
+  {
+   "word": "dar",
+   "start": 17.983,
+   "end": 18.183
+  },
+  {
+   "word": "briga",
+   "start": 18.183,
+   "end": 18.603
+  },
+  {
+   "word": "e",
+   "start": 18.603,
+   "end": 18.943
+  },
+  {
+   "word": "até",
+   "start": 18.943,
+   "end": 19.203
+  },
+  {
+   "word": "guerra.",
+   "start": 19.203,
+   "end": 19.643
+  },
+  {
+   "word": "e",
+   "start": 19.933,
+   "end": 20.053
+  },
+  {
+   "word": "ele",
+   "start": 20.053,
+   "end": 20.173
+  },
+  {
+   "word": "manda",
+   "start": 20.173,
+   "end": 20.493
+  },
+  {
+   "word": "a",
+   "start": 20.493,
+   "end": 20.573
+  },
+  {
+   "word": "ideia:",
+   "start": 20.573,
+   "end": 20.833
+  },
+  {
+   "word": "\"vamos",
+   "start": 21.133,
+   "end": 21.413
+  },
+  {
+   "word": "ser",
+   "start": 21.413,
+   "end": 21.673
+  },
+  {
+   "word": "sábios,",
+   "start": 21.673,
+   "end": 22.213
+  },
+  {
+   "word": "eu",
+   "start": 22.473,
+   "end": 22.573
+  },
+  {
+   "word": "fico",
+   "start": 22.573,
+   "end": 22.913
+  },
+  {
+   "word": "rei",
+   "start": 22.913,
+   "end": 23.353
+  },
+  {
+   "word": "até",
+   "start": 23.353,
+   "end": 23.593
+  },
+  {
+   "word": "o",
+   "start": 23.593,
+   "end": 23.733
+  },
+  {
+   "word": "fim",
+   "start": 23.733,
+   "end": 23.953
+  },
+  {
+   "word": "da",
+   "start": 23.953,
+   "end": 24.093
+  },
+  {
+   "word": "vida,",
+   "start": 24.093,
+   "end": 24.433
+  },
+  {
+   "word": "e",
+   "start": 24.653,
+   "end": 24.813
+  },
+  {
+   "word": "a",
+   "start": 24.813,
+   "end": 24.893
+  },
+  {
+   "word": "gente",
+   "start": 24.893,
+   "end": 25.093
+  },
+  {
+   "word": "escolhe",
+   "start": 25.093,
+   "end": 25.593
+  },
+  {
+   "word": "juízes",
+   "start": 25.593,
+   "end": 26.133
+  },
+  {
+   "word": "pra",
+   "start": 26.133,
+   "end": 26.493
+  },
+  {
+   "word": "julgar",
+   "start": 26.493,
+   "end": 26.873
+  },
+  {
+   "word": "o",
+   "start": 26.873,
+   "end": 27.013
+  },
+  {
+   "word": "povo",
+   "start": 27.013,
+   "end": 27.393
+  },
+  {
+   "word": "pela",
+   "start": 27.393,
+   "end": 27.753
+  },
+  {
+   "word": "lei\".",
+   "start": 27.753,
+   "end": 27.993
+  },
+  {
+   "word": "ele",
+   "start": 28.283,
+   "end": 28.503
+  },
+  {
+   "word": "explica",
+   "start": 28.503,
+   "end": 29.043
+  },
+  {
+   "word": "que,",
+   "start": 29.043,
+   "end": 29.203
+  },
+  {
+   "word": "se",
+   "start": 29.203,
+   "end": 29.343
+  },
+  {
+   "word": "todo",
+   "start": 29.343,
+   "end": 29.723
+  },
+  {
+   "word": "rei",
+   "start": 29.903,
+   "end": 30.103
+  },
+  {
+   "word": "fosse",
+   "start": 30.103,
+   "end": 30.343
+  },
+  {
+   "word": "justo",
+   "start": 30.343,
+   "end": 30.743
+  },
+  {
+   "word": "igual",
+   "start": 30.743,
+   "end": 31.063
+  },
+  {
+   "word": "o",
+   "start": 31.063,
+   "end": 31.283
+  },
+  {
+   "word": "pai",
+   "start": 31.283,
+   "end": 31.423
+  },
+  {
+   "word": "dele,",
+   "start": 31.423,
+   "end": 31.703
+  },
+  {
+   "word": "Benjamim,",
+   "start": 31.863,
+   "end": 32.343
+  },
+  {
+   "word": "seria",
+   "start": 32.543,
+   "end": 32.823
+  },
+  {
+   "word": "bom",
+   "start": 32.823,
+   "end": 33.123
+  },
+  {
+   "word": "ter",
+   "start": 33.123,
+   "end": 33.303
+  },
+  {
+   "word": "rei,",
+   "start": 33.303,
+   "end": 33.783
+  },
+  {
+   "word": "só",
+   "start": 33.783,
+   "end": 33.943
+  },
+  {
+   "word": "que",
+   "start": 33.943,
+   "end": 34.103
+  },
+  {
+   "word": "basta",
+   "start": 34.103,
+   "end": 34.423
+  },
+  {
+   "word": "lembrar",
+   "start": 34.423,
+   "end": 34.903
+  },
+  {
+   "word": "do",
+   "start": 34.903,
+   "end": 35.063
+  },
+  {
+   "word": "rei",
+   "start": 35.063,
+   "end": 35.323
+  },
+  {
+   "word": "Noé,",
+   "start": 35.323,
+   "end": 35.623
+  },
+  {
+   "word": "e",
+   "start": 35.623,
+   "end": 35.963
+  },
+  {
+   "word": "tirar",
+   "start": 35.963,
+   "end": 36.223
+  },
+  {
+   "word": "um",
+   "start": 36.223,
+   "end": 36.403
+  },
+  {
+   "word": "rei",
+   "start": 36.403,
+   "end": 36.603
+  },
+  {
+   "word": "mau",
+   "start": 36.603,
+   "end": 36.823
+  },
+  {
+   "word": "custa",
+   "start": 36.823,
+   "end": 37.523
+  },
+  {
+   "word": "muito",
+   "start": 37.523,
+   "end": 37.783
+  },
+  {
+   "word": "sangue.",
+   "start": 37.783,
+   "end": 38.48
+  },
+  {
+   "word": "então",
+   "start": 39.66,
+   "end": 39.86
+  },
+  {
+   "word": "é",
+   "start": 39.86,
+   "end": 40.02
+  },
+  {
+   "word": "melhor",
+   "start": 40.02,
+   "end": 40.2
+  },
+  {
+   "word": "decidir",
+   "start": 40.2,
+   "end": 40.74
+  },
+  {
+   "word": "pela",
+   "start": 40.74,
+   "end": 40.94
+  },
+  {
+   "word": "voz",
+   "start": 40.94,
+   "end": 41.28
+  },
+  {
+   "word": "do",
+   "start": 41.28,
+   "end": 41.42
+  },
+  {
+   "word": "povo,",
+   "start": 41.42,
+   "end": 41.8
+  },
+  {
+   "word": "porque",
+   "start": 41.94,
+   "end": 42.28
+  },
+  {
+   "word": "não",
+   "start": 42.28,
+   "end": 42.44
+  },
+  {
+   "word": "é",
+   "start": 42.44,
+   "end": 42.54
+  },
+  {
+   "word": "comum",
+   "start": 42.54,
+   "end": 42.8
+  },
+  {
+   "word": "a",
+   "start": 42.8,
+   "end": 42.98
+  },
+  {
+   "word": "maioria",
+   "start": 42.98,
+   "end": 43.26
+  },
+  {
+   "word": "querer",
+   "start": 43.26,
+   "end": 43.66
+  },
+  {
+   "word": "o",
+   "start": 43.66,
+   "end": 43.8
+  },
+  {
+   "word": "que",
+   "start": 43.8,
+   "end": 43.86
+  },
+  {
+   "word": "é",
+   "start": 43.86,
+   "end": 43.98
+  },
+  {
+   "word": "errado.",
+   "start": 43.98,
+   "end": 44.24
+  },
+  {
+   "word": "ele",
+   "start": 44.637,
+   "end": 44.797
+  },
+  {
+   "word": "quer",
+   "start": 44.797,
+   "end": 44.977
+  },
+  {
+   "word": "uma",
+   "start": 44.977,
+   "end": 45.157
+  },
+  {
+   "word": "terra",
+   "start": 45.157,
+   "end": 45.457
+  },
+  {
+   "word": "de",
+   "start": 45.457,
+   "end": 45.617
+  },
+  {
+   "word": "liberdade,",
+   "start": 45.617,
+   "end": 46.297
+  },
+  {
+   "word": "com",
+   "start": 46.517,
+   "end": 46.657
+  },
+  {
+   "word": "direitos",
+   "start": 46.657,
+   "end": 47.057
+  },
+  {
+   "word": "iguais,",
+   "start": 47.057,
+   "end": 47.497
+  },
+  {
+   "word": "cada",
+   "start": 47.897,
+   "end": 48.057
+  },
+  {
+   "word": "um",
+   "start": 48.057,
+   "end": 48.277
+  },
+  {
+   "word": "respondendo",
+   "start": 48.277,
+   "end": 48.877
+  },
+  {
+   "word": "pelos",
+   "start": 48.877,
+   "end": 49.177
+  },
+  {
+   "word": "próprios",
+   "start": 49.177,
+   "end": 49.717
+  },
+  {
+   "word": "erros.",
+   "start": 49.717,
+   "end": 50.057
+  },
+  {
+   "word": "o",
+   "start": 50.384,
+   "end": 50.484
+  },
+  {
+   "word": "povo",
+   "start": 50.484,
+   "end": 50.784
+  },
+  {
+   "word": "se",
+   "start": 50.784,
+   "end": 50.984
+  },
+  {
+   "word": "convence,",
+   "start": 50.984,
+   "end": 51.564
+  },
+  {
+   "word": "se",
+   "start": 51.844,
+   "end": 51.984
+  },
+  {
+   "word": "reúne",
+   "start": 51.984,
+   "end": 52.424
+  },
+  {
+   "word": "pra",
+   "start": 52.424,
+   "end": 52.564
+  },
+  {
+   "word": "escolher",
+   "start": 52.564,
+   "end": 52.924
+  },
+  {
+   "word": "os",
+   "start": 52.924,
+   "end": 52.984
+  },
+  {
+   "word": "juízes",
+   "start": 52.984,
+   "end": 53.404
+  },
+  {
+   "word": "e",
+   "start": 53.404,
+   "end": 53.884
+  },
+  {
+   "word": "ama",
+   "start": 53.884,
+   "end": 54.064
+  },
+  {
+   "word": "Mosias",
+   "start": 54.064,
+   "end": 54.584
+  },
+  {
+   "word": "mais",
+   "start": 54.584,
+   "end": 55.024
+  },
+  {
+   "word": "ainda.",
+   "start": 55.024,
+   "end": 55.424
+  },
+  {
+   "word": "o",
+   "start": 55.828,
+   "end": 55.968
+  },
+  {
+   "word": "primeiro",
+   "start": 55.968,
+   "end": 56.328
+  },
+  {
+   "word": "juiz",
+   "start": 56.328,
+   "end": 56.748
+  },
+  {
+   "word": "supremo",
+   "start": 56.748,
+   "end": 57.188
+  },
+  {
+   "word": "é",
+   "start": 57.188,
+   "end": 57.268
+  },
+  {
+   "word": "Alma,",
+   "start": 57.268,
+   "end": 57.548
+  },
+  {
+   "word": "o",
+   "start": 57.948,
+   "end": 58.008
+  },
+  {
+   "word": "filho.",
+   "start": 58.008,
+   "end": 58.288
+  },
+  {
+   "word": "depois",
+   "start": 58.75,
+   "end": 59.03
+  },
+  {
+   "word": "morrem",
+   "start": 59.03,
+   "end": 59.59
+  },
+  {
+   "word": "Alma,",
+   "start": 59.59,
+   "end": 59.87
+  },
+  {
+   "word": "o",
+   "start": 60.27,
+   "end": 60.33
+  },
+  {
+   "word": "pai,",
+   "start": 60.33,
+   "end": 60.61
+  },
+  {
+   "word": "e",
+   "start": 60.61,
+   "end": 61.03
+  },
+  {
+   "word": "o",
+   "start": 61.03,
+   "end": 61.11
+  },
+  {
+   "word": "rei",
+   "start": 61.11,
+   "end": 61.35
+  },
+  {
+   "word": "Mosias,",
+   "start": 61.35,
+   "end": 61.81
+  },
+  {
+   "word": "quinhentos",
+   "start": 61.81,
+   "end": 62.58
+  },
+  {
+   "word": "e",
+   "start": 62.58,
+   "end": 62.72
+  },
+  {
+   "word": "nove",
+   "start": 62.72,
+   "end": 63.07
+  },
+  {
+   "word": "anos",
+   "start": 63.07,
+   "end": 63.43
+  },
+  {
+   "word": "depois",
+   "start": 63.43,
+   "end": 63.73
+  },
+  {
+   "word": "de",
+   "start": 63.73,
+   "end": 63.97
+  },
+  {
+   "word": "Leí",
+   "start": 63.97,
+   "end": 64.23
+  },
+  {
+   "word": "sair",
+   "start": 64.23,
+   "end": 64.47
+  },
+  {
+   "word": "de",
+   "start": 64.47,
+   "end": 64.71
+  },
+  {
+   "word": "Jerusalém.",
+   "start": 64.71,
+   "end": 65.27
+  },
+  {
+   "word": "e",
+   "start": 65.552,
+   "end": 65.672
+  },
+  {
+   "word": "fica",
+   "start": 65.672,
+   "end": 65.992
+  },
+  {
+   "word": "aquele",
+   "start": 65.992,
+   "end": 66.252
+  },
+  {
+   "word": "silêncio",
+   "start": 66.252,
+   "end": 66.792
+  },
+  {
+   "word": "de",
+   "start": 66.792,
+   "end": 66.932
+  },
+  {
+   "word": "fim",
+   "start": 66.932,
+   "end": 67.212
+  },
+  {
+   "word": "de",
+   "start": 67.212,
+   "end": 67.352
+  },
+  {
+   "word": "era,",
+   "start": 67.352,
+   "end": 67.612
+  },
+  {
+   "word": "com",
+   "start": 67.812,
+   "end": 68.052
+  },
+  {
+   "word": "o",
+   "start": 68.052,
+   "end": 68.192
+  },
+  {
+   "word": "tempo",
+   "start": 68.192,
+   "end": 68.412
+  },
+  {
+   "word": "dos",
+   "start": 68.412,
+   "end": 68.632
+  },
+  {
+   "word": "reis",
+   "start": 68.632,
+   "end": 69.052
+  },
+  {
+   "word": "dando",
+   "start": 69.052,
+   "end": 69.472
+  },
+  {
+   "word": "lugar",
+   "start": 69.472,
+   "end": 69.812
+  },
+  {
+   "word": "ao",
+   "start": 69.812,
+   "end": 69.992
+  },
+  {
+   "word": "tempo",
+   "start": 69.992,
+   "end": 70.272
+  },
+  {
+   "word": "dos",
+   "start": 70.272,
+   "end": 70.552
+  },
+  {
+   "word": "juízes.",
+   "start": 70.552,
+   "end": 71.012
+  }
+ ]
+}

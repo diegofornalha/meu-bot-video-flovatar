@@ -165,7 +165,9 @@ export class Cena {
     this.palco = palco; this.nome = nome; this.ini = ini; this.fim = fim;
     this.g = el('g', { 'data-cena': nome }, palco.mundo);
     this.cam = el('g', {}, this.g);                     // tudo o que a câmera move
-    this.fundo = fundo != null ? grupo(palco.dados.pecas[fundo], this.cam) : el('g', {}, this.cam);
+    // fundo: o nome de uma peça (o cenário SVG 3000×3000) ou um vale 3D do mundo3d() (fundo3d.js), que o palco.pintar() desenha
+    this.mundo3d = fundo && typeof fundo === 'object' && typeof fundo.pintar === 'function' ? fundo : null;
+    this.fundo = fundo != null && !this.mundo3d ? grupo(palco.dados.pecas[fundo], this.cam) : el('g', {}, this.cam);
     this.atras = el('g', {}, this.cam); this.meio = el('g', {}, this.cam); this.frente = el('g', {}, this.cam);
     this.tela = el('g', {}, this.g);                    // preso à tela (véus, letreiros da cena)
     this.atores = [];
@@ -179,7 +181,8 @@ export class Cena {
   }
   /** Ponto do cenário → px da tela, com a câmera do quadro atual (para prender etiquetas a quem está em cena). */
   naTela(x, y) { return [(x - this.cx) * this.z + W / 2, (y - this.cy) * this.z + H / 2]; }
-  ator(nome, camada = 'meio') { const a = new Personagem(this.palco.dados, nome, this[camada]); this.atores.push(a); return a; }
+  /** Põe um personagem na cena. Com um vale 3D atrás, a sombra chapada do desenho some: quem lança a sombra é o sol do vale. */
+  ator(nome, camada = 'meio') { const a = new Personagem(this.palco.dados, nome, this[camada]); if (this.mundo3d) a.sombra.style.display = 'none'; this.atores.push(a); return a; }
   /** O pedaço do cenário que a câmera mostra neste quadro: { esq, dir, topo, base, larg }. */
   vista() { const w = W / this.z, h = H / this.z; return { esq: this.cx - w / 2, dir: this.cx + w / 2, topo: this.cy - h / 2, base: this.cy + h / 2, larg: w }; }
   /** O `y` mais baixo em que um personagem de tamanho `s` pode pisar sem o queixo entrar na faixa da legenda (câmera do quadro atual).
@@ -198,13 +201,14 @@ export class Palco {
     this.svg = svg; this.dados = dados; this.cenas = [];
     this.mundo = el('g', { id: 'mundo' }, svg);
     this.frente = el('g', { id: 'frente' }, svg);     // por cima de todas as cenas: legenda
-    el('defs', {}, svg).innerHTML = `
+    this.defs = el('defs', {}, svg); this.defs.innerHTML = `
 <linearGradient id="fl-facho" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbe0" stop-opacity=".95"/><stop offset="1" stop-color="#fff3a8" stop-opacity="0"/></linearGradient>
 <radialGradient id="fl-brasa"><stop offset="0" stop-color="#ffd27a" stop-opacity=".85"/><stop offset="1" stop-color="#ff8a2a" stop-opacity="0"/></radialGradient>
 <radialGradient id="fl-brilho"><stop offset="0" stop-color="#fff7c2" stop-opacity=".95"/><stop offset=".45" stop-color="#ffe680" stop-opacity=".5"/><stop offset="1" stop-color="#ffe680" stop-opacity="0"/></radialGradient>
 <filter id="fl-suave" x="-30%" y="-10%" width="160%" height="120%"><feGaussianBlur stdDeviation="26"/></filter>`;
     this.conferir = false;                            // true nas fotos de conferência: faixa vermelha na borda onde alguém está cortado
     this.atual = null;                                // a cena do último mostrar(t)
+    this.t = null; this.tPintado = null;              // o t do último mostrar(t) e o do último pintar()
     if (typeof window !== 'undefined') window.PALCO = this;   // a auditoria (tools/audit.mjs) lê o palco por aqui
     this.alerta = [el('rect', { x: 0, y: 0, width: 26, height: H, fill: '#f00', display: 'none' }, this.frente), el('rect', { x: W - 26, y: 0, width: 26, height: H, fill: '#f00', display: 'none' }, this.frente),
       el('rect', { x: 0, y: H - 26, width: W, height: 26, fill: '#ff8a00', display: 'none' }, this.frente)];
@@ -226,7 +230,7 @@ export class Palco {
    *  por personagem visível, se está cortado numa borda sem `sai: true` e se o rosto cai na faixa da legenda. */
   auditar(folga = 30) {
     const cena = this.atual; if (!cena) return { cena: '', atores: [] };
-    return { cena: cena.nome, atores: cena.atores.filter(a => a.u && a.u.on).map(a => {
+    return { cena: cena.nome, semPintar: !!cena.mundo3d && this.tPintado !== this.t, atores: cena.atores.filter(a => a.u && a.u.on).map(a => {
       const u = a.u, x0 = cena.naTela(u.x - (u.dir === 1 ? MED.esq : MED.dir) * u.s, 0)[0], x1 = cena.naTela(u.x + (u.dir === 1 ? MED.dir : MED.esq) * u.s, 0)[0];
       const [cx, queixo] = cena.naTela(u.x + MED.cabeca * u.dir * u.s, u.y - MED.queixo * u.s), meia = 625 * u.s * cena.z;
       return { nome: a.nome, sai: !!u.sai, cortado: u.sai ? null : x0 < -folga ? 'esquerda' : x1 > W + folga ? 'direita' : null,
@@ -240,8 +244,20 @@ export class Palco {
     for (const c of this.cenas) if (t >= c.ini && t < c.fim) { atual = c; break; }
     for (const c of this.cenas) c.g.style.display = c === atual ? '' : 'none';
     this.svg.style.setProperty('--t', t.toFixed(4));
-    this.atual = atual;
+    this.atual = atual; this.t = t;
     return atual;
+  }
+  /** Chame no render(t) depois de desenhar a cena (a câmera e a luz do vale já postas): desenha o vale 3D da cena atual
+   *  no canvas#gl, embaixo do SVG, e passa a ele onde cada personagem visível pisa na tela, para o vale lançar a sombra
+   *  deles no chão e pôr o foco neles. Em cena sem vale, esconde o canvas. A auditoria acusa cena com vale sem pintar(). */
+  pintar() {
+    const cena = this.atual, m = cena && cena.mundo3d, gl = typeof document !== 'undefined' && document.getElementById('gl');
+    if (gl) gl.style.display = m ? 'block' : 'none';
+    if (m) m.pintar(this.t, cena.atores.filter(a => a.u && a.u.on).map(a => {
+      const u = a.u, [x, y] = cena.naTela(u.x, u.y);
+      return { x, y, alt: MED.alt * u.s * cena.z, cabeca: cena.naTela(u.x + MED.cabeca * u.dir * u.s, u.y)[0] };
+    }));
+    this.tPintado = this.t;
   }
 }
 
@@ -321,6 +337,25 @@ export function veu(pai, cor) {
   const r = el('rect', { x: 0, y: 0, width: W, height: H, fill: cor }, pai);
   return op => { r.style.display = op > 0.001 ? '' : 'none'; r.setAttribute('opacity', op); };
 }
+/** Bordas da tela escurecidas (o ar de filme do cenário 3D): na camada 'tela' da cena; fica embaixo da legenda. */
+export function vinheta(pai, { forca = 0.38, cor = '#1a1020' } = {}) {
+  const id = 'fl-vinheta-' + (++_ids);
+  el('defs', {}, pai).innerHTML = `<radialGradient id="${id}" cx="50%" cy="46%" r="72%"><stop offset=".55" stop-color="${cor}" stop-opacity="0"/><stop offset="1" stop-color="${cor}" stop-opacity="${forca}"/></radialGradient>`;
+  return el('rect', { x: 0, y: 0, width: W, height: H, fill: `url(#${id})` }, pai);
+}
+/** A luz do lugar nos personagens e objetos da cena (camadas atras, meio e frente; o fundo e a tela ficam como estão).
+ *  Devolve (cor, forca): cor #hex, como a que mundo.ambiente(...) devolve; forca de 0 (sem efeito) a 1 (multiplica pela cor). */
+export function tinge(c, camadas = ['atras', 'meio', 'frente']) {
+  const id = 'fl-luz-' + (++_ids), f = el('filter', { id, 'color-interpolation-filters': 'sRGB', x: '-5%', y: '-5%', width: '110%', height: '110%' }, c.palco.defs);
+  const m = el('feColorMatrix', { type: 'matrix', values: '1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0' }, f);
+  for (const k of camadas) c[k].setAttribute('filter', `url(#${id})`);
+  return (cor, forca = 0.5) => {
+    const n = parseInt(String(cor).replace('#', '').replace(/^(.)(.)(.)$/, '$1$1$2$2$3$3'), 16), k = clamp(forca);
+    const [r, g, b] = [n >> 16 & 255, n >> 8 & 255, n & 255].map(v => +(1 - k + k * v / 255).toFixed(4));
+    m.setAttribute('values', `${r} 0 0 0 0  0 ${g} 0 0 0  0 0 ${b} 0 0  0 0 0 1 0`);
+  };
+}
+let _ids = 0;
 
 // —— luz, noite e fogo (Deus e visões aparecem como luz) ——
 /** Facho de luz do alto até (x, y), de borda macia. Na camada 'tela' as medidas são da tela; nas outras, do cenário.

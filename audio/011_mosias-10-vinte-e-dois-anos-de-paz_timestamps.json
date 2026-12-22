@@ -1,0 +1,954 @@
+{
+ "timestamps": [
+  {
+   "word": "Zênife",
+   "start": 0.0,
+   "end": 0.4
+  },
+  {
+   "word": "tá",
+   "start": 0.4,
+   "end": 0.63
+  },
+  {
+   "word": "lá",
+   "start": 0.63,
+   "end": 0.86
+  },
+  {
+   "word": "reorganizando",
+   "start": 0.86,
+   "end": 1.88
+  },
+  {
+   "word": "o",
+   "start": 1.88,
+   "end": 1.98
+  },
+  {
+   "word": "reino",
+   "start": 1.98,
+   "end": 2.26
+  },
+  {
+   "word": "depois",
+   "start": 2.26,
+   "end": 2.66
+  },
+  {
+   "word": "da",
+   "start": 2.66,
+   "end": 2.86
+  },
+  {
+   "word": "guerra,",
+   "start": 2.86,
+   "end": 3.22
+  },
+  {
+   "word": "e",
+   "start": 3.6,
+   "end": 3.66
+  },
+  {
+   "word": "dessa",
+   "start": 3.66,
+   "end": 3.84
+  },
+  {
+   "word": "vez",
+   "start": 3.84,
+   "end": 4.18
+  },
+  {
+   "word": "não",
+   "start": 4.18,
+   "end": 4.54
+  },
+  {
+   "word": "dá",
+   "start": 4.54,
+   "end": 4.74
+  },
+  {
+   "word": "mole:",
+   "start": 4.74,
+   "end": 5.06
+  },
+  {
+   "word": "fabrica",
+   "start": 5.36,
+   "end": 5.88
+  },
+  {
+   "word": "armas",
+   "start": 5.88,
+   "end": 6.18
+  },
+  {
+   "word": "e",
+   "start": 6.18,
+   "end": 6.58
+  },
+  {
+   "word": "espalha",
+   "start": 6.58,
+   "end": 7.06
+  },
+  {
+   "word": "guardas",
+   "start": 7.06,
+   "end": 7.52
+  },
+  {
+   "word": "pela",
+   "start": 7.52,
+   "end": 7.72
+  },
+  {
+   "word": "terra.",
+   "start": 7.72,
+   "end": 8.1
+  },
+  {
+   "word": "e",
+   "start": 8.454,
+   "end": 8.58
+  },
+  {
+   "word": "funciona,",
+   "start": 8.58,
+   "end": 8.94
+  },
+  {
+   "word": "vêm",
+   "start": 9.48,
+   "end": 9.62
+  },
+  {
+   "word": "vinte",
+   "start": 9.62,
+   "end": 10.02
+  },
+  {
+   "word": "e",
+   "start": 10.02,
+   "end": 10.18
+  },
+  {
+   "word": "dois",
+   "start": 10.18,
+   "end": 10.28
+  },
+  {
+   "word": "anos",
+   "start": 10.28,
+   "end": 10.62
+  },
+  {
+   "word": "de",
+   "start": 10.62,
+   "end": 10.82
+  },
+  {
+   "word": "paz,",
+   "start": 10.82,
+   "end": 11.06
+  },
+  {
+   "word": "os",
+   "start": 11.5,
+   "end": 11.64
+  },
+  {
+   "word": "homens",
+   "start": 11.64,
+   "end": 11.86
+  },
+  {
+   "word": "plantando,",
+   "start": 11.86,
+   "end": 12.48
+  },
+  {
+   "word": "as",
+   "start": 12.8,
+   "end": 12.98
+  },
+  {
+   "word": "mulheres",
+   "start": 12.98,
+   "end": 13.26
+  },
+  {
+   "word": "tecendo",
+   "start": 13.26,
+   "end": 13.9
+  },
+  {
+   "word": "linho",
+   "start": 14.08,
+   "end": 14.18
+  },
+  {
+   "word": "fino,",
+   "start": 14.18,
+   "end": 14.5
+  },
+  {
+   "word": "e",
+   "start": 14.5,
+   "end": 14.92
+  },
+  {
+   "word": "o",
+   "start": 14.92,
+   "end": 15.06
+  },
+  {
+   "word": "povo",
+   "start": 15.06,
+   "end": 15.34
+  },
+  {
+   "word": "prosperando",
+   "start": 15.34,
+   "end": 16.18
+  },
+  {
+   "word": "de",
+   "start": 16.18,
+   "end": 16.34
+  },
+  {
+   "word": "boa.",
+   "start": 16.34,
+   "end": 16.62
+  },
+  {
+   "word": "aí",
+   "start": 16.971,
+   "end": 17.191
+  },
+  {
+   "word": "o",
+   "start": 17.191,
+   "end": 17.311
+  },
+  {
+   "word": "rei",
+   "start": 17.311,
+   "end": 17.551
+  },
+  {
+   "word": "Lamã",
+   "start": 17.551,
+   "end": 17.891
+  },
+  {
+   "word": "morre,",
+   "start": 17.891,
+   "end": 18.291
+  },
+  {
+   "word": "o",
+   "start": 18.551,
+   "end": 18.591
+  },
+  {
+   "word": "filho",
+   "start": 18.591,
+   "end": 18.871
+  },
+  {
+   "word": "assume",
+   "start": 18.871,
+   "end": 19.311
+  },
+  {
+   "word": "e",
+   "start": 19.311,
+   "end": 19.691
+  },
+  {
+   "word": "já",
+   "start": 19.691,
+   "end": 19.911
+  },
+  {
+   "word": "começa",
+   "start": 19.911,
+   "end": 20.311
+  },
+  {
+   "word": "a",
+   "start": 20.311,
+   "end": 20.611
+  },
+  {
+   "word": "atiçar",
+   "start": 20.611,
+   "end": 20.851
+  },
+  {
+   "word": "o",
+   "start": 20.851,
+   "end": 20.931
+  },
+  {
+   "word": "povo",
+   "start": 20.931,
+   "end": 21.151
+  },
+  {
+   "word": "dele",
+   "start": 21.151,
+   "end": 21.391
+  },
+  {
+   "word": "pra",
+   "start": 21.391,
+   "end": 21.571
+  },
+  {
+   "word": "guerra.",
+   "start": 21.571,
+   "end": 21.911
+  },
+  {
+   "word": "os",
+   "start": 22.251,
+   "end": 22.371
+  },
+  {
+   "word": "lamanitas",
+   "start": 22.371,
+   "end": 23.011
+  },
+  {
+   "word": "chegam",
+   "start": 23.011,
+   "end": 23.631
+  },
+  {
+   "word": "pelo",
+   "start": 23.631,
+   "end": 23.831
+  },
+  {
+   "word": "norte",
+   "start": 23.831,
+   "end": 24.251
+  },
+  {
+   "word": "de",
+   "start": 24.251,
+   "end": 24.431
+  },
+  {
+   "word": "Silom,",
+   "start": 24.431,
+   "end": 24.831
+  },
+  {
+   "word": "um",
+   "start": 25.151,
+   "end": 25.251
+  },
+  {
+   "word": "exército",
+   "start": 25.251,
+   "end": 25.811
+  },
+  {
+   "word": "enorme,",
+   "start": 25.811,
+   "end": 26.391
+  },
+  {
+   "word": "de",
+   "start": 26.391,
+   "end": 26.751
+  },
+  {
+   "word": "cabeça",
+   "start": 26.751,
+   "end": 27.191
+  },
+  {
+   "word": "raspada",
+   "start": 27.191,
+   "end": 27.891
+  },
+  {
+   "word": "e",
+   "start": 27.891,
+   "end": 28.171
+  },
+  {
+   "word": "cinturão",
+   "start": 28.171,
+   "end": 28.691
+  },
+  {
+   "word": "de",
+   "start": 28.691,
+   "end": 28.811
+  },
+  {
+   "word": "couro.",
+   "start": 28.811,
+   "end": 29.231
+  },
+  {
+   "word": "Zênife",
+   "start": 29.492,
+   "end": 30.012
+  },
+  {
+   "word": "esconde",
+   "start": 30.012,
+   "end": 30.712
+  },
+  {
+   "word": "as",
+   "start": 30.712,
+   "end": 30.852
+  },
+  {
+   "word": "mulheres",
+   "start": 30.852,
+   "end": 31.152
+  },
+  {
+   "word": "e",
+   "start": 31.152,
+   "end": 31.432
+  },
+  {
+   "word": "as",
+   "start": 31.432,
+   "end": 31.532
+  },
+  {
+   "word": "crianças",
+   "start": 31.532,
+   "end": 31.872
+  },
+  {
+   "word": "no",
+   "start": 31.872,
+   "end": 32.132
+  },
+  {
+   "word": "deserto",
+   "start": 32.132,
+   "end": 32.932
+  },
+  {
+   "word": "e",
+   "start": 32.932,
+   "end": 33.052
+  },
+  {
+   "word": "vai",
+   "start": 33.052,
+   "end": 33.292
+  },
+  {
+   "word": "junto",
+   "start": 33.292,
+   "end": 33.592
+  },
+  {
+   "word": "pra",
+   "start": 33.592,
+   "end": 33.892
+  },
+  {
+   "word": "batalha,",
+   "start": 33.892,
+   "end": 34.392
+  },
+  {
+   "word": "mesmo",
+   "start": 34.592,
+   "end": 34.912
+  },
+  {
+   "word": "velhinho.",
+   "start": 34.912,
+   "end": 35.492
+  },
+  {
+   "word": "antes",
+   "start": 36.904,
+   "end": 37.264
+  },
+  {
+   "word": "ele",
+   "start": 37.524,
+   "end": 37.724
+  },
+  {
+   "word": "explica",
+   "start": 37.724,
+   "end": 38.184
+  },
+  {
+   "word": "pro",
+   "start": 38.184,
+   "end": 38.404
+  },
+  {
+   "word": "povo",
+   "start": 38.404,
+   "end": 38.744
+  },
+  {
+   "word": "de",
+   "start": 38.744,
+   "end": 39.184
+  },
+  {
+   "word": "onde",
+   "start": 39.184,
+   "end": 39.344
+  },
+  {
+   "word": "vem",
+   "start": 39.344,
+   "end": 39.624
+  },
+  {
+   "word": "tanta",
+   "start": 39.624,
+   "end": 39.984
+  },
+  {
+   "word": "raiva:",
+   "start": 39.984,
+   "end": 40.524
+  },
+  {
+   "word": "os",
+   "start": 40.864,
+   "end": 40.964
+  },
+  {
+   "word": "lamanitas",
+   "start": 40.964,
+   "end": 41.604
+  },
+  {
+   "word": "cresceram",
+   "start": 41.604,
+   "end": 42.264
+  },
+  {
+   "word": "ouvindo",
+   "start": 42.264,
+   "end": 42.724
+  },
+  {
+   "word": "que",
+   "start": 42.724,
+   "end": 42.984
+  },
+  {
+   "word": "foram",
+   "start": 42.984,
+   "end": 43.204
+  },
+  {
+   "word": "passados",
+   "start": 43.204,
+   "end": 43.724
+  },
+  {
+   "word": "pra",
+   "start": 43.724,
+   "end": 43.924
+  },
+  {
+   "word": "trás,",
+   "start": 43.924,
+   "end": 44.284
+  },
+  {
+   "word": "que",
+   "start": 44.624,
+   "end": 44.644
+  },
+  {
+   "word": "Néfi",
+   "start": 44.644,
+   "end": 45.104
+  },
+  {
+   "word": "tomou",
+   "start": 45.104,
+   "end": 45.464
+  },
+  {
+   "word": "o",
+   "start": 45.464,
+   "end": 45.544
+  },
+  {
+   "word": "comando",
+   "start": 45.544,
+   "end": 45.984
+  },
+  {
+   "word": "e",
+   "start": 45.984,
+   "end": 46.304
+  },
+  {
+   "word": "ainda",
+   "start": 46.304,
+   "end": 46.464
+  },
+  {
+   "word": "levou",
+   "start": 46.464,
+   "end": 46.804
+  },
+  {
+   "word": "as",
+   "start": 46.804,
+   "end": 46.944
+  },
+  {
+   "word": "placas",
+   "start": 46.944,
+   "end": 47.384
+  },
+  {
+   "word": "de",
+   "start": 47.384,
+   "end": 47.484
+  },
+  {
+   "word": "latão,",
+   "start": 47.484,
+   "end": 47.884
+  },
+  {
+   "word": "e",
+   "start": 47.884,
+   "end": 48.244
+  },
+  {
+   "word": "ensinaram",
+   "start": 48.244,
+   "end": 48.844
+  },
+  {
+   "word": "os",
+   "start": 48.844,
+   "end": 48.964
+  },
+  {
+   "word": "filhos",
+   "start": 48.964,
+   "end": 49.384
+  },
+  {
+   "word": "a",
+   "start": 49.384,
+   "end": 49.664
+  },
+  {
+   "word": "odiar.",
+   "start": 49.664,
+   "end": 50.044
+  },
+  {
+   "word": "aí",
+   "start": 50.412,
+   "end": 50.612
+  },
+  {
+   "word": "ele",
+   "start": 50.612,
+   "end": 50.772
+  },
+  {
+   "word": "solta:",
+   "start": 50.772,
+   "end": 51.232
+  },
+  {
+   "word": "\"vamos",
+   "start": 51.492,
+   "end": 51.772
+  },
+  {
+   "word": "lutar",
+   "start": 51.772,
+   "end": 52.212
+  },
+  {
+   "word": "com",
+   "start": 52.212,
+   "end": 52.552
+  },
+  {
+   "word": "toda",
+   "start": 52.552,
+   "end": 52.852
+  },
+  {
+   "word": "a",
+   "start": 52.852,
+   "end": 53.072
+  },
+  {
+   "word": "força,",
+   "start": 53.072,
+   "end": 53.392
+  },
+  {
+   "word": "confiando",
+   "start": 53.912,
+   "end": 54.352
+  },
+  {
+   "word": "no",
+   "start": 54.352,
+   "end": 54.472
+  },
+  {
+   "word": "Senhor\",",
+   "start": 54.472,
+   "end": 54.792
+  },
+  {
+   "word": "e",
+   "start": 54.792,
+   "end": 55.252
+  },
+  {
+   "word": "eles",
+   "start": 55.252,
+   "end": 55.432
+  },
+  {
+   "word": "expulsam",
+   "start": 55.432,
+   "end": 56.132
+  },
+  {
+   "word": "os",
+   "start": 56.132,
+   "end": 56.252
+  },
+  {
+   "word": "lamanitas",
+   "start": 56.252,
+   "end": 56.792
+  },
+  {
+   "word": "de",
+   "start": 56.792,
+   "end": 56.952
+  },
+  {
+   "word": "novo.",
+   "start": 56.952,
+   "end": 57.192
+  },
+  {
+   "word": "depois",
+   "start": 57.518,
+   "end": 57.858
+  },
+  {
+   "word": "Zênife,",
+   "start": 58.198,
+   "end": 58.678
+  },
+  {
+   "word": "já",
+   "start": 58.918,
+   "end": 59.018
+  },
+  {
+   "word": "no",
+   "start": 59.018,
+   "end": 59.138
+  },
+  {
+   "word": "fim",
+   "start": 59.138,
+   "end": 59.378
+  },
+  {
+   "word": "da",
+   "start": 59.378,
+   "end": 59.498
+  },
+  {
+   "word": "vida,",
+   "start": 59.498,
+   "end": 59.818
+  },
+  {
+   "word": "passa",
+   "start": 60.138,
+   "end": 60.378
+  },
+  {
+   "word": "o",
+   "start": 60.378,
+   "end": 60.518
+  },
+  {
+   "word": "reino",
+   "start": 60.518,
+   "end": 60.798
+  },
+  {
+   "word": "pra",
+   "start": 60.798,
+   "end": 60.978
+  },
+  {
+   "word": "um",
+   "start": 60.978,
+   "end": 61.158
+  },
+  {
+   "word": "dos",
+   "start": 61.158,
+   "end": 61.238
+  },
+  {
+   "word": "filhos",
+   "start": 61.238,
+   "end": 61.758
+  },
+  {
+   "word": "e",
+   "start": 61.758,
+   "end": 62.038
+  },
+  {
+   "word": "pede",
+   "start": 62.038,
+   "end": 62.378
+  },
+  {
+   "word": "que",
+   "start": 62.378,
+   "end": 62.518
+  },
+  {
+   "word": "o",
+   "start": 62.518,
+   "end": 62.598
+  },
+  {
+   "word": "Senhor",
+   "start": 62.598,
+   "end": 62.918
+  },
+  {
+   "word": "abençoe",
+   "start": 62.918,
+   "end": 63.758
+  },
+  {
+   "word": "o",
+   "start": 63.758,
+   "end": 63.898
+  },
+  {
+   "word": "povo.",
+   "start": 63.898,
+   "end": 64.198
+  },
+  {
+   "word": "e",
+   "start": 64.525,
+   "end": 64.645
+  },
+  {
+   "word": "fica",
+   "start": 64.645,
+   "end": 64.965
+  },
+  {
+   "word": "no",
+   "start": 64.965,
+   "end": 65.185
+  },
+  {
+   "word": "ar",
+   "start": 65.185,
+   "end": 65.385
+  },
+  {
+   "word": "aquela",
+   "start": 65.385,
+   "end": 65.585
+  },
+  {
+   "word": "pergunta",
+   "start": 65.585,
+   "end": 66.145
+  },
+  {
+   "word": "quieta,",
+   "start": 66.145,
+   "end": 66.845
+  },
+  {
+   "word": "de",
+   "start": 66.845,
+   "end": 67.165
+  },
+  {
+   "word": "quanto",
+   "start": 67.165,
+   "end": 67.505
+  },
+  {
+   "word": "tempo",
+   "start": 67.505,
+   "end": 68.125
+  },
+  {
+   "word": "uma",
+   "start": 68.125,
+   "end": 68.605
+  },
+  {
+   "word": "mágoa",
+   "start": 68.605,
+   "end": 69.145
+  },
+  {
+   "word": "de",
+   "start": 69.145,
+   "end": 69.205
+  },
+  {
+   "word": "família",
+   "start": 69.205,
+   "end": 69.705
+  },
+  {
+   "word": "consegue",
+   "start": 69.705,
+   "end": 70.445
+  },
+  {
+   "word": "durar.",
+   "start": 70.445,
+   "end": 70.885
+  }
+ ]
+}

@@ -12,6 +12,7 @@ As lições que já reprovaram vídeos estão em `REGRAS-CURTAS.md`; o jeito de 
 | `tempos.json` | vem pronto | `{ "timestamps": [{ "word", "start", "end" }] }`: o tempo de cada palavra da narração |
 | `planos.json` | o Estúdio | os planos aprovados (quando a cena nasce no Estúdio) |
 | `pecas.json`, `flov.js`, `tempos.js`, `index.html`, `Staatliches-Regular.ttf` | o `montar` | gerados a cada auditoria, folha ou render: nunca edite |
+| `fundo3d.js`, `vendor/`, `vales/` | o `montar` | só com `"vale3d"` no `usa.json`: o motor 3D, o three.js e os vales pedidos |
 
 O renderizador serve só a pasta da cena: por isso o `montar` copia o motor para dentro dela. Importe sempre
 `./flov.js` e `./tempos.js` (nunca `./lib/...`).
@@ -33,6 +34,8 @@ O renderizador serve só a pasta da cena: por isso o `montar` copia o motor para
 - Ficha: `corpo` e `nariz` são obrigatórios; `roupa`, `cabelo`, `barba`, `chapeu` e `acessorios` (`{ nome: peça }`) são
   opcionais; `olhos` é `"padrao"` ou `"cilios"`; `boca` é `"padrao"`.
 - Derivada: `base` (id do catálogo) e `troca` (cor `#hex` → cor `#hex`).
+- `vale3d` (opcional): o nome de um vale 3D de `lib/vales/` (ou uma lista deles), para usar como fundo de cena. Um
+  `main.js` que importa o `fundo3d.js` sem `vale3d` no `usa.json` é recusado na montagem.
 - Nomes: letras, números, `-` e `_`. O que existe para usar está em `catalogo.txt` (`node tools/montar.mjs --lista`).
 - O catálogo do Flovatar não vem no repositório (é de terceiros): fica em `<dados>/catalogo.json` ou em
   `FLOVATAR_CATALOGO`. Sem ele, a montagem para com a explicação.
@@ -50,7 +53,8 @@ A página precisa definir, nesta ordem:
 4. `window.DUR` = duração do áudio + 0,8 s (`TL.DUR` quando o áudio acaba na última palavra).
 5. `window.render = t => { … }`: função pura do tempo (o mesmo `t` dá sempre o mesmo quadro; nada de `Date`,
    `Math.random` sem semente ou estado que dependa da ordem das chamadas). Dentro dela: `palco.mostrar(t)`, o desenho
-   da cena atual, `legenda.mostrar(t)` e, por último, `palco.fiscal(atual)`.
+   da cena atual, `palco.pintar()` (desenha o vale 3D da cena; em cena sem vale não faz nada), `legenda.mostrar(t)` e,
+   por último, `palco.fiscal(atual)`.
 6. `window.READY = true` no fim.
 7. `palco.conferir = false` (o `folha.mjs --fiscais` liga as faixas de conferência sozinho; o render recusa `true`).
 
@@ -65,6 +69,7 @@ A página precisa definir, nesta ordem:
 | `palco.conferir` desligado | `palco.conferir está ligado` |
 | ninguém cortado na borda esquerda ou direita (folga de 30 px), a não ser com `sai: true` | `nome cortado na borda direita` |
 | queixo de todo mundo acima da faixa da legenda (y de 1425 a 1535 px) | `nome com o rosto na faixa da legenda` |
+| cena com vale 3D chama `palco.pintar()` em todo quadro | `a cena X tem vale 3D e o render(t) não chamou palco.pintar()` |
 | cada plano aprovado termina num corte de cena (±0,07 s) | `o plano aprovado N termina em …, mas nenhuma cena começa aí` |
 | quem o plano aprovado põe no foco aparece em algum quadro dele | `nome é o foco do plano N e não aparece` |
 | a página abre sem erro de JavaScript e o `usa.json` monta | `a página da cena não abriu…`, `montagem (usa.json): …` |
