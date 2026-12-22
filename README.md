@@ -21,7 +21,9 @@ módulo **não traz**: o catálogo de peças do Flovatar (veja [O catálogo](#o-
 
 A página do Estúdio é o **andamento da série**: quantos vídeos da rodada estão prontos, em andamento e na fila, a
 porcentagem, o tempo desde o início, um quadrinho por vídeo (com a etapa em que está) e quantos já foram postados ou
-programados no YouTube. Uma **rodada** é um lote de narrações; "Começar nova rodada" guarda o retrato da que fechou e
+programados no YouTube. Cada vídeo em produção mostra **quanto tempo passou em cada etapa** até agora, e o quadro
+"Tempo por etapa" dá a mediana de cada uma entre os vídeos que já fecharam na rodada, a parte dela no tempo total e
+os minutos de produção por minuto de vídeo (cada `pronto.sh etapa` fica guardado em `serie/etapas-historico.jsonl`). Uma **rodada** é um lote de narrações; "Começar nova rodada" guarda o retrato da que fechou e
 zera a contagem (a numeração `vNNN` continua); o tempo da rodada nova fica parado no zero até o primeiro vídeo entrar
 em produção (a primeira `pronto.sh etapa vNNN …`). Ela lê a pasta da série (`SERIE_DIR`, padrão `~/Desktop/vídeos/flovatar`:
 o repositório em `motor/`, as narrações em `motor/audio/NNN_slug.mp3`, as entregas em `LDM/<livro>/cap-CC/`); numa
@@ -40,6 +42,8 @@ Pelo terminal, de dentro do repositório:
 sh ferramentas/fila.sh              # o que falta fazer (narração, vídeo vNNN, pasta de entrega)
 sh ferramentas/rodada.sh            # a rodada atual; "nova" fecha e começa outra
 sh ferramentas/andamento.sh         # publica a cópia do andamento (serie/andamento.json)
+node video-flovatar/serie.mjs tempos           # o tempo de cada etapa: mediana da rodada, cada vídeo e quem está em produção
+node video-flovatar/serie.mjs tempos v009      # o caminho de um vídeo, etapa por etapa, com a hora de cada mudança
 node video-flovatar/serie.mjs postado v009 2027-01-05 12:00    # marca a data no YouTube (quem agenda)
 ```
 
@@ -51,7 +55,7 @@ node ferramentas/olhar.mjs <mp4> <pasta>            # folhas e tiras para OLHAR 
 node ferramentas/veredito.mjs v009 1 APROVADO       # o revisor registra cada rodada (REPROVADO --bloqueantes N)
 sh ferramentas/pronto.sh checar v009 009-mosias-08 <pasta>     # decode, folha, stage só do código, varredura
 sh ferramentas/pronto.sh commit v009 "Mosias 8: as placas de ouro"   # só passa com APROVADO para o mp4 da pasta
-node ferramentas/medida.mjs --desde 2026-12-23      # horas e rodadas por vídeo, vídeos por dia
+node ferramentas/medida.mjs --desde 2026-12-23      # horas e rodadas por vídeo, vídeos por dia e tempo por etapa
 ```
 
 O **maestro** (`ferramentas/maestro.mjs`) toca a fila sem IA: abre uma conversa por vídeo no app, pelo controle local,
