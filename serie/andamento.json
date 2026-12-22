@@ -3,6 +3,90 @@
  "dir": "~/Desktop/vídeos/flovatar",
  "itens": [
   {
+   "audio": 2,
+   "video": "v002",
+   "slug": "mosias-01-o-rei-passa-o-reino",
+   "mp4": false,
+   "estado": "fila",
+   "producao": null,
+   "titulo": null,
+   "historia": null,
+   "handoff": null,
+   "youtube": null
+  },
+  {
+   "audio": 3,
+   "video": "v003",
+   "slug": "mosias-02-o-discurso-da-torre",
+   "mp4": false,
+   "estado": "fila",
+   "producao": null,
+   "titulo": null,
+   "historia": null,
+   "handoff": null,
+   "youtube": null
+  },
+  {
+   "audio": 4,
+   "video": "v004",
+   "slug": "mosias-03-a-mensagem-do-anjo",
+   "mp4": false,
+   "estado": "fila",
+   "producao": null,
+   "titulo": null,
+   "historia": null,
+   "handoff": null,
+   "youtube": null
+  },
+  {
+   "audio": 5,
+   "video": "v005",
+   "slug": "mosias-04-todo-mundo-e-mendigo",
+   "mp4": false,
+   "estado": "fila",
+   "producao": null,
+   "titulo": null,
+   "historia": null,
+   "handoff": null,
+   "youtube": null
+  },
+  {
+   "audio": 6,
+   "video": "v006",
+   "slug": "mosias-05-um-novo-coracao",
+   "mp4": false,
+   "estado": "fila",
+   "producao": null,
+   "titulo": null,
+   "historia": null,
+   "handoff": null,
+   "youtube": null
+  },
+  {
+   "audio": 7,
+   "video": "v007",
+   "slug": "mosias-06-a-lista-de-nomes",
+   "mp4": false,
+   "estado": "fila",
+   "producao": null,
+   "titulo": null,
+   "historia": null,
+   "handoff": null,
+   "youtube": null
+  },
+  {
+   "audio": 8,
+   "video": "v008",
+   "slug": "mosias-07-a-expedicao-de-amon",
+   "mp4": false,
+   "estado": "fila",
+   "producao": null,
+   "titulo": null,
+   "historia": null,
+   "handoff": null,
+   "youtube": null
+  },
+  {
    "audio": 9,
    "video": "v009",
    "slug": "mosias-08-as-placas-de-ouro",
@@ -268,11 +352,11 @@
   }
  ],
  "resumo": {
-  "total": 22,
+  "total": 29,
   "prontos": 0,
   "andamento": 0,
   "comVideo": 0,
-  "fila": 22,
+  "fila": 29,
   "ultimoPronto": null,
   "buracos": [],
   "feitos": 0,
@@ -289,7 +373,7 @@
     "2026-12-23T15:00:00.000Z",
     "2026-12-23T22:00:00.000Z"
    ],
-   "faltam": 22,
+   "faltam": 29,
    "aProgramar": []
   },
   "ritmo": {
@@ -302,11 +386,11 @@
  "rodada": {
   "numero": 2,
   "inicio": "2026-12-22T22:39:13.691Z",
-  "deAudio": 9,
+  "deAudio": 2,
   "proximoAudio": 31,
   "pendencias": [
-   "22 na fila",
-   "22 sem data no YouTube"
+   "29 na fila",
+   "29 sem data no YouTube"
   ]
  },
  "anteriores": [
@@ -392,5 +476,5 @@
   }
  ],
  "fonte": "copia",
- "geradoEm": "2026-12-22T22:53:38.862Z"
+ "geradoEm": "2026-12-22T23:15:38.605Z"
 }
