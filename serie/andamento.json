@@ -3,6 +3,25 @@
  "dir": "~/Desktop/vídeos/flovatar",
  "itens": [
   {
+   "audio": 1,
+   "video": "v001",
+   "slug": "lei-sai-de-jerusalem",
+   "mp4": false,
+   "estado": "andamento",
+   "producao": {
+    "etapa": "construindo",
+    "porcento": 25,
+    "nota": "cenarios novos prontos, main.js escrito",
+    "em": "2026-12-22T23:28:24.302Z",
+    "marcada": true,
+    "tempos": null
+   },
+   "titulo": null,
+   "historia": null,
+   "handoff": null,
+   "youtube": null
+  },
+  {
    "audio": 2,
    "video": "v002",
    "slug": "mosias-01-o-rei-passa-o-reino",
@@ -352,16 +371,16 @@
   }
  ],
  "resumo": {
-  "total": 29,
+  "total": 30,
   "prontos": 0,
-  "andamento": 0,
+  "andamento": 1,
   "comVideo": 0,
   "fila": 29,
   "ultimoPronto": null,
   "buracos": [],
   "feitos": 0,
   "porcento": 0,
-  "inicio": null,
+  "inicio": "2026-12-22T23:28:24.302Z",
   "youtube": {
    "total": 0,
    "publicados": 0,
@@ -373,24 +392,37 @@
     "2026-12-23T15:00:00.000Z",
     "2026-12-23T22:00:00.000Z"
    ],
-   "faltam": 29,
+   "faltam": 30,
    "aProgramar": []
   },
   "ritmo": {
    "ultimos7": 0,
    "porDia": 0,
    "diasParaAcabar": null
+  },
+  "tempos": {
+   "videos": 0,
+   "ms": {
+    "mediana": null,
+    "media": null,
+    "soma": 0
+   },
+   "revisoes": null,
+   "porMinuto": null,
+   "etapas": {},
+   "lista": []
   }
  },
  "fila": null,
  "rodada": {
   "numero": 2,
   "inicio": "2026-12-22T22:39:13.691Z",
-  "deAudio": 2,
+  "deAudio": 1,
   "proximoAudio": 31,
   "pendencias": [
+   "1 em andamento",
    "29 na fila",
-   "29 sem data no YouTube"
+   "30 sem data no YouTube"
   ]
  },
  "anteriores": [
@@ -476,5 +508,5 @@
   }
  ],
  "fonte": "copia",
- "geradoEm": "2026-12-22T23:28:24.372Z"
+ "geradoEm": "2026-12-22T23:42:30.798Z"
 }
