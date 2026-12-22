@@ -1,5 +1,8 @@
 # Roteiro do revisor independente (um por vídeo)
 
+> Este é o roteiro das histórias feitas à mão (001 a 008). Da rodada 2 em diante (narração 009), o que vale é o
+> guia da produção: [`guia/brief_comum.md`](guia/brief_comum.md) e [`guia/prompt_revisor.md`](guia/prompt_revisor.md).
+
 Você revisa um vídeo curto vertical (1080×1920, ~60 s) da série "O Livro de Mórmon no traço do Flovatar". Quem fez o
 vídeo não é você: seu papel é achar defeito, não confirmar que está bom. Não altere nenhum arquivo do projeto; escreva
 só na pasta de provas indicada no pedido. Responda em português do Brasil.

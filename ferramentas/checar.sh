@@ -22,6 +22,6 @@ done || ERROS=$((ERROS+1))
 # Os testes: unidade, o contrato do manifesto, o Estúdio sem o Claude, uma instalação de verdade numa pasta temporária,
 # o andamento da série (com as rodadas e o botão Atualizar) e o tema da página.
 SAIDA=$(mktemp)
-if node --test tests/lib.test.mjs tests/tools.test.mjs tests/modulos.test.mjs tests/estudio.test.mjs tests/serie.test.mjs tests/rodada.test.mjs tests/serie-agora.test.mjs tests/tema.test.mjs >"$SAIDA" 2>&1; then echo "ok   testes (node --test)"; else echo "ERRO testes:"; tail -n 40 "$SAIDA"; ERROS=$((ERROS+1)); fi
+if node --test tests/lib.test.mjs tests/tools.test.mjs tests/modulos.test.mjs tests/estudio.test.mjs tests/serie.test.mjs tests/rodada.test.mjs tests/serie-agora.test.mjs tests/tema.test.mjs ferramentas/olhar.test.mjs ferramentas/veredito.test.mjs ferramentas/medida.test.mjs >"$SAIDA" 2>&1; then echo "ok   testes (node --test)"; else echo "ERRO testes:"; tail -n 40 "$SAIDA"; ERROS=$((ERROS+1)); fi
 rm -f "$SAIDA"
 echo "erros: $ERROS"; [ $ERROS -eq 0 ]
