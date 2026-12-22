@@ -61,6 +61,26 @@ test('rodada.sh: mostra a rodada, recusa a incompleta e, com "nova", fecha, zera
   } finally { fs.rmSync(d, { recursive: true, force: true }); }
 });
 
+test('andamento.sh: o histórico das etapas vai no commit do andamento, e a rodada nova o publica com a passagem fechada', { skip: !temGit }, () => {
+  const { d, motor, g, noRemoto, lerJson } = serieComGit(2), env = { ...process.env, VIDEOS_DIR: d };
+  try {
+    const marca = (...a) => spawnSync(process.execPath, [path.join(motor, 'video-flovatar', 'serie.mjs'), 'etapa', ...a], { encoding: 'utf8', env });
+    assert.equal(marca('v003', 'planos', 'quem pegou').status, 0); assert.equal(marca('v003', 'construindo').status, 0);
+    const r = spawnSync('sh', [path.join(motor, 'ferramentas', 'andamento.sh')], { encoding: 'utf8', env }); assert.equal(r.status, 0, r.stdout + r.stderr);
+    assert.deepEqual(noRemoto('show', '--name-only', '--format=', 'main').trim().split('\n').sort(), ['serie/andamento.json', 'serie/etapas-historico.jsonl', 'serie/etapas.json']);
+    assert.equal(g('status', '--porcelain').trim(), '', 'nada sobra fora do commit');
+    const publicado = () => noRemoto('show', 'main:serie/etapas-historico.jsonl').trim().split('\n').map(l => JSON.parse(l));
+    assert.deepEqual(publicado().map(l => [l.v, l.etapa]), [['v003', 'planos'], ['v003', 'construindo']]);
+    assert.deepEqual(Object.keys(publicado()[0]), ['v', 'etapa', 'em'], 'só o vídeo, a etapa e a hora vão para o repositório');
+    const c = lerJson('serie/andamento.json');
+    assert.deepEqual(c.itens[2].producao.tempos.trechos.map(x => x.etapa), ['planos', 'construindo']); assert.equal(c.resumo.tempos.videos, 0);
+    // a rodada fechada à força com o v003 no meio: a passagem dele fecha e o histórico vai junto, sem perder linha
+    const n = sh(motor, d, 'nova', '--forcar'); assert.equal(n.status, 0, n.stdout + n.stderr);
+    assert.deepEqual(noRemoto('show', '--name-only', '--format=', 'main').trim().split('\n').sort(), ['serie/andamento.json', 'serie/etapas-historico.jsonl', 'serie/etapas.json', 'serie/rodada.json', 'serie/rodadas/01.json']);
+    assert.deepEqual(publicado().map(l => l.etapa), ['planos', 'construindo', 'fim']);
+  } finally { fs.rmSync(d, { recursive: true, force: true }); }
+});
+
 test('serie.mjs rodada nova: uma cópia de trabalho ao lado não fecha a rodada da série de verdade', { skip: !temGit }, () => {
   const { d, motor } = serieComGit(3);
   try {
