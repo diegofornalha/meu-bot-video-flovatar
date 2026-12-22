@@ -10,6 +10,8 @@
 //   rodadas por vídeo  do veredito registrado (rodadas.csv, de ferramentas/veredito.mjs); nos vídeos de antes do
 //                      portão, do "rodada K" escrito no assunto do commit
 //   vídeos por dia     commits "vN:" por dia (hora deste computador)
+//   tempo por etapa    serie/etapas-historico.jsonl (cada marcação de etapa do pronto.sh): a mediana de cada etapa entre os
+//                      vídeos que fecharam aprovados no período, e a parte dela no tempo de todos
 //   Mac sem folga      metricas.csv do maestro: a parte das medições com menos de 15% do processador ocioso
 // Só lê. A linha de base fica congelada aqui para a comparação (veja BASE).
 import fs from 'node:fs';
@@ -17,6 +19,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { M, cacheDaqui, idDe } from './onde.mjs';
+import { duracaoTxt, duracoesDasNarracoes, lerHistorico, resumoTempos } from '../video-flovatar/serie.mjs';
 
 const CACHE = cacheDaqui();
 
@@ -107,6 +110,24 @@ export function folgaDoMac(txt, { desde = null, ate = null } = {}) {
   return n ? { medicoes: n, semFolga: sem, cargaMediana: mediana(cargas) } : null;
 }
 
+/** O período pedido em dias AAAA-MM-DD (hora deste computador) como instantes: { desde, ate } em ms, do primeiro ao último milissegundo; null = sem limite. */
+export function limitesDoPeriodo(desde = null, ate = null) {
+  const d = (s, somar) => { if (!s) return null; const [a, m, dia] = s.split('-').map(Number); return new Date(a, m - 1, dia + somar).getTime() - somar; };
+  return { desde: d(desde, 0), ate: d(ate, 1) };
+}
+const NOME_ETAPA = { conferencias: 'conferências', correcao: 'correção', revisao: 'revisão' };
+/** O caminho de um vídeo pelas etapas ({ etapa: ms }) numa linha. */
+export const caminhoDasEtapas = (etapas) => Object.entries(etapas).map(([e, ms]) => `${NOME_ETAPA[e] || e} ${duracaoTxt(ms)}`).join(' · ');
+/** As linhas do tempo por etapa, a partir do resumoTempos do serie.mjs; vazio se nenhum vídeo fechou com as etapas registradas. */
+export function linhasDasEtapas(t) {
+  if (!t || !t.videos) return [];
+  const pct = (x) => `${String(Math.round(x)).padStart(2)}%`;
+  return [
+    `tempo por etapa (${t.videos > 1 ? 'mediana, ' : ''}${t.videos} vídeo(s) com as etapas registradas): ${duracaoTxt(t.ms.mediana)} da primeira etapa ao commit${t.porMinuto !== null ? `, ${Math.round(t.porMinuto)} min de produção por minuto de vídeo` : ''}`,
+    ...Object.entries(t.etapas).map(([e, x]) => `  ${(NOME_ETAPA[e] || e).padEnd(13)} ${duracaoTxt(x.mediana).padEnd(11)} ${pct(x.parte)} do tempo   (${x.videos} de ${t.videos} passaram)`),
+  ];
+}
+
 const num = (x, casas = 1) => (x === null || x === undefined ? 'sem dado' : x.toFixed(casas).replace('.', ','));
 const sinal = (novo, base, menorMelhor = true) => (novo === null ? '' : (menorMelhor ? novo < base : novo > base) ? 'melhor' : novo === base ? 'igual' : 'pior');
 
@@ -131,9 +152,12 @@ function principal(argv) {
   console.log(`\nrodadas: ${Object.entries(r.distribuicao).map(([k, n]) => `${n} na ${k}`).join(', ') || 'sem dado'}`);
   if (r.comBloqueantesR1) console.log(`bloqueantes na rodada 1: média de ${num(r.bloqueantesR1Media)} (${r.comBloqueantesR1} vídeo(s))`);
   console.log(`por dia: ${Object.entries(r.porDia).sort().map(([d, n]) => `${d.slice(8)}/${d.slice(5, 7)}: ${n}`).join(', ')}`);
+  const hist = lerHistorico(M), t = resumoTempos(hist, { ...limitesDoPeriodo(op.desde || null, op.ate || null), duracoes: duracoesDasNarracoes(path.join(M, 'audio'), new Set(hist.keys())) });
+  for (const l of linhasDasEtapas(t)) console.log(l);
   let f = null; try { f = folgaDoMac(fs.readFileSync(path.join(CACHE, 'metricas.csv'), 'utf8'), { desde: op.desde || null, ate: op.ate || null }); } catch { /* sem as métricas do maestro */ }
   if (f) console.log(`Mac sem folga (menos de 15% do processador ocioso): ${Math.round((100 * f.semFolga) / f.medicoes)}% de ${f.medicoes} medições com conversa trabalhando; carga mediana ${num(f.cargaMediana)}`);
-  if (op.videos) { console.log(''); for (const x of r.videos) console.log(`${x.v.padEnd(5)} ${x.dia}  ${num(x.horas).padStart(6)} h  rodada ${x.rodadas ?? '?'} (${x.fonte})${x.bloqueantesR1 !== null ? `  bloqueantes na 1: ${x.bloqueantesR1}` : ''}`); }
+  const etapasDe = new Map(t.lista.map((x) => [x.v, x.etapas]));
+  if (op.videos) { console.log(''); for (const x of r.videos) console.log(`${x.v.padEnd(5)} ${x.dia}  ${num(x.horas).padStart(6)} h  rodada ${x.rodadas ?? '?'} (${x.fonte})${x.bloqueantesR1 !== null ? `  bloqueantes na 1: ${x.bloqueantesR1}` : ''}${etapasDe.has(x.v) ? `  ${caminhoDasEtapas(etapasDe.get(x.v))}` : ''}`); }
   console.log(`\nlinha de base: ${BASE.quando}. A rodada dos vídeos mais antigos sai do assunto do commit; a dos novos, do veredito registrado.`);
 }
 

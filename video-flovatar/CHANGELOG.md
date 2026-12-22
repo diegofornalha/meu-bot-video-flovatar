@@ -3,6 +3,21 @@
 Uma seção por versão, a mais nova em cima, em linguagem de quem usa. A versão de cima é a `versao` do módulo no
 `modulos.json` (o `ferramentas/checar.sh` confere).
 
+## 0.7.2
+
+- **Tempo por etapa.** Cada mudança de etapa de um vídeo (planos, construindo, auditoria, render, conferências, revisão,
+  correção, aprovado) passa a ficar guardada com a hora. No painel, cada vídeo em produção mostra quanto tempo passou em
+  cada etapa até agora, e o quadro novo **Tempo por etapa** mostra, dos vídeos que já fecharam na rodada: o tempo de um
+  vídeo do começo ao commit, a mediana de cada etapa, a parte dela no tempo de todos, quantas vezes o vídeo foi para a
+  revisão e os minutos de produção por minuto de vídeo (para comparar narração curta com longa).
+- Pelo terminal: `node video-flovatar/serie.mjs tempos` (a medida da rodada, cada vídeo fechado e quem está em produção)
+  e `node video-flovatar/serie.mjs tempos v009` (o caminho de um vídeo, com a hora de cada mudança). O
+  `node ferramentas/medida.mjs` ganha as mesmas linhas, no período pedido.
+- O registro começa na primeira etapa marcada depois desta versão (vídeo que já estava em produção entra com a hora da
+  marcação que tinha). Os vídeos de antes não têm o caminho guardado. A rodada nova não apaga o registro: é dele que sai
+  a comparação de uma rodada com a seguinte.
+- Só valem como etapa os oito nomes da lista (antes, um nome como `constructor` passava pela conferência).
+
 ## 0.7.1
 
 - O tempo da rodada ("X dias desde o início") não corre mais enquanto a rodada nova está vazia: fica parado no zero e só

@@ -81,6 +81,11 @@ const ESTADOS = { pronto: 'pronto', andamento: 'em andamento', 'com-video': 'fei
 const ETAPAS_P = { planos: 'planos', construindo: 'construindo', auditoria: 'auditoria', render: 'render', conferencias: 'conferências', correcao: 'correção', revisao: 'revisão', aprovado: 'aprovado' };
 const haQuanto = iso => { const m = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 60000)); return m < 60 ? `há ${m} min` : m < 2880 ? `há ${Math.round(m / 60)} h` : `há ${Math.round(m / 1440)} dias`; };
 const quando = iso => new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+// o tempo de cada etapa (o mesmo texto do duracaoTxt do serie.mjs): "45 s", "12 min", "1 h 05 min", "2 d 03 h"
+const durTxt = ms => { const s = Math.round(Math.max(0, ms) / 1000); if (s < 60) return `${s} s`; const m = Math.round(s / 60); if (m < 60) return `${m} min`; if (m < 1440) return `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')} min`; const h = Math.round(m / 60); return `${Math.floor(h / 24)} d ${String(h % 24).padStart(2, '0')} h`; };
+const virgula = (x, casas = 1) => x.toFixed(casas).replace('.', ',');
+/** O caminho de um vídeo em produção: os trechos somados por etapa, na ordem em que apareceram (o trecho aberto conta até agora). */
+const caminhoDe = t => { const o = new Map(); for (const x of t.trechos) o.set(x.etapa, (o.get(x.etapa) || 0) + Math.max(0, (x.ate ? Date.parse(x.ate) : Date.now()) - Date.parse(x.de))); return { etapas: [...o], total: [...o.values()].reduce((a, b) => a + b, 0) }; };
 let serieAssin = '';
 // o botão "Atualizar" e a hora dos dados ficam ao lado do título e sobrevivem às atualizações
 const hora = d => new Date(d).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
@@ -128,7 +133,7 @@ async function atualizarSerie(agora = false) {
     x.youtube.proximo ? el('p', {}, `O próximo a sair é o ${x.youtube.proximo.video}, em ${quando(x.youtube.proximo.quando)}.`) : null,
     x.youtube.removidos.length ? el('p', { class: 'erro' }, `Removidos do canal, esperando data nova: ${x.youtube.removidos.join(', ')}`) : null,
     quadros(x.itens), legenda(true)));
-  const andam = s.itens.filter(i => i.estado === 'andamento');
+  const andam = s.itens.filter(i => i.estado === 'andamento'), tp = r.tempos;
   // a barra: um SVG com um retângulo por estado (largura por atributo; a cor vem da classe no estilo.css)
   const NS = 'http://www.w3.org/2000/svg', barra = document.createElementNS(NS, 'svg'); let x = 0;
   barra.setAttribute('class', 'barra'); barra.setAttribute('viewBox', '0 0 1000 10'); barra.setAttribute('preserveAspectRatio', 'none'); barra.setAttribute('role', 'img'); barra.setAttribute('aria-label', `${r.feitos} de ${r.total} feitos`);
@@ -160,8 +165,17 @@ async function atualizarSerie(agora = false) {
         el('div', { class: 'prod-linha' }, el('b', {}, i.video), ` ${i.slug.replace(/-/g, ' ')}`, el('span', { class: 'etapa' }, `${ETAPAS_P[p.etapa] || p.etapa} · ${p.porcento}%`)),
         el('progress', { max: 100, value: p.porcento }),
         el('div', { class: 'sutil' }, [p.nota, p.em ? `${p.marcada ? 'marcada' : 'vista nos arquivos'} ${haQuanto(p.em)}` : ''].filter(Boolean).join(' · ')),
+        // o tempo de cada etapa até aqui (cópia antiga, ou vídeo sem etapa marcada: não mostra)
+        p.tempos?.trechos?.length ? (c => el('div', { class: 'sutil caminho' }, el('b', {}, `${durTxt(c.total)} em produção`), ` · ${c.etapas.map(([e, ms]) => `${ETAPAS_P[e] || e} ${durTxt(ms)}`).join(' · ')}${p.tempos.revisoes > 1 ? ` · ${p.tempos.revisoes} idas à revisão` : ''}`))(caminhoDe(p.tempos)) : null,
         i.handoff ? det(i.video, 'a passagem (o que falta)', el('pre', { class: 'log' }, i.handoff)) : null);
     })) : null,
+    // o tempo por etapa dos vídeos que fecharam nesta rodada (cópia antiga, sem a medida: não mostra)
+    tp?.videos ? el('div', { class: 'tempos' }, el('h3', {}, `Tempo por etapa (${tp.videos} ${tp.videos === 1 ? 'vídeo fechado' : 'vídeos fechados'} nesta rodada)`),
+      el('p', {}, el('b', {}, `${durTxt(tp.ms.mediana)} por vídeo`), tp.videos > 1 ? ' (mediana)' : '', tp.porMinuto !== null && tp.porMinuto !== undefined ? ` · ${Math.round(tp.porMinuto)} min de produção por minuto de vídeo` : '', ` · idas à revisão por vídeo: ${virgula(tp.revisoes)}${tp.videos > 1 ? ' em média' : ''}`),
+      // três colunas, para caber no celular: a etapa por onde nem todo vídeo passou (a correção) diz em quantos
+      el('table', {}, el('tr', {}, el('th', {}, 'etapa'), el('th', {}, tp.videos > 1 ? 'mediana' : 'tempo'), el('th', {}, 'parte do tempo')),
+        Object.entries(tp.etapas).map(([e, x]) => el('tr', {}, el('td', {}, ETAPAS_P[e] || e, x.videos < tp.videos ? el('span', { class: 'sutil' }, ` · em ${x.videos} de ${tp.videos}`) : null), el('td', {}, durTxt(x.mediana)), el('td', { class: 'parte' }, el('progress', { max: 100, value: x.parte }), ` ${virgula(x.parte)}%`)))),
+      det('tempos', 'cada vídeo', el('ul', {}, tp.lista.slice().reverse().map(x => el('li', {}, el('b', {}, x.v), ` ${durTxt(x.ms)} · ${Object.entries(x.etapas).map(([e, ms]) => `${ETAPAS_P[e] || e} ${durTxt(ms)}`).join(' · ')}${x.revisoes > 1 ? ` · ${x.revisoes} idas à revisão` : ''}`))))) : null,
     s.fila ? det('fila', 'ESTADO-FILA.md (a passagem de quem continua)', el('pre', { class: 'log' }, s.fila)) : null,
     // a rodada completa (tudo feito e com data no YouTube) pode dar lugar à próxima
     rd.pendencias.length === 0 ? el('div', { class: 'rodada-nova' }, el('p', {}, el('b', {}, `A rodada ${rd.numero} está completa.`), ` Os ${r.total} vídeos estão feitos e com data no YouTube. Para as próximas histórias, comece uma rodada nova: esta fica guardada e o painel volta ao zero.`), rodadaBotao, rodadaRecado) : null,

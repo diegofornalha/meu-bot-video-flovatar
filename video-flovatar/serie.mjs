@@ -111,20 +111,131 @@ export function horariosLivres(postados, n = 1, agora = new Date()) {
 // Quem produz marca com: node video-flovatar/serie.mjs etapa vNNN <etapa> ["nota"]. Sem marcação, a etapa sai dos arquivos.
 export const ETAPAS = { planos: 10, construindo: 25, auditoria: 40, render: 55, conferencias: 65, correcao: 70, revisao: 80, aprovado: 95 };
 const arqEtapas = motor => path.join(motor, 'serie', 'etapas.json');
+/** Só os nomes de ETAPAS ("constructor" e os outros nomes que todo objeto herda não são etapa). */
+const ehEtapa = e => typeof e === 'string' && Object.hasOwn(ETAPAS, e);
 export function lerEtapas(motor) {
-  try { return new Map(Object.entries(JSON.parse(fs.readFileSync(arqEtapas(motor), 'utf8'))).filter(([v, x]) => /^v\d+$/.test(v) && x && x.etapa in ETAPAS)); } catch { return new Map(); }
+  try { return new Map(Object.entries(JSON.parse(fs.readFileSync(arqEtapas(motor), 'utf8'))).filter(([v, x]) => /^v\d+$/.test(v) && x && ehEtapa(x.etapa))); } catch { return new Map(); }
 }
 /** Marca a etapa (ou "limpar" para tirar). A nota é curta (rodada, o que falta) e vai para um repositório público. */
 export function marcarEtapa(motor, v, etapa, nota = '', agora = new Date()) {
   if (!/^v\d+$/.test(v || '')) throw new Error(`vídeo inválido: ${v} (use vNNN)`);
   v = vDe(v);
-  if (etapa !== 'limpar' && !(etapa in ETAPAS)) throw new Error(`etapa inválida: ${etapa} (${Object.keys(ETAPAS).join(', ')} ou limpar)`);
-  const todos = Object.fromEntries(lerEtapas(motor));
+  if (etapa !== 'limpar' && !ehEtapa(etapa)) throw new Error(`etapa inválida: ${etapa} (${Object.keys(ETAPAS).join(', ')} ou limpar)`);
+  const todos = Object.fromEntries(lerEtapas(motor)), antes = todos[v] ?? null;
   if (etapa === 'limpar') delete todos[v]; else todos[v] = { etapa, nota: limpar(String(nota || '')).slice(0, 160), em: agora.toISOString() };
   const ord = Object.fromEntries(Object.entries(todos).sort((a, b) => Number(a[0].slice(1)) - Number(b[0].slice(1))));
   fs.mkdirSync(path.dirname(arqEtapas(motor)), { recursive: true }); fs.writeFileSync(arqEtapas(motor), JSON.stringify(ord, null, 1) + '\n');
+  anotarHistorico(motor, v, etapa === 'limpar' ? 'fim' : etapa, antes, agora);
   if (etapa !== 'limpar') marcarProducao(motor, v, agora);
   return todos[v] ?? null;
+}
+
+// ——— o tempo de cada etapa: serie/etapas-historico.jsonl no motor, uma linha por mudança de etapa ———
+//   {"v":"v009","etapa":"construindo","em":"2026-12-23T01:02:03.000Z"}   …   {"v":"v009","etapa":"fim","em":"…"}
+// O etapas.json só guarda a etapa de agora, e a entrada some quando o vídeo fecha; aqui fica o caminho inteiro. marcarEtapa
+// acrescenta a linha no fim do arquivo (nunca o reescreve: duas conversas marcando ao mesmo tempo não perdem a linha uma da
+// outra). Marcar de novo a mesma etapa não entra (o tempo dela segue contando da primeira marcação) e "limpar" fecha a
+// passagem com "fim". A rodada nova fecha as passagens abertas e NÃO esvazia o arquivo: é dele que sai a medida de cada
+// rodada, para comparar com a seguinte. Só o nome do vídeo, a etapa e a hora (a nota não entra): o repositório é público.
+const arqHistorico = motor => path.join(motor, 'serie', 'etapas-historico.jsonl');
+/** O histórico das etapas: Map vN → [{ etapa, em }], na ordem em que foram marcadas (linha estragada fica de fora). */
+export function lerHistorico(motor) {
+  const m = new Map(); let txt; try { txt = fs.readFileSync(arqHistorico(motor), 'utf8'); } catch { return m; }
+  for (const l of txt.split('\n')) {
+    let x; try { x = JSON.parse(l); } catch { continue; }
+    if (!x || typeof x.v !== 'string' || !/^v\d+$/.test(x.v) || !(x.etapa === 'fim' || ehEtapa(x.etapa)) || typeof x.em !== 'string' || Number.isNaN(Date.parse(x.em))) continue;
+    const v = vDe(x.v); if (!m.has(v)) m.set(v, []); m.get(v).push({ etapa: x.etapa, em: new Date(x.em).toISOString() });
+  }
+  return m;
+}
+/**
+ * Acrescenta ao histórico a mudança de etapa de um vídeo ("fim" fecha a passagem). `antes` é a marcação que estava no
+ * etapas.json. Nunca derruba quem marca: se o arquivo não puder ser escrito, avisa e a etapa fica marcada do mesmo jeito.
+ */
+function anotarHistorico(motor, v, etapa, antes, agora) {
+  try { escreverHistorico(motor, v, etapa, antes, agora); return true; }
+  catch (e) { console.error(`aviso: a etapa de ${v} ficou marcada, mas a hora dela não entrou no histórico (o tempo por etapa fica sem este trecho): ${e.message}`); return false; }
+}
+function escreverHistorico(motor, v, etapa, antes, agora) {
+  const h = lerHistorico(motor).get(v) || [], ultima = h[h.length - 1] ?? null, emAntes = antes ? Date.parse(antes.em) : NaN, linhas = [];
+  let aberta = ultima && ultima.etapa !== 'fim' ? ultima.etapa : null;
+  const poe = (e, em) => { linhas.push(JSON.stringify({ v, etapa: e, em }) + '\n'); aberta = e === 'fim' ? null : e; };
+  // passagem aberta de um vídeo que já não tinha marcação (o etapas.json foi esvaziado por fora): fecha onde parou, sem
+  // contar o tempo em que ninguém estava nele
+  if (aberta && !antes) poe('fim', ultima.em);
+  // a marcação do etapas.json que não está no histórico (feita antes de ele existir, ou por um motor antigo) entra com a hora dela
+  if (antes && antes.etapa !== aberta && emAntes <= agora.getTime() && (!ultima || emAntes >= Date.parse(ultima.em))) poe(antes.etapa, new Date(emAntes).toISOString());
+  if (etapa === 'fim' ? aberta !== null : aberta !== etapa) poe(etapa, agora.toISOString());
+  if (linhas.length) { fs.mkdirSync(path.dirname(arqHistorico(motor)), { recursive: true }); fs.appendFileSync(arqHistorico(motor), linhas.join('')); }
+}
+/**
+ * As passagens de um vídeo pela produção, a partir das linhas dele no histórico: cada uma vai da primeira etapa marcada ao
+ * "fim" (ou segue aberta, e a etapa de agora conta até `agora`). Devolve [{ inicio, fim, aberta, aprovado, ms, revisoes,
+ * etapas: { <etapa>: { ms, vezes } }, trechos: [{ etapa, de, ate, ms }] }]. `revisoes` é quantas vezes o vídeo foi para a
+ * revisão; `aprovado`, se chegou à etapa "aprovado" (passagem fechada sem ela foi interrompida).
+ */
+export function passagens(linhas, agora = new Date()) {
+  const fora = []; let p = null;
+  const fecha = ate => { const u = p.trechos[p.trechos.length - 1]; if (u) u.ate = ate; };
+  for (const l of linhas || []) {
+    if (l.etapa === 'fim') { if (p) { fecha(l.em); p.fim = l.em; fora.push(p); p = null; } continue; }
+    if (!p) p = { inicio: l.em, fim: null, trechos: [] };
+    if (p.trechos[p.trechos.length - 1]?.etapa === l.etapa) continue;   // a mesma etapa de novo: segue contando da primeira
+    fecha(l.em); p.trechos.push({ etapa: l.etapa, de: l.em, ate: null });
+  }
+  if (p) fora.push(p);
+  return fora.map(p => {
+    const etapas = {};
+    for (const x of p.trechos) {
+      x.ms = Math.max(0, (x.ate === null ? agora.getTime() : Date.parse(x.ate)) - Date.parse(x.de));
+      const e = etapas[x.etapa] ||= { ms: 0, vezes: 0 }; e.ms += x.ms; e.vezes++;
+    }
+    return { inicio: p.inicio, fim: p.fim, aberta: p.fim === null, aprovado: Object.hasOwn(etapas, 'aprovado'), ms: p.trechos.reduce((s, x) => s + x.ms, 0), revisoes: etapas.revisao?.vezes ?? 0, etapas, trechos: p.trechos };
+  });
+}
+const medianaDe = xs => { const o = [...xs].sort((a, b) => a - b), n = o.length; return n === 0 ? null : n % 2 ? o[(n - 1) / 2] : (o[n / 2 - 1] + o[n / 2]) / 2; };
+/**
+ * A medida do tempo por etapa. De cada vídeo entra a última passagem FECHADA e APROVADA (as abertas e as interrompidas ficam
+ * de fora); `desde` e `ate` (ISO ou ms) restringem ao período em que a passagem fechou. Devolve
+ * { videos, ms: { mediana, media, soma }, revisoes (média de idas à revisão por vídeo), porMinuto, etapas, lista }:
+ *   etapas[<etapa>] = { mediana (entre os vídeos que passaram por ela), soma, parte (% do tempo de todos), videos (quantos passaram) }
+ *   porMinuto = minutos de produção por minuto de narração (mediana), com `duracoes` = Map vN → segundos; sem ela, null
+ *   lista = [{ v, inicio, fim, ms, revisoes, etapas: { <etapa>: ms } }], na ordem em que fecharam
+ */
+export function resumoTempos(historico, { desde = null, ate = null, duracoes = new Map(), agora = new Date() } = {}) {
+  const emMs = x => x === null || x === undefined ? null : typeof x === 'number' ? x : Date.parse(x), de = emMs(desde), a = emMs(ate), feitos = [];
+  for (const [v, linhas] of historico) {
+    const ps = passagens(linhas, agora).filter(p => !p.aberta && p.aprovado && (de === null || Date.parse(p.fim) >= de) && (a === null || Date.parse(p.fim) <= a));
+    if (ps.length) { const p = ps[ps.length - 1]; feitos.push({ v, inicio: p.inicio, fim: p.fim, ms: p.ms, revisoes: p.revisoes, etapas: Object.fromEntries(Object.entries(p.etapas).map(([e, x]) => [e, x.ms])) }); }
+  }
+  feitos.sort((x, y) => x.fim.localeCompare(y.fim) || x.v.localeCompare(y.v));
+  const soma = feitos.reduce((s, x) => s + x.ms, 0), etapas = {};
+  for (const e of Object.keys(ETAPAS)) {
+    const com = feitos.filter(x => Object.hasOwn(x.etapas, e)).map(x => x.etapas[e]); if (!com.length) continue;
+    const s = com.reduce((p, q) => p + q, 0);
+    etapas[e] = { mediana: medianaDe(com), soma: s, parte: soma ? Math.round((s / soma) * 1000) / 10 : 0, videos: com.length };
+  }
+  const porMin = feitos.map(x => duracoes.get(x.v) > 0 ? x.ms / (duracoes.get(x.v) * 1000) : null).filter(x => x !== null);
+  return { videos: feitos.length, ms: { mediana: medianaDe(feitos.map(x => x.ms)), media: feitos.length ? soma / feitos.length : null, soma },
+    revisoes: feitos.length ? feitos.reduce((s, x) => s + x.revisoes, 0) / feitos.length : null, porMinuto: medianaDe(porMin), etapas, lista: feitos };
+}
+/** Os segundos de cada narração, pelos tempos que ficam ao lado do mp3: Map vN → segundos (o fim do último trecho; sem ele, o da última palavra). `so` (Set) lê só esses vídeos. */
+export function duracoesDasNarracoes(audios, so = null) {
+  const m = new Map();
+  for (const f of lista(audios).sort()) {   // "_timestamps" vem antes de "_trechos": fica valendo o trecho, que inclui a pausa do fim
+    const x = /^(\d{1,4})_.+_(?:trechos|timestamps)\.json$/.exec(f); if (!x) continue;
+    const v = vDe(x[1]); if (so && !so.has(v)) continue;
+    try { const j = JSON.parse(fs.readFileSync(path.join(audios, f), 'utf8')), a = Array.isArray(j) ? j : j?.timestamps, fim = Array.isArray(a) && a.length ? Number(a[a.length - 1]?.end) : NaN; if (fim > 0) m.set(v, fim); } catch {}
+  }
+  return m;
+}
+/** Uma duração para ler: "45 s", "12 min", "1 h 05 min", "2 d 03 h". */
+export function duracaoTxt(ms) {
+  if (typeof ms !== 'number' || Number.isNaN(ms)) return 'sem dado';
+  const s = Math.round(Math.max(0, ms) / 1000); if (s < 60) return `${s} s`;
+  const m = Math.round(s / 60); if (m < 60) return `${m} min`;
+  if (m < 1440) return `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')} min`;
+  const h = Math.round(m / 60); return `${Math.floor(h / 24)} d ${String(h % 24).padStart(2, '0')} h`;
 }
 /** Sem marcação: a etapa pelos arquivos (o texto da passagem, o main.js e o mp4). */
 export function etapaDosArquivos({ handoff = '', temMain = false, mainMs = 0, mp4Ms = 0 }) {
@@ -180,6 +291,8 @@ function rodadaFechada(j, postados, agora) {
 
 /**
  * Lê a série (a rodada atual). Devolve { ok, dir, itens, resumo, fila, rodada, anteriores } — ou { ok: false, dir, erro } se a pasta não existe.
+ * O tempo por etapa vem em `resumo.tempos` (a medida dos que fecharam desde que a rodada abriu: resumoTempos) e, em cada vídeo em
+ * produção com etapa marcada, em `producao.tempos` ({ inicio, revisoes, trechos: [{ etapa, de, ate }] }; o trecho de agora tem `ate` null).
  * @param {string} dir a pasta da série
  * @param {{ prontos?: Map, andam?: Map }} [deps] para os testes
  */
@@ -189,7 +302,7 @@ export function lerSerie(dir, deps = {}) {
   const etapas = deps.etapas || lerEtapas(motor);
   const postados = deps.postados || lerPostados(motor), agoraYt = deps.agora || new Date();
   const prontos = deps.prontos || prontosDoGit(motor), andam = deps.andam || andamentos(motor), hist = deps.historico || historicoDoGit(motor);
-  const rodada = deps.rodada || lerRodada(motor);
+  const rodada = deps.rodada || lerRodada(motor), caminhos = deps.historicoEtapas || lerHistorico(motor);
   const itens = []; let maisVelho = null, maiorAudio = rodada.deAudio - 1;
   for (const f of lista(audios).sort()) {
     const x = /^(\d{1,4})_(.+)\.mp3$/.exec(f); if (!x) continue;
@@ -207,7 +320,10 @@ export function lerSerie(dir, deps = {}) {
       const e = etapas.get(v), mt = f => { try { return fs.statSync(f).mtimeMs; } catch { return 0; } };
       const mainMs = a ? mt(path.join(motor, 'historias', a.historia, 'main.js')) : 0, mp4Ms = Math.max(0, ...mp4s.map(f => mt(path.join(pasta, f))));
       const etapa = e ? e.etapa : etapaDosArquivos({ handoff: a?.texto || '', temMain: mainMs > 0, mainMs, mp4Ms });
-      producao = { etapa, porcento: ETAPAS[etapa], nota: e?.nota || '', em: e?.em || new Date(Math.max(mainMs, mp4Ms) || Date.now()).toISOString(), marcada: !!e };
+      // o caminho até aqui (só de quem tem etapa marcada: é a marcação que escreve o histórico); a página soma os trechos por etapa
+      const ab = e ? passagens(caminhos.get(v), agoraYt).pop() : null;
+      producao = { etapa, porcento: ETAPAS[etapa], nota: e?.nota || '', em: e?.em || new Date(Math.max(mainMs, mp4Ms) || Date.now()).toISOString(), marcada: !!e,
+        tempos: ab?.aberta ? { inicio: ab.inicio, revisoes: ab.revisoes, trechos: ab.trechos.map(x => ({ etapa: x.etapa, de: x.de, ate: x.ate })) } : null };
     }
     itens.push({ audio: n, video: v, slug: x[2], mp4, estado: producao && estado !== 'andamento' ? 'andamento' : estado, producao, titulo: titulo ?? null, historia: a?.historia ?? null, handoff: a ? a.texto.slice(0, 1500) : null, youtube });
   }
@@ -238,6 +354,9 @@ export function lerSerie(dir, deps = {}) {
     ate: vivos.length ? vivos.map(i => i.youtube.quando).sort().pop() : null, livres: horariosLivres(postados, Math.max(2, rem.length), agoraYt), faltam: semData.length, aProgramar };
   const daRodada = new Set(itens.map(i => i.video));   // o ritmo é o desta rodada: os prontos das anteriores não entram
   resumo.ritmo = ritmo(new Map([...hist.datas].filter(([v]) => daRodada.has(v))), resumo.andamento + resumo.fila, deps.agora || new Date());
+  // o tempo por etapa dos vídeos que fecharam desde que a rodada abriu (na rodada 1, de todos os registrados): veja resumoTempos
+  const comFim = new Set([...caminhos].filter(([, ls]) => ls.some(l => l.etapa === 'fim')).map(([v]) => v));
+  resumo.tempos = resumoTempos(caminhos, { desde: rodada.inicio, agora: agoraYt, duracoes: deps.duracoes || duracoesDasNarracoes(audios, comFim) });
   // o que falta para a rodada poder fechar (vazio = completa: tudo feito e com data no YouTube)
   const pendencias = resumo.total === 0 ? ['ainda não tem narrações'] : [resumo.andamento ? `${resumo.andamento} em andamento` : '', resumo.fila ? `${resumo.fila} na fila` : '', resumo.youtube.faltam ? `${resumo.youtube.faltam} sem data no YouTube` : ''].filter(Boolean);
   return { ok: true, dir: D, itens, resumo, fila: ler(path.join(D, 'ESTADO-FILA.md')),
@@ -248,7 +367,8 @@ export function lerSerie(dir, deps = {}) {
 /**
  * Fecha a rodada atual e começa a seguinte, do zero. Guarda o retrato em serie/rodadas/NN.json, grava serie/rodada.json
  * (a rodada nova começa no áudio seguinte ao último da pasta), esvazia serie/etapas.json e troca o ESTADO-FILA.md da série
- * por um novo (o antigo vira ESTADO-FILA-rodada-NN.md). Não apaga áudio, vídeo, história nem o registro do YouTube.
+ * por um novo (o antigo vira ESTADO-FILA-rodada-NN.md). Não apaga áudio, vídeo, história, o registro do YouTube nem o
+ * histórico das etapas (serie/etapas-historico.jsonl: a medida da rodada fechada continua lá).
  * Recusa rodada sem narrações e, sem `forcar`, rodada com pendências. `fecha` (o número que a página viu) evita fechar duas com dois cliques.
  */
 export function novaRodada(dir, { forcar = false, fecha = null, ...deps } = {}) {
@@ -265,6 +385,7 @@ export function novaRodada(dir, { forcar = false, fecha = null, ...deps } = {}) 
   fs.mkdirSync(pastaRodadas(motor), { recursive: true });
   fs.writeFileSync(arq, JSON.stringify(fechada, null, 1) + '\n');
   fs.writeFileSync(arqRodada(motor), JSON.stringify(nova, null, 1) + '\n');
+  for (const [v, x] of lerEtapas(motor)) anotarHistorico(motor, v, 'fim', x, agora);   // quem ficou no meio: a passagem fecha aqui, como interrompida
   fs.writeFileSync(arqEtapas(motor), '{}\n');
   // a passagem de quem continua: a antiga fica guardada ao lado, a nova diz por onde começar
   const passagem = path.join(s.dir, 'ESTADO-FILA.md'), guardada = `ESTADO-FILA-rodada-${dois(r.numero)}.md`;
@@ -317,6 +438,7 @@ export function urlDaCopia(repoUrl) {
 //   node video-flovatar/serie.mjs postado vN removido ["AAAA-MM-DD HH:MM"]            (saiu do canal; espera data nova)
 //   node video-flovatar/serie.mjs postado vN desmarcar                                (apaga o registro, para engano)
 //   node video-flovatar/serie.mjs etapa vN <planos|construindo|auditoria|render|conferencias|correcao|revisao|aprovado|limpar> ["nota"]
+//   node video-flovatar/serie.mjs tempos [vN]                                          (o tempo de cada etapa: a mediana dos fechados na rodada, cada vídeo e quem está em produção; com vN, o caminho dele)
 //   node video-flovatar/serie.mjs postados                                            (a lista, os removidos e os próximos horários livres)
 //   node video-flovatar/serie.mjs faltam                                              (quantos faltam programar no YouTube e quais já estão prontos)
 //   node video-flovatar/serie.mjs rodada                                              (a rodada atual, o que falta para fechar e as anteriores)
@@ -336,6 +458,44 @@ if (naLinha && process.argv[2] === 'postado') {
 }
 if (naLinha && process.argv[2] === 'etapa') {
   try { const [, , , v, etapa, nota] = process.argv, r = marcarEtapa(MOTOR_AQUI, v, etapa, nota); console.log(r ? `${v}: ${r.etapa} (${ETAPAS[r.etapa]}%)${r.nota ? ` · ${r.nota}` : ''}` : `${v}: etapa tirada`); }
+  catch (e) { console.error(e.message); process.exit(2); }
+}
+const NOME_ETAPA = { conferencias: 'conferências', correcao: 'correção', revisao: 'revisão' }, nomeEtapa = e => NOME_ETAPA[e] || e;
+/** O caminho de uma passagem numa linha: "planos 4 min · construindo 38 min · revisão 20 min (2×)". Aceita { etapa: ms } e { etapa: { ms, vezes } }. */
+const caminhoTxt = (etapas, atual = null) => Object.entries(etapas).map(([e, x]) => `${nomeEtapa(e)} ${duracaoTxt(typeof x === 'number' ? x : x.ms)}${x.vezes > 1 ? ` (${x.vezes}×)` : ''}${e === atual ? ' (agora)' : ''}`).join(' · ');
+const idas = n => `${n} ${n === 1 ? 'ida' : 'idas'} à revisão`;
+/**
+ * O tempo por etapa em linhas de texto (o que `serie.mjs tempos [vNNN]` imprime). Sem vídeo: a medida dos que fecharam desde
+ * que a rodada abriu, cada um deles e quem está em produção agora. Com vídeo: o caminho dele, passagem por passagem.
+ */
+export function relatorioDosTempos(motor, { video = null, agora = new Date(), rodada = lerRodada(motor), historico = lerHistorico(motor), duracoes = null } = {}) {
+  const hm = iso => new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+  if (video !== null) {
+    if (!/^v\d+$/.test(video || '')) throw new Error(`vídeo inválido: ${video} (use vNNN)`);
+    const v = vDe(video), ps = passagens(historico.get(v), agora);
+    if (!ps.length) return [`${v}: nenhuma etapa registrada`];
+    return ps.flatMap((p, i) => [`${v}, passagem ${i + 1} de ${ps.length}: ${p.aberta ? 'em produção' : p.aprovado ? 'fechada' : 'interrompida'}, ${duracaoTxt(p.ms)}${p.revisoes ? `, ${idas(p.revisoes)}` : ''}`,
+      ...p.trechos.map(x => `  ${hm(x.de)}  ${nomeEtapa(x.etapa).padEnd(14)}${duracaoTxt(x.ms)}${x.ate === null ? ' (agora)' : ''}`), ...(p.fim ? [`  ${hm(p.fim)}  fim`] : [])]);
+  }
+  const r = resumoTempos(historico, { desde: rodada.inicio, agora, duracoes: duracoes || duracoesDasNarracoes(path.join(motor, 'audio'), new Set(historico.keys())) });
+  const abertas = [...historico].map(([v, ls]) => ({ v, p: passagens(ls, agora).pop() })).filter(x => x.p?.aberta), virgula = (x, casas = 1) => x.toFixed(casas).replace('.', ',');
+  if (!r.videos && !abertas.length) return [`nenhuma etapa registrada${rodada.inicio ? ` desde que a rodada ${rodada.numero} abriu` : ''}: o registro começa na próxima marcação (pronto.sh etapa vNNN <etapa>)`];
+  const L = [`Tempo por etapa, rodada ${rodada.numero}${rodada.inicio ? ` (aberta em ${hm(rodada.inicio)})` : ''}: ${r.videos} ${r.videos === 1 ? 'vídeo fechado' : 'vídeos fechados'}`];
+  if (r.videos) {
+    L.push(`${'etapa'.padEnd(14)}${'mediana'.padEnd(14)}${'parte'.padEnd(9)}passaram`);
+    for (const [e, x] of Object.entries(r.etapas)) L.push(`${nomeEtapa(e).padEnd(14)}${duracaoTxt(x.mediana).padEnd(14)}${`${virgula(x.parte)}%`.padEnd(9)}${x.videos} de ${r.videos}`);
+    L.push(`${'total'.padEnd(14)}${duracaoTxt(r.ms.mediana).padEnd(14)}${''.padEnd(9)}idas à revisão por vídeo: ${virgula(r.revisoes)}${r.porMinuto !== null ? ` · ${Math.round(r.porMinuto)} min de produção por minuto de vídeo` : ''}`);
+    L.push('', 'fechados:');
+    for (const x of r.lista) L.push(`  ${x.v}  ${duracaoTxt(x.ms).padEnd(13)}${caminhoTxt(x.etapas)}${x.revisoes > 1 ? ` · ${idas(x.revisoes)}` : ''}`);
+  }
+  if (abertas.length) {
+    L.push('', 'em produção:');
+    for (const { v, p } of abertas) L.push(`  ${v}  ${duracaoTxt(p.ms).padEnd(13)}${caminhoTxt(p.etapas, p.trechos[p.trechos.length - 1].etapa)}`);
+  }
+  return L;
+}
+if (naLinha && process.argv[2] === 'tempos') {
+  try { console.log(relatorioDosTempos(MOTOR_AQUI, { video: process.argv[3] ?? null }).join('\n')); }
   catch (e) { console.error(e.message); process.exit(2); }
 }
 /** A linha do que falta ir para o YouTube (a mesma conta do painel), ou null se a pasta da série não está nesta máquina. */
