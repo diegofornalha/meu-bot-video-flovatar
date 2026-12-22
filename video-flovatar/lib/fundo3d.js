@@ -2,7 +2,9 @@
 // svg#palco; os personagens, a legenda e a auditoria continuam no SVG, por cima.
 // O realismo vem de: sol com sombras projetadas; materiais que reagem à luz, com textura e relevo feitos por código;
 // um céu de foto (lib/ceus/, CC0) que também ilumina a cena; vento; e o tratamento de filme (fundo desfocado, brilho,
-// sombra de contato, cor e grão). Os personagens 2D ganham sombra de verdade no chão do vale.
+// sombra de contato, cor e grão). Os personagens 2D ficam DENTRO do mundo: pisam num ponto dele (c.pe do flov.js), mudam
+// de tamanho com a distância, lançam no chão a sombra com o desenho deles e passam atrás do que está na frente (a
+// máscara de profundidade devolve ao palco, numa camada por cima deles, o pedaço do mundo que os cobre).
 // Tudo é função pura do tempo, como no flov.js: a cena põe a câmera e a luz a cada quadro e o palco.pintar() desenha.
 // Unidades: metros. A praça de cada vale fica em volta de (0, 0, 0), com o chão plano em y = 0; a câmera de sempre fica
 // a 1,6 m do chão, e quem está no plano `dupla` do flov.js pisa a uns 6,5 m dela.
@@ -285,11 +287,17 @@ const ceuMat = () => new THREE.ShaderMaterial({
 
 // —— o renderizador e o filme: um só para a página (o canvas#gl do index.html) ——
 let R = null, FILME = null;
+/** Quanto o mundo precisa estar na frente do personagem (metros) para cobri-lo: menos que isso é o chão onde ele pisa. */
+export const FOLGA_FRENTE = 0.12;
+/** O tamanho de um personagem na tela (px de altura) em cada plano pronto do Mundo.plano(): os mesmos da série em 2D. */
+export const PLANOS3D = { rosto: 1400, solo: 900, dupla: 600, grupo: 480, aberto: 380, geral: 240 };
 export function renderizador() {
   if (R) return R;
   const cv = typeof document !== 'undefined' && document.getElementById('gl');
   if (!cv) throw new Error('falta o <canvas id="gl"> embaixo do svg#palco (o index.html vem do montar: rode-o de novo)');
-  R = new THREE.WebGLRenderer({ canvas: cv, antialias: false, preserveDrawingBuffer: true });
+  // alpha: o quadro de baixo sai opaco, como antes; a camada da frente (o que cobre os personagens) sai com transparência
+  R = new THREE.WebGLRenderer({ canvas: cv, antialias: false, preserveDrawingBuffer: true, alpha: true, premultipliedAlpha: true });
+  R.setClearColor(0x000000, 0);
   R.setPixelRatio(1); R.setSize(W, H, false); R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.NoToneMapping;
   R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap;
   return R;
@@ -337,15 +345,39 @@ function filme() {
       c += (h12(gl_FragCoord.xy + 4096.) - .5) * .016;                                      // grão
       gl_FragColor = vec4(pow(clamp(c, 0., 1.), vec3(1. / 2.2)), 1.);
     }`);
+  // O quadro revelado fica numa textura: ele vai inteiro para o canvas (embaixo do palco) e, recortado pela máscara, para
+  // a camada da frente da cena (por cima dos personagens). A máscara é a profundidade: o cartão de cada personagem é
+  // desenhado só na profundidade (`cart`), e onde o mundo está mais perto da câmera que o cartão, o mundo cobre o personagem.
+  const pronta = new THREE.WebGLRenderTarget(W, H, { depthBuffer: false });
+  const cart = new THREE.WebGLRenderTarget(W, H, { depthTexture: new THREE.DepthTexture(W, H, THREE.UnsignedIntType) });
+  const copia = sm({ t: { value: pronta.texture } }, 'uniform sampler2D t; varying vec2 p; void main(){ gl_FragColor = vec4(texture2D(t, p).rgb, 1.); }');
+  const UF = { t: { value: pronta.texture }, tProf: { value: alvo.depthTexture }, tCart: { value: cart.depthTexture }, px: { value: new THREE.Vector2(1 / W, 1 / H) }, perto: { value: 0.1 }, longe: { value: 2000 }, folga: { value: FOLGA_FRENTE } };
+  const frente = sm(UF, `uniform sampler2D t, tProf, tCart; uniform vec2 px; uniform float perto, longe, folga; varying vec2 p;
+    float lin(float z){ z = z * 2. - 1.; return 2. * perto * longe / (longe + perto - z * (longe - perto)); }
+    float cobre(vec2 q){ float c = texture2D(tCart, q).x; if (c >= 1.) return 0.; return step(lin(texture2D(tProf, q).x) + folga, lin(c)); }
+    void main(){   // cinco amostras em volta do ponto: a borda do que cobre o personagem sai macia
+      float a = (cobre(p) * 2. + cobre(p + vec2(.8, .3) * px) + cobre(p + vec2(-.3, .8) * px) + cobre(p + vec2(-.8, -.3) * px) + cobre(p + vec2(.3, -.8) * px)) / 6.;
+      gl_FragColor = vec4(texture2D(t, p).rgb * a, a); }`);
   const passa = (m, para) => { quad.material = m; r.setRenderTarget(para); r.render(tela, orto); };
-  return FILME = { revelar(cena, cam, foco, desfoque, expo) {
+  return FILME = { revelar(cena, cam, foco, desfoque, expo, cenaCart = null, telaFrente = null) {
     r.setRenderTarget(alvo); r.render(cena, cam);
     passa(claro, b1);
     for (const raio of [1, 2.2]) { borra.uniforms.t.value = b1.texture; borra.uniforms.d.value.set(raio * 4 / W, 0); passa(borra, b2); borra.uniforms.t.value = b2.texture; borra.uniforms.d.value.set(0, raio * 4 / H); passa(borra, b1); }
     U.perto.value = cam.near; U.longe.value = cam.far; U.foco.value = foco; U.desfoque.value = desfoque; U.expo.value = expo; U.tanMeio.value = Math.tan(cam.fov * Math.PI / 360);
-    passa(final, null);
+    passa(final, pronta);
+    if (telaFrente) {      // a camada da frente: o mesmo quadro, só onde o mundo cobre um personagem; copiada para o canvas 2D da cena
+      const g = telaFrente.getContext('2d'); g.clearRect(0, 0, W, H);
+      if (cenaCart) { r.setRenderTarget(cart); r.render(cenaCart, cam); UF.perto.value = cam.near; UF.longe.value = cam.far; passa(frente, null); g.drawImage(r.domElement, 0, 0); }
+    }
+    passa(copia, null);
   } };
 }
+
+// —— os personagens dentro do mundo ——
+/** A altura do queixo de um personagem, em fração da altura dele (MED.queixo / MED.alt do flov.js): o rosto é a metade de cima. */
+export const QUEIXO = 750 / 2050;
+const GEO_CARTAO = new THREE.PlaneGeometry(1, 1).translate(0.5, 0.5, 0), GEO_MANCHA = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), CIMA = new THREE.Vector3(0, 1, 0);
+const _v = new THREE.Vector3(), _fr = new THREE.Vector3(), _di = new THREE.Vector3(), _ci = new THREE.Vector3(), _dh = new THREE.Vector3(), _l = new THREE.Vector3(), _x = new THREE.Vector3(), _m = new THREE.Matrix4();
 
 /** Um vale: cena, câmera, céu, sol e névoa próprios. Criado pelo mundo3d(nome); a cena do flov.js o recebe como fundo
  *  (palco.cena(nome, ini, fim, mundo)) e o palco.pintar() o desenha no quadro em que ele é o fundo. */
@@ -363,6 +395,11 @@ export class Mundo {
     const fantasma = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
     this.vultos = Array.from({ length: 24 }, () => { const g = new THREE.Group(), corpo = new THREE.Mesh(esfera(1), fantasma), cabeca = new THREE.Mesh(esfera(1), fantasma);
       corpo.castShadow = cabeca.castShadow = true; g.add(corpo, cabeca); g.visible = false; this.scene.add(g); return { g, corpo, cabeca }; });
+    // os personagens dentro do mundo: de cada um, o cartão da sombra (na cena, só lança sombra), o da máscara (numa cena
+    // à parte, só profundidade) e a mancha de contato no chão. Nascem quando o primeiro personagem com silhueta aparece.
+    this.cartoes = []; this.cenaCart = new THREE.Scene(); this._tex = new WeakMap();
+    /** A altura do chão em (x, z), em metros: plano em zero até o mundo dizer outra coisa (m.altura = (x, z) => …). */
+    this.altura = () => 0;
     this.focoFixo = null; this.desfoque = 0.3; this.expo = 1; this._chave = ''; this._chaveLuz = null; this._amb = 1;
     this.camera([0, 1.6, 9], [0, 2, -30]); this.ambiente('dia');
   }
@@ -402,6 +439,79 @@ export class Mundo {
     const v = new THREE.Vector3(xTela / W * 2 - 1, 1 - yTela / H * 2, 0.5).unproject(this.cam).sub(this.cam.position);
     if (v.y >= -1e-6) return null; const k = (chao - this.cam.position.y) / v.y; return [this.cam.position.x + v.x * k, chao, this.cam.position.z + v.z * k];
   }
+  /** Um ponto do chão do mundo visto pela câmera do quadro: { x, y } = px da tela onde ele cai; alt = quantos px tem na
+   *  tela, nessa distância, uma coisa de `alt` metros; fundo = a distância à frente da câmera (metros; ≤ 0 = atrás dela). */
+  projeta(x, y, z, alt = 1.7) {
+    const v = _v.set(x, y, z).applyMatrix4(this.cam.matrixWorldInverse), fundo = -v.z, f = H / 2 / Math.tan(this.cam.fov * Math.PI / 360);
+    if (fundo < this.cam.near) return { x: -99999, y: -99999, alt: 0, fundo, atras: true };
+    return { x: W / 2 + v.x / fundo * f, y: H / 2 - v.y / fundo * f, alt: alt / fundo * f, fundo, atras: false };
+  }
+  /** Um enquadramento pronto de quem pisa em (x, z): { de, para, fov } para camera() e cameraMove().
+   *  plano: 'rosto' | 'solo' | 'dupla' | 'grupo' | 'aberto' | 'geral' (PLANOS3D: o tamanho do personagem na tela), ou dist
+   *  em metros. giro: graus em volta dele (0 = a câmera do lado +z, olhando para −z; + = vai para a direita dele na tela).
+   *  olho: a altura da câmera (padrão: o meio do rosto). queixo: em que px da tela cai o queixo de quem tem `alt` metros
+   *  (padrão 1330: logo acima da legenda). lado: px que ele fica para a direita (+) ou esquerda (−) do meio da tela. */
+  plano(x, z, { plano = 'solo', dist = null, giro = 0, fov = 40, alt = 1.7, olho = null, queixo = 1330, lado = 0, y = null } = {}) {
+    if (dist == null && !PLANOS3D[plano]) throw new Error(`plano "${plano}" não existe (há: ${Object.keys(PLANOS3D).join(', ')})`);
+    const f = H / 2 / Math.tan(fov * Math.PI / 360), d = dist ?? alt * f / PLANOS3D[plano], chao = y ?? this.altura(x, z), g = giro * Math.PI / 180;
+    const hq = alt * QUEIXO, hc = olho ?? alt * (QUEIXO + 1) / 2, sobe = Math.atan((hq - hc) / d) + Math.atan((queixo - H / 2) / f), vira = Math.atan(lado / f);
+    const de = [x + Math.sin(g) * d, chao + hc, z + Math.cos(g) * d], a = g + Math.PI + vira;       // a direção para onde a câmera olha, girada para ele sair do meio
+    return { de, para: [de[0] + Math.sin(a) * d, de[1] + Math.tan(sobe) * d, de[2] + Math.cos(a) * d], fov };
+  }
+  /** O cartão i do estoque (cria até 32): sombra (lança a sombra com a silhueta), masc (a profundidade, na cena à parte) e chao (a mancha). */
+  cartao(i) {
+    while (this.cartoes.length <= i && this.cartoes.length < 32) {
+      const S = superficies(), dois = THREE.DoubleSide;
+      const gs = new THREE.Group(), sombra = new THREE.Mesh(GEO_CARTAO, new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: dois }));
+      sombra.castShadow = true; sombra.frustumCulled = false; sombra.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: S.mancha, alphaTest: 0.3, side: dois }); gs.add(sombra);
+      const gm = new THREE.Group(), masc = new THREE.Mesh(GEO_CARTAO, new THREE.MeshBasicMaterial({ colorWrite: false, map: S.mancha, alphaTest: 0.3, side: dois })); masc.frustumCulled = false; gm.add(masc);
+      const chao = new THREE.Mesh(GEO_MANCHA, new THREE.MeshBasicMaterial({ map: S.mancha, color: '#000000', transparent: true, opacity: 0.5, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+      chao.renderOrder = 2; chao.frustumCulled = false;
+      this.scene.add(gs, chao); this.cenaCart.add(gm); this.cartoes.push({ gs, sombra, gm, masc, chao });
+    }
+    return this.cartoes[i] || null;
+  }
+  /** A textura da silhueta de um personagem (o canvas que o flov.js desenhou no palco.pronto()), feita uma vez. */
+  texDe(cv) { let t = this._tex.get(cv); if (!t) { t = new THREE.CanvasTexture(cv); t.anisotropy = 4; this._tex.set(cv, t); } return t; }
+  /** Põe no mundo o que cada personagem 2D precisa para parecer dentro dele: o cartão que lança a sombra com o desenho
+   *  dele (em pé, virado para a luz), o cartão da máscara (de frente para a câmera: o que do mundo está mais perto que
+   *  ele o cobre) e a mancha de contato no chão. Quem não tem silhueta (a história não chamou palco.pronto()) fica com a
+   *  sombra de formas arredondadas de antes. atores = [{ x, y, alt, cabeca (px da tela), m3 ({ x, y, z, alt } do c.pe) ou
+   *  null, dir, pulo (fração da altura), inclina (graus), sx, sy, op, sil ({ tela, u0, v0, k }) ou null }].
+   *  Devolve { perto (a distância do mais próximo, para o foco), fundos (a de cada um), cartoes (quantos foram postos) }. */
+  elenco(atores) {
+    const cam = this.cam, f = H / 2 / Math.tan(cam.fov * Math.PI / 360), fundos = [], semSil = []; let perto = Infinity, n = 0;
+    cam.getWorldDirection(_fr); _di.set(1, 0, 0).applyQuaternion(cam.quaternion); _ci.set(0, 1, 0).applyQuaternion(cam.quaternion);
+    const dh = _dh.copy(_di).setY(0).normalize(), girChao = Math.atan2(-dh.z, dh.x), foco = this.luzDeSombra || null, sol = this.dirSol || SOL;
+    for (const a of atores) {
+      let P = null, hm = 0, fundo = -1;
+      if (a.m3) { P = [a.m3.x, a.m3.y, a.m3.z]; hm = a.m3.alt; }
+      else { P = this.ondePisa(a.x, a.y); }
+      if (P) fundo = _v.set(P[0], P[1], P[2]).sub(cam.position).dot(_fr);
+      if (!P || !(fundo > cam.near)) { fundos.push(Infinity); continue; }
+      if (!a.m3) hm = a.alt * fundo / f;
+      fundos.push(fundo); perto = Math.min(perto, fundo);
+      const op = a.op ?? 1; if (op < 0.02) continue;
+      if (!a.sil) { semSil.push(a); continue; }
+      const c = this.cartao(n); if (!c) continue; n++;
+      const tex = this.texDe(a.sil.tela), lado = hm * a.sil.k, dir = a.dir === -1 ? -1 : 1, sx = a.sx ?? 1, sy = a.sy ?? 1, pulo = (a.pulo || 0) * hm, phi = -(a.inclina || 0) * dir * Math.PI / 180;
+      const assenta = m => { m.scale.set(dir * lado * sx, lado * sy, 1); m.position.set(-dir * a.sil.u0 * lado * sx, -a.sil.v0 * lado * sy, 0); };
+      // a máscara: de frente para a câmera, do tamanho exato do desenho na tela
+      c.masc.material.map = tex; assenta(c.masc); c.gm.visible = true;
+      c.gm.position.set(P[0], P[1], P[2]).addScaledVector(_ci, pulo); c.gm.quaternion.copy(cam.quaternion); c.gm.rotateZ(phi);
+      // a sombra: em pé, de frente para a luz (assim a sombra tem sempre o desenho inteiro), do lado em que a câmera o vê
+      c.sombra.customDepthMaterial.map = tex; assenta(c.sombra); c.gs.visible = op > 0.5;
+      const L = foco ? _l.copy(foco.position).sub(_v.set(P[0], P[1], P[2])) : _l.copy(sol); L.y = 0; if (L.lengthSq() < 1e-6) L.set(0, 0, 1); L.normalize();
+      _v.set(cam.position.x - P[0], 0, cam.position.z - P[2]); if (L.dot(_v) < 0) L.negate();
+      _x.crossVectors(CIMA, L); _m.makeBasis(_x, CIMA, L); c.gs.quaternion.setFromRotationMatrix(_m); c.gs.rotateZ(phi); c.gs.position.set(P[0], P[1] + pulo, P[2]);
+      // a mancha de contato: some um pouco quando ele pula
+      const k = clamp((a.pulo || 0) * 2.5); c.chao.visible = true; c.chao.material.opacity = 0.55 * op * (1 - 0.6 * k);
+      c.chao.position.set(P[0] + dh.x * dir * 0.05 * hm, P[1] + 0.02, P[2] + dh.z * dir * 0.05 * hm); c.chao.rotation.set(0, girChao, 0); c.chao.scale.set(0.66 * hm * sx * (1 - 0.3 * k), 1, 0.3 * hm * (1 - 0.3 * k));
+    }
+    for (let i = n; i < this.cartoes.length; i++) { const c = this.cartoes[i]; c.gs.visible = c.gm.visible = c.chao.visible = false; }
+    this.vultosDe(semSil);
+    return { perto, fundos, cartoes: n };
+  }
   /** Põe as formas que lançam a sombra de cada personagem 2D e devolve a distância do mais próximo (para o foco).
    *  atores = [{ x, y (px da tela onde pisa), alt (altura em px), cabeca (px do meio da cabeça, em x) }]. */
   vultosDe(atores) {
@@ -415,19 +525,23 @@ export class Mundo {
     });
     return perto;
   }
-  /** Desenha o quadro: t = o tempo do vídeo (vento, nuvens, água); atores = os personagens 2D visíveis (para as sombras e o foco). */
-  pintar(t = 0, atores = []) {
+  /** Desenha o quadro: t = o tempo do vídeo (vento, nuvens, água); atores = os personagens 2D visíveis (para a sombra, a
+   *  máscara e o foco; veja elenco()); telaFrente = o canvas 2D da cena que recebe o que do mundo cobre os personagens.
+   *  Devolve { fundos }: a distância de cada personagem à câmera (o palco desenha primeiro quem está mais longe). */
+  pintar(t = 0, atores = [], telaFrente = null) {
     const r = renderizador(), u = this.ceuMat.uniforms; TEMPO.value = t;
     this.ceu.position.copy(this.cam.position); u.giro.value = GIRO_CEU + t * 0.00008;
-    const perto = this.vultosDe(atores);
+    const { perto, fundos, cartoes } = this.elenco(atores);
     for (const f of this.aCadaQuadro) f(t);
     if (this._chave !== this._chaveLuz) {      // a luz ambiente: o céu visto de todos os lados, borrado; embaixo, o rebatido do chão
       u.chao.value.set('#8a7c5c').multiply(u.tom.value).multiplyScalar(u.forca.value * 0.7);
-      this.pmrem ||= new THREE.PMREMGenerator(r); const novo = this.pmrem.fromScene(this.cenaCeu, 0, 1, 3000);
+      const giro = u.giro.value; u.giro.value = GIRO_CEU;      // a luz não depende do instante em que foi refeita (o mesmo t dá o mesmo quadro)
+      this.pmrem ||= new THREE.PMREMGenerator(r); const novo = this.pmrem.fromScene(this.cenaCeu, 0, 1, 3000); u.giro.value = giro;
       this.envAntigo?.dispose(); this.envAntigo = novo; this.scene.environment = novo.texture; this._chaveLuz = this._chave;
     }
     this.scene.environmentIntensity = this._amb; u.chao.value.copy(this.scene.fog.color);
-    filme().revelar(this.scene, this.cam, this.focoFixo ?? (Number.isFinite(perto) ? perto : 7), this.desfoque, this.expo);
+    filme().revelar(this.scene, this.cam, this.focoFixo ?? (Number.isFinite(perto) ? perto : 7), this.desfoque, this.expo, cartoes ? this.cenaCart : null, telaFrente);
+    return { fundos };
   }
 }
 

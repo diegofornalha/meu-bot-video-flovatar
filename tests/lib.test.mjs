@@ -65,6 +65,56 @@ test('fundo3d: câmera, ponto do mundo na tela e onde o raio de um px da tela to
   assert.equal(a, 1); assert.equal(b, 3);
 });
 
+test('fundo3d: projeta dá o tamanho pela distância e plano() põe quem pisa em (x, z) no quadro', async () => {
+  const { Mundo, PLANOS3D, QUEIXO, W, H } = await import('../video-flovatar/lib/fundo3d.js');
+  const m = new Mundo('teste').camera([0, 1.6, 9], [0, 1.6, -30], 40), f = H / 2 / Math.tan(20 * Math.PI / 180);
+  const p = m.projeta(0, 0, 0), q = m.naTela(0, 0, 0);
+  assert.ok(Math.abs(p.x - q.x) < 1e-6 && Math.abs(p.y - q.y) < 1e-6 && Math.abs(p.fundo - 9) < 1e-9 && !p.atras, 'o pé cai no mesmo px do naTela, a 9 m');
+  assert.ok(Math.abs(p.alt - 1.7 / 9 * f) < 1e-6, 'quem tem 1,7 m a 9 m ocupa 1,7 / 9 × f px');
+  assert.ok(Math.abs(m.projeta(0, 0, -9).alt - p.alt / 2) < 1e-6, 'o dobro da distância, a metade do tamanho');
+  assert.ok(m.projeta(0, 0, 20).atras, 'atrás da câmera não tem lugar na tela');
+  for (const [nome, px] of Object.entries(PLANOS3D)) {
+    const P = m.plano(3, -4, { plano: nome }); m.camera(P.de, P.para, P.fov);
+    const pe = m.projeta(3, 0, -4), queixo = m.naTela(3, 1.7 * QUEIXO, -4);
+    assert.ok(Math.abs(pe.alt - px) < px * 0.03, `plano ${nome}: ${pe.alt.toFixed(0)} px de altura, e o combinado é ${px}`);
+    assert.ok(Math.abs(queixo.x - W / 2) < 0.5 && Math.abs(queixo.y - 1330) < 0.5, `plano ${nome}: o queixo cai em ${queixo.x.toFixed(1)}, ${queixo.y.toFixed(1)}`);
+  }
+  // em volta dele, a qualquer giro, ele continua no meio; `lado` o tira do meio; `queixo` sobe ou desce o enquadramento
+  for (const giro of [-90, 35, 180]) { const P = m.plano(3, -4, { plano: 'dupla', giro }); m.camera(P.de, P.para, P.fov); const c = m.naTela(3, 1.7 * QUEIXO, -4); assert.ok(Math.abs(c.x - W / 2) < 0.5 && Math.abs(c.y - 1330) < 0.5, `giro ${giro}`); }
+  const G = m.plano(0, 0, { plano: 'dupla', giro: 90 }); assert.ok(G.de[0] > 4 && Math.abs(G.de[2]) < 1e-9, 'giro 90: a câmera vai para o lado +x');
+  const L = m.plano(0, 0, { plano: 'dupla', lado: 200 }); m.camera(L.de, L.para, L.fov); assert.ok(Math.abs(m.naTela(0, 1.7 * QUEIXO, 0).x - (W / 2 + 200)) < 8, 'lado: 200 px para a direita');
+  const Q = m.plano(0, 0, { plano: 'aberto', queixo: 1500 }); m.camera(Q.de, Q.para, Q.fov); assert.ok(Math.abs(m.naTela(0, 1.7 * QUEIXO, 0).y - 1500) < 0.5);
+  const D = m.plano(0, 0, { dist: 12 }); assert.ok(Math.abs(Math.hypot(D.de[0], D.de[2]) - 12) < 1e-9, 'dist em metros no lugar do nome do plano');
+  m.altura = () => 2; assert.ok(Math.abs(m.plano(0, 0).de[1] - (2 + 1.7 * (QUEIXO + 1) / 2)) < 1e-9, 'a câmera sobe com o chão do mundo');
+  assert.throws(() => m.plano(0, 0, { plano: 'zenital' }), /plano "zenital" não existe \(há: rosto, solo, dupla, grupo, aberto, geral\)/);
+});
+
+test('fundo3d: elenco põe o cartão da sombra, o da máscara e a mancha de cada personagem; sem silhueta, a sombra de antes', async () => {
+  const { Mundo, SOL, THREE } = await import('../video-flovatar/lib/fundo3d.js');
+  const m = new Mundo('teste').camera([0, 1.6, 9], [0, 1.6, -30], 40), sil = { tela: {}, u0: 0.4, v0: 0.03, k: 1.07 };
+  const ator = (x, z, mais = {}) => ({ ...m.projeta(x, 0, z), cabeca: 0, m3: { x, y: 0, z, alt: 1.7 }, dir: 1, pulo: 0, inclina: 0, sx: 1, sy: 1, op: 1, sil, ...mais });
+  const r = m.elenco([ator(0, 0), ator(1, -6, { dir: -1 }), { x: 540, y: 1500, alt: 500, cabeca: 540, m3: null, sil: null }]);
+  assert.equal(r.cartoes, 2); assert.ok(Math.abs(r.fundos[0] - 9) < 1e-9 && Math.abs(r.fundos[1] - 15) < 1e-9 && r.fundos[2] > 5 && r.fundos[2] < 9, `as distâncias: ${r.fundos}`);
+  assert.equal(r.perto, Math.min(...r.fundos)); assert.ok(m.vultos[0].g.visible && !m.vultos[1].g.visible, 'quem não tem silhueta fica com a sombra de formas');
+  const [a, b] = m.cartoes; for (const c of [a, b]) assert.ok(c.gm.visible && c.gs.visible && c.chao.visible);
+  assert.deepEqual(a.gm.position.toArray(), [0, 0, 0]); assert.deepEqual(b.gs.position.toArray(), [1, 0, -6]);
+  assert.ok(Math.abs(a.masc.scale.x - 1.7 * 1.07) < 1e-9 && Math.abs(b.masc.scale.x + 1.7 * 1.07) < 1e-9, 'o cartão tem o tamanho do desenho, e vira com o dir');
+  assert.ok(Math.abs(a.masc.position.x + 0.4 * 1.7 * 1.07) < 1e-9 && Math.abs(b.masc.position.x - 0.4 * 1.7 * 1.07) < 1e-9, 'o pé do desenho fica no ponto do mundo');
+  assert.ok(a.gm.quaternion.angleTo(m.cam.quaternion) < 1e-9, 'a máscara fica de frente para a câmera');
+  // a sombra: em pé (a normal não sobe), de frente para a luz e do lado da câmera
+  const n = a.gs.getWorldDirection(new THREE.Vector3());
+  assert.ok(Math.abs(n.y) < 1e-9, 'o cartão da sombra fica em pé'); assert.ok(n.z > 0, 'virado para o lado da câmera');
+  assert.ok(Math.abs(Math.abs(n.x * SOL.z - n.z * SOL.x)) < 1e-9, 'alinhado com a direção do sol no chão');
+  // pulo levanta o cartão e clareia a mancha; meio transparente não lança sombra; atrás da câmera não entra
+  const op0 = a.chao.material.opacity; m.elenco([ator(0, 0, { pulo: 0.2 })]);
+  assert.ok(Math.abs(a.gs.position.y - 0.2 * 1.7) < 1e-9 && a.chao.material.opacity < op0); assert.ok(!b.gm.visible && !b.gs.visible && !b.chao.visible, 'cartão que sobrou some');
+  const t = m.elenco([ator(0, 0, { op: 0.4 }), ator(0, 20)]); assert.ok(a.gm.visible && !a.gs.visible); assert.equal(t.cartoes, 1); assert.equal(t.fundos[1], Infinity);
+  // a luz de sombra do lugar (um holofote) manda no lado do cartão
+  m.luzDeSombra = { position: new THREE.Vector3(6, 4, 3) }; m.elenco([ator(0, 0)]);
+  const h = a.gs.getWorldDirection(new THREE.Vector3()); assert.ok(Math.abs(h.x * 3 - h.z * 6) < 1e-9 && h.z > 0, 'o cartão vira para o holofote');
+  const vazio = m.elenco([]); assert.deepEqual(vazio, { perto: Infinity, fundos: [], cartoes: 0 }); assert.ok(!a.gm.visible && !m.vultos[0].g.visible);
+});
+
 test('vale zaraenla: monta sem navegador, sempre igual; praça plana, rio abaixo do chão, lugares no lugar', async () => {
   const { Mundo } = await import('../video-flovatar/lib/fundo3d.js');
   const { default: zaraenla, altura, TEMPLO } = await import('../video-flovatar/lib/vales/zaraenla.js');

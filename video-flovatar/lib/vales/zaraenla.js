@@ -162,7 +162,7 @@ function emPe(m) { for (const k of ['map', 'normalMap']) { m[k] = m[k].clone(); 
 
 export default function zaraenla(m) {
   const cena = m.scene, S = superficies();
-  m.sombraEm(4, -34, 82);
+  m.sombraEm(4, -34, 82); m.altura = altura;
 
   // —— o chão: capim e terra batida misturados por textura; o tom de cada lugar vai por vértice. A malha é fina perto da praça ——
   const T = 900, N = 330, geo = new THREE.PlaneGeometry(2, 2, N, N); geo.rotateX(-Math.PI / 2);
