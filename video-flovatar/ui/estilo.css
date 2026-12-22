@@ -1,21 +1,41 @@
-/* Tema claro por padrão e escuro em prefers-color-scheme: dark (o meu-bot faz a página seguir o tema escolhido nele).
-   Toda cor é uma variável daqui: nenhuma regra abaixo traz cor fixa. */
-:root { --fundo: #f6f7f9; --cartao: #fff; --campo: #f6f7f9; --texto: #1b1e24; --suave: #5d6573; --linha: #dde1e7; --destaque: #7a3fd0; --sobre-destaque: #fff; --leve: #e9ebf0; --verde: #1f8a4c; --vermelho: #c62f2f; --sobre-vermelho: #fff; --amarelo: #a86b00; --palco: #000; color-scheme: light; }
-@media (prefers-color-scheme: dark) { :root { --fundo: #121418; --cartao: #1b1e24; --campo: #121418; --texto: #e9ecf1; --suave: #9aa3b1; --linha: #2c313a; --destaque: #b28cf5; --sobre-destaque: #17121f; --leve: #2c313a; --verde: #4cc38a; --vermelho: #ff6b6b; --sobre-vermelho: #1b1e24; --amarelo: #f0b341; --palco: #000; color-scheme: dark; } }
-* { box-sizing: border-box; }
-body { margin: 0; background: var(--fundo); color: var(--texto); font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; }
-header { padding: 18px 24px 6px; } h1 { margin: 0; font-size: 22px; color: var(--destaque); } h2 { margin: 0 0 8px; font-size: 18px; }
+/* O tema: claro por padrão e escuro por prefers-color-scheme (o app faz esse valor seguir o tema escolhido nele).
+   Toda cor mora nestes dois blocos; o resto da folha, o index.html e o app.js só usam var(--…) (tests/tema.test.mjs confere). */
+/* O claro usa as cores do tema claro do app (tokens.css do meu-bot): --bg, --card, --control, --fg, --line, --accent e --bad.
+   Quatro saem um tom mais escuras que as do app para dar 4,5:1 (tests/tema.test.mjs): o apoio (--muted sobre o fundo), o verde
+   (o do destaque do admin), o âmbar do aviso e a borda dos campos (o --muted). O "em andamento" é o amarelo --estrela do app. */
+:root { --fundo: #f5f6f8; --cartao: #ffffff; --tinta: #1c1f23; --sutil: #656e78; --linha: #dfe3e8; --campo: #ffffff; --borda-campo: #6a737d; --titulo: #1c1f23; --ouro: #e8b400; --sobre-ouro: #1c1f23; --acao: #2f6fed; --sobre-acao: #ffffff; --aviso: #a86400; --leve: #dfe3e8; --sobre-leve: #1c1f23; --perigo: #c62828; --sobre-perigo: #ffffff; --erro: #c62828; --ok: #1a7f45; --link: #2f6fed; --palco: #000000; color-scheme: light; font-family: -apple-system, system-ui, sans-serif; }
+/* O escuro usa as cores do tema escuro do app (tokens.css do meu-bot): --bg, --card, --control, --fg, --muted, --line,
+   --accent, --ok, --warn e --bad. A borda dos campos é mais clara que a --line-strong do app para dar 3:1 (tests/tema.test.mjs). */
+@media (prefers-color-scheme: dark) { :root { --fundo: #111317; --cartao: #1a1d23; --tinta: #e8eaed; --sutil: #9aa3ad; --linha: #2a2f37; --campo: #20242b; --borda-campo: #6a737d; --titulo: #e8eaed; --ouro: #f0b24a; --sobre-ouro: #111317; --acao: #6c9cff; --sobre-acao: #0b1020; --aviso: #f0b24a; --leve: #3a414b; --sobre-leve: #e8eaed; --perigo: #ff6b6b; --sobre-perigo: #111317; --erro: #ff6b6b; --ok: #4ccb7f; --link: #6c9cff; color-scheme: dark; } }
+body { margin: 0; background: var(--fundo); color: var(--tinta); }
+header { padding: 18px 24px 6px; } h1 { margin: 0; font-size: 22px; color: var(--titulo); } h2 { margin: 0 0 8px; font-size: 18px; }
 main { padding: 0 24px 40px; max-width: 1100px; }
 .cartao { background: var(--cartao); border: 1px solid var(--linha); border-radius: 12px; padding: 16px 18px; margin: 14px 0; }
-.sutil { color: var(--suave); font-size: 13px; } code { font-size: 12px; }
-label { display: block; margin: 8px 0; font-size: 14px; }
-input:not([type=file]), textarea { width: 100%; background: var(--campo); color: var(--texto); border: 1px solid var(--linha); border-radius: 6px; padding: 6px 8px; font: inherit; }
-button { background: var(--destaque); color: var(--sobre-destaque); border: 1px solid var(--destaque); border-radius: 6px; padding: 7px 14px; font: inherit; font-weight: 600; cursor: pointer; margin: 4px 6px 4px 0; }
-button.leve { background: var(--leve); border-color: var(--linha); color: var(--texto); } button.perigo { background: var(--vermelho); border-color: var(--vermelho); color: var(--sobre-vermelho); } button:disabled { opacity: .5; cursor: default; }
-.etapa { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 8px; border: 1px solid var(--linha); border-radius: 10px; background: var(--leve); color: var(--suave); margin-left: 8px; vertical-align: middle; }
-.erro { color: var(--vermelho); } .ok { color: var(--verde); } .aviso { color: var(--amarelo); }
-pre.log { background: var(--campo); color: var(--suave); border: 1px solid var(--linha); border-radius: 6px; padding: 8px; font: 12px/1.4 ui-monospace, Menlo, monospace; max-height: 180px; overflow: auto; white-space: pre-wrap; }
+.sutil { color: var(--sutil); font-size: 13px; } code { font-size: 12px; } a { color: var(--link); }
+label { display: block; margin: 8px 0; font-size: 14px; } input:not([type=file]), textarea { width: 100%; box-sizing: border-box; background: var(--campo); color: var(--tinta); border: 1px solid var(--borda-campo); border-radius: 6px; padding: 6px 8px; font: inherit; }
+input::placeholder, textarea::placeholder { color: var(--sutil); opacity: 1; } input[type=file] { color: var(--tinta); }
+button { background: var(--acao); color: var(--sobre-acao); border: 0; border-radius: 6px; padding: 7px 14px; font-weight: 600; cursor: pointer; margin: 4px 6px 4px 0; }
+button.leve { background: var(--leve); color: var(--sobre-leve); } button.perigo { background: var(--perigo); color: var(--sobre-perigo); } button:disabled { opacity: .5; cursor: default; }
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.etapa { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 10px; background: var(--leve); color: var(--sobre-leve); margin-left: 8px; vertical-align: middle; }
+.erro { color: var(--erro); } .ok { color: var(--ok); }
+pre.log { background: var(--campo); color: var(--tinta); border: 1px solid var(--linha); border-radius: 6px; padding: 8px; font-size: 12px; max-height: 180px; overflow: auto; white-space: pre-wrap; }
 table { border-collapse: collapse; width: 100%; font-size: 13px; margin: 8px 0; } td, th { border-bottom: 1px solid var(--linha); padding: 4px 6px; text-align: left; vertical-align: top; }
 img.folha { max-width: 100%; border: 1px solid var(--linha); border-radius: 6px; margin: 6px 0; } video { max-height: 560px; border-radius: 8px; background: var(--palco); }
-ul.problemas { margin: 4px 0 8px 18px; font-size: 13px; color: var(--amarelo); } details { margin: 6px 0; } summary { cursor: pointer; color: var(--suave); font-size: 13px; }
-a { color: var(--destaque); }
+ul.problemas { margin: 4px 0 8px 18px; font-size: 13px; } details { margin: 6px 0; } summary { cursor: pointer; color: var(--sutil); font-size: 13px; }
+h3 { margin: 12px 0 4px; font-size: 15px; } [hidden] { display: none; }
+.serie-topo { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0 0 8px; } .serie-topo h2 { margin: 0; } .serie-topo button { margin: 0; padding: 4px 12px; }
+.nums { display: flex; flex-wrap: wrap; gap: 10px; margin: 6px 0 10px; } .num { border: 1px solid var(--linha); border-radius: 10px; padding: 6px 12px; min-width: 90px; }
+.num b { display: block; font-size: 22px; } .num span { font-size: 12px; color: var(--sutil); } .num.pronto b { color: var(--ok); } .num.andamento b { color: var(--aviso); }
+.grade { display: flex; flex-wrap: wrap; gap: 3px; margin: 8px 0; }
+.vid { display: inline-block; min-width: 30px; text-align: center; font-size: 11px; padding: 2px 3px; border-radius: 4px; border: 1px solid var(--linha); color: var(--sutil); }
+.vid.pronto { background: var(--ok); color: var(--cartao); border-color: var(--ok); } .vid.andamento { background: var(--ouro); color: var(--sobre-ouro); border-color: var(--ouro); }
+.vid.com-video { background: var(--leve); color: var(--sobre-leve); } .vid.fila { border-style: dashed; border-color: var(--borda-campo); }
+.legenda .vid { min-width: 14px; }
+.progresso { margin: 8px 0 4px; font-size: 14px; } .progresso b { font-size: 20px; color: var(--ok); }
+.barra { display: block; width: 100%; height: 14px; border-radius: 7px; overflow: hidden; background: var(--leve); border: 1px solid var(--linha); margin: 4px 0 6px; }
+.barra .pronto { fill: var(--ok); } .barra .com-video { fill: var(--borda-campo); } .barra .andamento { fill: var(--ouro); }
+.vid.yt-publicado { box-shadow: inset 0 -4px 0 var(--link); } .vid.yt-programado { box-shadow: inset 0 -4px 0 var(--aviso); } .vid.yt-removido { box-shadow: inset 0 -4px 0 var(--erro); }
+.rodada-nova, .rodadas { border-top: 1px solid var(--linha); margin-top: 12px; padding-top: 4px; } .rodada-nova p { margin: 8px 0 4px; }
+.prod { border-top: 1px solid var(--linha); padding: 8px 0; } .prod-linha { font-size: 14px; }
+.prod progress { width: 100%; height: 12px; accent-color: var(--ok); margin: 4px 0 2px; }

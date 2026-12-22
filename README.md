@@ -19,13 +19,25 @@ O app lê o `modulos.json`, mostra a prévia, roda o `video-flovatar/instalar.sh
 módulo **não traz**: o catálogo de peças do Flovatar (veja [O catálogo](#o-catálogo-de-peças-do-flovatar)). O botão
 "Testar" diz o que ainda falta.
 
-As etapas do Estúdio: **entrada** (o áudio; o JSON de tempos é opcional: sem ele, o faster-whisper do lemo-opuscar
-marca as palavras) → **planos** (um agente propõe, você aprova ou pede outros) → **construção** (um agente escreve a
-cena, `main.js` e `usa.json`, só pode escrever esses dois arquivos, e roda a auditoria até zero erros) → **revisão**
-(um revisor só de leitura olha folhas de 1 s e tiras a 15/30 fps com as REGRAS-CURTAS; até `REVISOES_MAX` rodadas; a
-lição de cada reprovação vai para as REGRAS-CURTAS da pasta de dados, não do repositório) → **folha de teste** (você
-aprova) → **render** (`tools/render.sh` + `tools/med.mjs`) → **entrega** (`<dados>/entregas`). Parar, Continuar e
-Refazer valem em qualquer etapa. Nada é publicado: o MP4 fica na pasta de entregas.
+A página do Estúdio é o **andamento da série**: quantos vídeos da rodada estão prontos, em andamento e na fila, a
+porcentagem, o tempo desde o início, um quadrinho por vídeo (com a etapa em que está) e quantos já foram postados ou
+programados no YouTube. Uma **rodada** é um lote de narrações; "Começar nova rodada" guarda o retrato da que fechou e
+zera a contagem (a numeração `vNNN` continua). Ela lê a pasta da série (`SERIE_DIR`, padrão `~/Desktop/vídeos/flovatar`:
+o repositório em `motor/`, as narrações em `motor/audio/NNN_slug.mp3`, as entregas em `LDM/<livro>/cap-CC/`); numa
+máquina sem essa pasta, mostra a cópia publicada em [`serie/andamento.json`](serie/andamento.json).
+
+Quem faz os vídeos é a skill **`gerar-videos-flovatar`**, numa conversa do app: um construtor escreve a cena, um
+revisor independente olha os quadros e aprova ou reprova, e só o aprovado vira o commit `vNNN:` que a página conta
+como pronto. O formulário "Vídeo novo" (um vídeo avulso, do áudio à entrega, dentro da própria página) saiu da tela
+na 0.7.0; o motor dele continua no código e só volta com `VIDEO_NOVO` posto à mão no `opcoes.json` do módulo.
+
+Pelo terminal, de dentro do repositório:
+```sh
+sh ferramentas/fila.sh              # o que falta fazer (narração, vídeo vNNN, pasta de entrega)
+sh ferramentas/rodada.sh            # a rodada atual; "nova" fecha e começa outra
+sh ferramentas/andamento.sh         # publica a cópia do andamento (serie/andamento.json)
+node video-flovatar/serie.mjs postado v009 2027-01-05 12:00    # marca a data no YouTube (quem agenda)
+```
 
 Os dados ficam em `MODULO_DADOS`, ou `$MEU_BOT_VIDEO_DADOS/flovatar`, ou `~/.local/share/meu-bot-video/flovatar`.
 Desligar ou atualizar o módulo nunca os apaga.
@@ -90,7 +102,8 @@ só listam números de peças), os roteiros e as cenas.
 ## Estrutura
 
 A pasta do módulo é **`video-flovatar/`**: ela se basta (o meu-bot copia só ela) e traz o Estúdio e o motor.
-- `server.mjs` + `estudio/` + `ui/` — o Estúdio (a página do módulo, tema claro e escuro); `instalar.sh`,
+- `server.mjs` + `serie.mjs` + `ui/` — o Estúdio (a página do andamento, tema claro e escuro); `estudio/` é o motor do
+  vídeo avulso, desligado; `instalar.sh`,
   `desinstalar.sh`, `testar.sh`, `config.sh` (ID e PORTA), `preparar-lemo.sh`, `voz.py` (tempos sem o JSON), `CHANGELOG.md`.
 - `lib/` — `flov.js` (palco, personagem, câmera, legenda, luz), `tempos.js` (a linha do tempo), `index.html`, a fonte;
   `fundo3d.js` (o cenário 3D atrás dos personagens), `vales/` (os vales, feitos só por código) e `vendor/` (o three.js).
@@ -98,7 +111,8 @@ A pasta do módulo é **`video-flovatar/`**: ela se basta (o meu-bot copia só e
 - `pecas/`, `personagens/`, `modelo/` — as peças próprias, as fichas e o ponto de partida de uma cena.
 - `CONTRATO.md`, `MANUAL.md`, `REGRAS-CURTAS.md`.
 
-Na raiz: `modulos.json` (a ficha do módulo), `ferramentas/checar.sh` (a prova), `tests/`, e o acervo da série feita à
+Na raiz: `modulos.json` (a ficha do módulo), `ferramentas/checar.sh` (a prova), `tests/`, `serie/` (o andamento
+publicado, as rodadas fechadas, as datas do YouTube; nunca um caminho de máquina), e o acervo da série feita à
 mão: `historias/` (as cenas de Mosias 1–7), `roteiros/`, `audio/` (só os tempos das palavras, em JSON),
 `ferramentas/` e `narrador/` (o fluxo antigo, descrito no `LEIA-ME.md`). `pecas`, `personagens` e os arquivos de
 `motor/` na raiz são links para dentro do módulo, para esse fluxo continuar funcionando.

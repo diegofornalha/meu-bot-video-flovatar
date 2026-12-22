@@ -85,15 +85,27 @@ test('instalar → Estúdio só com token → testar → desinstalar, numa pasta
     assert.deepEqual(await (await fetch(`${base}/api/saude`, bearer)).json(), { ok: true, versao: m.versao });
     const est = await (await fetch(`${base}/api/estado`, bearer)).json();
     assert.equal(est.opcoes.REVISOES_MAX, 3, 'sem opções: o padrão');
-    fs.writeFileSync(path.join(dir, 'opcoes.json'), JSON.stringify({ REVISOES_MAX: 1 }));
-    assert.equal((await (await fetch(`${base}/api/estado`, bearer)).json()).opcoes.REVISOES_MAX, 1, 'opção salva vale sem reiniciar');
+    // a página é só o andamento da série: o "Vídeo novo" fica desligado e o servidor recusa criar (a chave só vale escrita à mão)
+    assert.equal(est.opcoes.VIDEO_NOVO, false, 'sem opções: o Vídeo novo fica desligado');
+    assert.ok(!m.opcoes.some(o => o.chave === 'VIDEO_NOVO'), 'o Vídeo novo não é opção do app');
+    const cria = () => fetch(`${base}/api/projeto/novo`, { method: 'POST', headers: { ...bearer.headers, 'content-type': 'application/json' }, body: JSON.stringify({ titulo: 'Avulso de teste' }) });
+    const recusa = await cria(); assert.equal(recusa.status, 403, 'Vídeo novo desligado: o servidor recusa criar'); assert.match((await recusa.json()).erro, /Vídeo novo/);
+    fs.writeFileSync(path.join(dir, 'opcoes.json'), JSON.stringify({ REVISOES_MAX: 1, VIDEO_NOVO: true }));
+    const est2 = await (await fetch(`${base}/api/estado`, bearer)).json();
+    assert.equal(est2.opcoes.REVISOES_MAX, 1, 'opção salva vale sem reiniciar'); assert.equal(est2.opcoes.VIDEO_NOVO, true);
+    assert.equal((await cria()).status, 201, 'Vídeo novo ligado à mão: cria');
+    // o andamento da série: sem a pasta nesta máquina e sem a cópia, a página recebe o motivo (não um erro do servidor)
+    const semSerie = await (await fetch(`${base}/api/serie`, bearer)).json(); assert.equal(semSerie.ok, false); assert.match(semSerie.erro, /não achei/);
     assert.ok(fs.existsSync(path.join(tmp, 'dados', 'REGRAS-CURTAS.md')), 'as regras do módulo ficam nos dados');
     assert.equal(est.dados, path.join(tmp, 'dados'), 'MODULO_DADOS manda nos dados');
 
-    // sem o catálogo de peças (ele nunca vem no repositório) o teste diz o que falta e onde pôr; com ele, passa
+    // sem o catálogo de peças (ele nunca vem no repositório) o teste passa e diz o que falta e onde pôr: a página é o
+    // andamento da série, e o catálogo só faz falta para construir cenas nesta máquina
     assert.equal(est.ferramentas.catalogo, false);
-    assert.match(sh(m.testar).stdout.trim().split('\n').at(-1), /^teste=erro falta o catálogo de peças do Flovatar em .*dados\/catalogo\.json/);
+    const sem = sh(m.testar).stdout;
+    assert.match(sem, /^ferramenta\tcatalogo\tFalta o catálogo de peças do Flovatar em .*dados\/catalogo\.json/m); assert.match(sem.trim().split('\n').at(-1), /^teste=ok$/, sem);
     catalogoFalso(path.join(tmp, 'dados', 'catalogo.json'));
+    assert.match(sh(m.testar).stdout, /^ferramenta\tcatalogo\tCatálogo de peças do Flovatar em /m);
 
     const t = sh(m.testar);
     assert.match(t.stdout, /^ferramenta\t[A-Za-z0-9_.:-]+\t.+$/m);

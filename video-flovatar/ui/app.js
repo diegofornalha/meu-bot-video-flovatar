@@ -58,7 +58,10 @@ function cartao(p) {
 let assinatura = '';
 async function atualizar() {
   let e; try { e = await api('/api/estado'); } catch (err) { $('#ferramentas').textContent = `sem conexão com o Estúdio (${err.message})`; return; }
-  const f = e.ferramentas; $('#ferramentas').textContent = `ffmpeg ${f.ffmpeg ? '✓' : '✗'} · Claude Code ${f.claude ? '✓' : '✗'} · lemo-opuscar ${f.lemo ? '✓' : '✗ (preparando ou faltando)'} · catálogo do Flovatar ${f.catalogo ? '✓' : `✗ (falta ${e.catalogo})`} · reconhecimento de fala ${f.voz ? '✓' : '✗ (envie o JSON de tempos)'} · revisões ${e.opcoes.REVISOES_MAX} · v${e.versao} · entregas em ${e.entregas}`;
+  // "Vídeo novo" desligado nas opções: a página é só o andamento da série (somem o formulário, os projetos e as ferramentas do Estúdio)
+  const novo = e.opcoes?.VIDEO_NOVO === true; $('#novo').hidden = !novo; $('#projetos').hidden = !novo;
+  const f = e.ferramentas; $('#ferramentas').textContent = novo ? `ffmpeg ${f.ffmpeg ? '✓' : '✗'} · Claude Code ${f.claude ? '✓' : '✗'} · lemo-opuscar ${f.lemo ? '✓' : '✗ (preparando ou faltando)'} · catálogo do Flovatar ${f.catalogo ? '✓' : `✗ (falta ${e.catalogo})`} · reconhecimento de fala ${f.voz ? '✓' : '✗ (envie o JSON de tempos)'} · revisões ${e.opcoes.REVISOES_MAX} · v${e.versao} · entregas em ${e.entregas}` : `v${e.versao}`;
+  if (!novo) { assinatura = ''; $('#projetos').replaceChildren(); return; }
   const s = JSON.stringify(e.projetos); if (s === assinatura && document.activeElement && document.activeElement.closest('#projetos')) return; assinatura = s;
   $('#projetos').replaceChildren(...e.projetos.map(cartao));
 }
@@ -72,4 +75,105 @@ $('#criar').addEventListener('click', async () => {
     await api(`/api/projeto/${p.id}/comecar`, 'POST', {}); msg.textContent = ''; $('#titulo').value = ''; $('#nota').value = ''; $('#audio').value = ''; $('#tempos').value = '';
   } catch (e) { msg.textContent = e.message; } finally { b.disabled = false; atualizar(); }
 });
+
+// ——— o andamento da série (a cada 30 s; só o botão "Começar nova rodada" muda alguma coisa) ———
+const ESTADOS = { pronto: 'pronto', andamento: 'em andamento', 'com-video': 'feito antes do registro', fila: 'na fila' };
+const ETAPAS_P = { planos: 'planos', construindo: 'construindo', auditoria: 'auditoria', render: 'render', conferencias: 'conferências', correcao: 'correção', revisao: 'revisão', aprovado: 'aprovado' };
+const haQuanto = iso => { const m = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 60000)); return m < 60 ? `há ${m} min` : m < 2880 ? `há ${Math.round(m / 60)} h` : `há ${Math.round(m / 1440)} dias`; };
+const quando = iso => new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+let serieAssin = '';
+// o botão "Atualizar" e a hora dos dados ficam ao lado do título e sobrevivem às atualizações
+const hora = d => new Date(d).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+const serieHora = el('span', { class: 'sutil' }, '');
+const serieBotao = el('button', { class: 'leve', title: 'Busca os dados da série agora, sem esperar a próxima atualização', on: { click: async () => { serieBotao.disabled = true; serieBotao.textContent = 'Atualizando…'; try { await atualizarSerie(true); } finally { serieBotao.disabled = false; serieBotao.textContent = 'Atualizar'; } } } }, 'Atualizar');
+// A rodada nova: o botão e o recado dele também sobrevivem às atualizações. Na máquina da série, o Estúdio fecha a rodada;
+// numa máquina que só vê a cópia, o pedido vai para a caixa do chat do app (a única ação que a página de um módulo tem) e a pessoa envia.
+let serieVista = null;
+const rodadaRecado = el('span', { class: 'sutil' }, '');
+const rodadaBotao = el('button', { title: 'Guarda a rodada atual em “Rodadas anteriores” e zera o painel para a próxima', on: { click: async () => {
+  const s = serieVista; if (!s?.ok) return;
+  const n = s.rodada?.numero ?? 1, total = s.resumo.total;
+  if (!confirm(`Começar a rodada ${n + 1}?\n\nA rodada ${n} (${total} vídeos) fica guardada em “Rodadas anteriores” e o painel volta ao zero. Nenhum áudio, vídeo ou data do YouTube é apagado, e a numeração continua de onde parou.`)) return;
+  rodadaBotao.disabled = true;
+  try {
+    if (s.fonte === 'copia') {
+      window.open(`/__meu-bot/acao?acao=chat&texto=${encodeURIComponent(`Comece uma nova rodada da série do Flovatar (O Livro de Mórmon): a rodada ${n} está completa (${total} vídeos, todos com data no YouTube). No computador da série (pela ponte “Este computador”), rode sh ${s.dir}/motor/ferramentas/rodada.sh nova e me mostre a saída. Se o script não existir, atualize o motor antes com git pull. O painel do Estúdio deve voltar ao zero.`)}`);
+      rodadaRecado.textContent = 'O pedido foi para a caixa do chat: envie para começar. O painel zera sozinho quando a rodada nova for publicada.';
+    } else {
+      const r = await api('/api/rodada/nova', 'POST', { fecha: n });
+      rodadaRecado.textContent = `Rodada ${r.rodada.numero} começou.${r.aviso ? ` Atenção: ${r.aviso}.` : ''}`; await atualizarSerie(true);
+    }
+  } catch (e) { rodadaRecado.textContent = e.message; } finally { rodadaBotao.disabled = false; }
+} } }, 'Começar nova rodada');
+const dia = iso => new Date(iso).toLocaleDateString('pt-BR');
+async function atualizarSerie(agora = false) {
+  const topo = (n = null) => el('div', { class: 'serie-topo' }, el('h2', {}, n ? `Andamento da série · rodada ${n}` : 'Andamento da série'), serieBotao, serieHora);
+  let s; try { s = await api(agora === true ? '/api/serie?agora=1' : '/api/serie'); } catch (err) { serieAssin = ''; serieHora.textContent = ''; $('#serie').replaceChildren(topo(), el('p', { class: 'erro' }, err.message)); return; }
+  serieHora.textContent = s.ok ? `${s.fonte === 'copia' && s.geradoEm ? `dados das ${hora(s.geradoEm)} · ` : ''}conferido às ${hora(Date.now())}` : '';
+  serieVista = s;
+  const a = JSON.stringify(s); if (a === serieAssin) return; serieAssin = a;
+  // cópia publicada por um motor de antes das rodadas: é a rodada 1, e "completa" sai dos números
+  const rd = s.ok ? s.rodada || { numero: 1, pendencias: s.resumo.total > 0 && s.resumo.feitos === s.resumo.total && s.resumo.youtube?.faltam === 0 ? [] : ['?'] } : null;
+  const h = topo(rd?.numero);
+  if (!s.ok) return $('#serie').replaceChildren(h, el('p', { class: 'sutil' }, `${s.erro}. Mude a pasta em “Pasta da série” nas opções do módulo.`));
+  const r = s.resumo, aberto = $('#serie details[open]') ? new Set([...document.querySelectorAll('#serie details[open]')].map(d => d.dataset.k)) : new Set();
+  const det = (k, resumo, ...corpo) => { const d = el('details', { open: aberto.has(k) }, el('summary', {}, resumo), ...corpo); d.dataset.k = k; return d; };
+  const num = (n, rot, cls) => el('div', { class: `num ${cls}` }, el('b', {}, n), el('span', {}, rot));
+  const quadros = itens => el('div', { class: 'grade' }, itens.map(i => el('span', { class: `vid ${i.estado}${i.youtube ? ` yt-${i.youtube.estado}` : ''}`, title: `${i.video} · áudio ${i.audio} ${i.slug} · ${ESTADOS[i.estado]}${i.titulo ? ` · ${i.titulo}` : ''}${i.historia ? ` · ${i.historia}` : ''}${i.youtube ? ` · YouTube: ${i.youtube.estado} ${quando(i.youtube.quando)}${i.youtube.historico?.length ? ` (antes: ${i.youtube.historico.map(h => `${h.estado} ${quando(h.quando)}`).join('; ')})` : ''}` : ''}` }, i.video.slice(1))));
+  const grade = quadros(s.itens), vazia = r.total === 0, proxAudio = rd.proximoAudio ?? null;
+  const semAntigos = rd.numero > 1 && r.comVideo === 0;   // "feito antes do registro" é coisa da rodada 1: nas seguintes só aparece se houver
+  const legenda = (todos = !semAntigos) => el('div', { class: 'legenda sutil' }, Object.entries(ESTADOS).filter(([k]) => todos || k !== 'com-video').map(([k, v]) => el('span', {}, el('span', { class: `vid ${k}` }, ' '), ` ${v}  `)), el('span', {}, el('span', { class: 'vid yt-publicado' }, ' '), ' publicado no YouTube  '), el('span', {}, el('span', { class: 'vid yt-programado' }, ' '), ' programado no YouTube  '), el('span', {}, el('span', { class: 'vid yt-removido' }, ' '), ' removido (programar de novo)'));
+  // as rodadas fechadas: o retrato guardado, com o YouTube de agora (a agenda delas continua saindo)
+  const anteriores = (s.anteriores || []).slice().reverse().map(x => det(`rodada-${x.numero}`, `Rodada ${x.numero} · ${x.total} vídeos${x.inicio && x.fim ? ` · de ${dia(x.inicio)} a ${dia(x.fim)}` : ''} · no YouTube: ${x.youtube.publicados} publicados e ${x.youtube.programados} programados${x.youtube.ate ? `, agenda até ${quando(x.youtube.ate)}` : ''}`,
+    x.youtube.proximo ? el('p', {}, `O próximo a sair é o ${x.youtube.proximo.video}, em ${quando(x.youtube.proximo.quando)}.`) : null,
+    x.youtube.removidos.length ? el('p', { class: 'erro' }, `Removidos do canal, esperando data nova: ${x.youtube.removidos.join(', ')}`) : null,
+    quadros(x.itens), legenda(true)));
+  const andam = s.itens.filter(i => i.estado === 'andamento');
+  // a barra: um SVG com um retângulo por estado (largura por atributo; a cor vem da classe no estilo.css)
+  const NS = 'http://www.w3.org/2000/svg', barra = document.createElementNS(NS, 'svg'); let x = 0;
+  barra.setAttribute('class', 'barra'); barra.setAttribute('viewBox', '0 0 1000 10'); barra.setAttribute('preserveAspectRatio', 'none'); barra.setAttribute('role', 'img'); barra.setAttribute('aria-label', `${r.feitos} de ${r.total} feitos`);
+  for (const [k, n] of [['pronto', r.prontos], ['com-video', r.comVideo], ['andamento', r.andamento]]) { const w = r.total ? (n / r.total) * 1000 : 0, q = document.createElementNS(NS, 'rect'); q.setAttribute('class', `parte ${k}`); q.setAttribute('x', x); q.setAttribute('y', 0); q.setAttribute('width', w); q.setAttribute('height', 10); barra.append(q); x += w; }
+  const rt = r.ritmo || {}, prev = rt.diasParaAcabar ? ` · no ritmo de ${String(rt.porDia).replace('.', ',')} por dia (${rt.ultimos7} na última semana), faltam uns ${rt.diasParaAcabar} dias` : '';
+  // replaceChildren escreveria "null" na tela: os pedaços que não se aplicam saem antes
+  $('#serie').replaceChildren(...[h,
+    el('div', { class: 'nums' }, num(r.prontos, 'prontos', 'pronto'), num(r.andamento, 'em andamento', 'andamento'), semAntigos ? null : num(r.comVideo, 'feitos antes do registro', 'com-video'), num(r.fila, 'na fila', 'fila'), num(r.total, 'áudios', '')),
+    el('div', { class: 'progresso' }, el('b', {}, `${String(r.porcento ?? 0).replace('.', ',')}%`), ` · ${r.feitos ?? 0} de ${r.total} vídeos feitos`), barra,
+    el('p', { class: 'sutil' }, r.inicio ? el('span', { class: 'decorrido' }, '') : null, prev),
+    // rodada que acabou de começar: o painel está no zero, e a página diz por onde as narrações entram
+    vazia ? el('p', {}, el('b', {}, `A rodada ${rd.numero} ainda não tem narrações.`), proxAudio !== null ? ` Elas entram em motor/audio a partir do número ${String(proxAudio).padStart(3, '0')} (vídeo v${String(proxAudio).padStart(3, '0')}): a numeração continua de onde a rodada anterior parou.` : '') : null,
+    r.youtube && !vazia ? el('p', {}, el('b', {}, `No YouTube: ${r.youtube.total} postados`), ` de ${r.feitos} feitos (${r.youtube.publicados} já publicados, ${r.youtube.programados} programados)`,
+      r.youtube.proximo ? ` · o próximo a sair é o ${r.youtube.proximo.video}, em ${quando(r.youtube.proximo.quando)}` : '', r.youtube.ate ? ` · agenda até ${quando(r.youtube.ate)}` : '',
+      r.youtube.publicados + r.youtube.programados + r.youtube.removidos.length === 0 ? el('span', { class: 'sutil' }, ' (o chat da agenda ainda não marcou nenhum)') : null) : null,
+    // o que falta ir para o YouTube (cópia antiga, sem a conta: não mostra)
+    r.youtube && r.youtube.faltam !== undefined && !vazia ? el('div', { class: 'nums' }, num(r.youtube.total, 'postados no YouTube', 'pronto'), num(r.youtube.aProgramar.length, 'prontos para programar', 'andamento'), num(r.youtube.faltam, 'faltam programar ao todo', '')) : null,
+    r.youtube && r.youtube.faltam !== undefined && !vazia ? el('p', {}, el('b', {}, r.youtube.faltam === 0 ? 'Não falta programar nenhum vídeo.' : `Faltam programar ${r.youtube.faltam} de ${r.total}`),
+      r.youtube.faltam === 0 ? '' : r.youtube.aProgramar.length ? ` · já prontos, é só programar (${r.youtube.aProgramar.length}): ${r.youtube.aProgramar.join(', ')}` : ' · nenhum pronto esperando',
+      r.youtube.faltam > r.youtube.aProgramar.length ? ` · ainda em produção ou na fila: ${r.youtube.faltam - r.youtube.aProgramar.length}` : '') : null,
+    r.youtube?.removidos.length ? el('p', { class: 'erro' }, `Removidos do canal, esperando data nova: ${r.youtube.removidos.join(', ')}. Próximos horários livres: ${r.youtube.livres.slice(0, r.youtube.removidos.length).map(quando).join(' · ')}`) : null,
+    vazia ? null : el('p', {}, el('b', {}, `Último pronto: ${r.ultimoPronto || '—'}`), r.buracos.length ? ` · ainda faltam abaixo dele: ${r.buracos.join(', ')}` : ' · sem buracos abaixo dele'),
+    vazia ? null : grade,
+    vazia ? null : legenda(),
+    andam.length ? el('div', {}, el('h3', {}, `Em produção agora (${andam.length})`), andam.sort((a, b) => (b.producao?.porcento ?? 0) - (a.producao?.porcento ?? 0)).map(i => {
+      const p = i.producao || { etapa: 'construindo', porcento: 25, nota: '', em: null, marcada: false };
+      return el('div', { class: 'prod' },
+        el('div', { class: 'prod-linha' }, el('b', {}, i.video), ` ${i.slug.replace(/-/g, ' ')}`, el('span', { class: 'etapa' }, `${ETAPAS_P[p.etapa] || p.etapa} · ${p.porcento}%`)),
+        el('progress', { max: 100, value: p.porcento }),
+        el('div', { class: 'sutil' }, [p.nota, p.em ? `${p.marcada ? 'marcada' : 'vista nos arquivos'} ${haQuanto(p.em)}` : ''].filter(Boolean).join(' · ')),
+        i.handoff ? det(i.video, 'a passagem (o que falta)', el('pre', { class: 'log' }, i.handoff)) : null);
+    })) : null,
+    s.fila ? det('fila', 'ESTADO-FILA.md (a passagem de quem continua)', el('pre', { class: 'log' }, s.fila)) : null,
+    // a rodada completa (tudo feito e com data no YouTube) pode dar lugar à próxima
+    rd.pendencias.length === 0 ? el('div', { class: 'rodada-nova' }, el('p', {}, el('b', {}, `A rodada ${rd.numero} está completa.`), ` Os ${r.total} vídeos estão feitos e com data no YouTube. Para as próximas histórias, comece uma rodada nova: esta fica guardada e o painel volta ao zero.`), rodadaBotao, rodadaRecado) : null,
+    anteriores.length ? el('div', { class: 'rodadas' }, el('h3', {}, 'Rodadas anteriores'), anteriores) : null,
+    el('p', { class: 'sutil' }, s.fonte === 'copia' ? `cópia publicada no repositório às ${new Date(s.geradoEm).toLocaleString('pt-BR')} (esta máquina não tem a pasta da série) · pronto = commit “vN:” no motor · atualiza a cada 30 s` : `lido de ${s.dir} · pronto = commit “vN:” no motor · atualiza a cada 30 s`)].filter(x => x !== null && x !== undefined && x !== false));
+  serieInicio = r.inicio || null; decorrido();
+}
 atualizar(); setInterval(atualizar, 3000);
+// o tempo desde o início, a cada segundo (sem depender da cópia)
+function decorrido() {
+  const e = document.querySelector('#serie .decorrido'); if (!e || !serieInicio) return;
+  let s = Math.max(0, Math.floor((Date.now() - Date.parse(serieInicio)) / 1000)); const d = Math.floor(s / 86400); s %= 86400; const h = Math.floor(s / 3600); s %= 3600; const m = Math.floor(s / 60); s %= 60;
+  e.textContent = `${d} ${d === 1 ? 'dia' : 'dias'}, ${String(h).padStart(2, '0')}h${String(m).padStart(2, '0')}min${String(s).padStart(2, '0')}s desde o início (${new Date(serieInicio).toLocaleDateString('pt-BR')})`;
+}
+let serieInicio = null;
+atualizarSerie(); setInterval(atualizarSerie, 30000); setInterval(decorrido, 1000);
