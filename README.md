@@ -92,7 +92,8 @@ só listam números de peças), os roteiros e as cenas.
 A pasta do módulo é **`video-flovatar/`**: ela se basta (o meu-bot copia só ela) e traz o Estúdio e o motor.
 - `server.mjs` + `estudio/` + `ui/` — o Estúdio (a página do módulo, tema claro e escuro); `instalar.sh`,
   `desinstalar.sh`, `testar.sh`, `config.sh` (ID e PORTA), `preparar-lemo.sh`, `voz.py` (tempos sem o JSON), `CHANGELOG.md`.
-- `lib/` — `flov.js` (palco, personagem, câmera, legenda, luz), `tempos.js` (a linha do tempo), `index.html`, a fonte.
+- `lib/` — `flov.js` (palco, personagem, câmera, legenda, luz), `tempos.js` (a linha do tempo), `index.html`, a fonte;
+  `fundo3d.js` (o cenário 3D atrás dos personagens), `vales/` (os vales, feitos só por código) e `vendor/` (o three.js).
 - `tools/` — `montar.mjs`, `audit.mjs` + `regras.mjs`, `folha.mjs`, `render.sh`, `med.mjs`, `catalogo.mjs`.
 - `pecas/`, `personagens/`, `modelo/` — as peças próprias, as fichas e o ponto de partida de uma cena.
 - `CONTRATO.md`, `MANUAL.md`, `REGRAS-CURTAS.md`.
@@ -118,6 +119,8 @@ feitas numa voz sintética de terceiros e ficam só na máquina de quem as gerou
 - O código, as peças novas, as fichas, os roteiros e as cenas deste repositório: **MIT** (`LICENSE`).
 - As peças do [Flovatar](https://flovatar.com): do Flovatar; não estão aqui e não são cobertas pela licença acima.
 - A fonte Staatliches (`video-flovatar/lib/fontes/`): SIL Open Font License 1.1 (`OFL.txt`).
+- [three.js](https://threejs.org) (`video-flovatar/lib/vendor/`): MIT, © three.js authors (`lib/vendor/THREE-LICENSE`).
+  O `fundo3d.js` é adaptado do motor do meu-bot-video-biblia (do mesmo autor, MIT).
 - [lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar), de Lemomo (LemoLab): renderizador externo, nunca copiado
   para cá; tem licença própria.
 - O texto do Livro de Mórmon não é copiado: os roteiros são paráfrases escritas para a série.

@@ -38,7 +38,31 @@ em `modelo/main.js`; o motor, em `lib/flov.js` (leia os comentários: cada funç
 - `etiqueta(c.tela, 'Rei Benjamim')` (faixa com nome), `letreiro(c.tela, '?')` (texto solto), `veu(c.tela, cor)`.
 - `facho(c, 'atras')`, `halo(c, 'atras')`, `noite(c, { ceu, evita })`, `fogueira(c)`.
 
-## 5. A forma da história
+## 5. Cenário 3D (o vale atrás dos personagens)
+
+O fundo de uma cena pode ser um vale 3D em vez de um cenário SVG. O vale é desenhado pelo three.js num canvas embaixo
+do palco; personagens, letreiros, legenda e auditoria continuam no SVG, por cima, como sempre.
+
+- No `usa.json`: `"vale3d": "zaraenla"` (os vales que existem saem no `node tools/montar.mjs --lista`).
+- No `main.js`: `import { mundo3d } from './fundo3d.js'` e `const vale = await mundo3d('zaraenla', { ambiente: 'manha' })`
+  antes das cenas; o vale entra no lugar do fundo: `palco.cena('gancho', 0, CORTE, vale)`.
+- No `render(t)`: `palco.pintar()` depois de desenhar a cena e antes da legenda (a auditoria reprova cena com vale sem ele).
+- **Câmera 3D**, dentro do desenho da cena, a cada quadro: `vale.camera(de, para, fov)` ou
+  `vale.cameraMove(t, a, b, de0, de1, para0, para1, fov0, fov1)`, em metros. A praça fica em (0, 0, 0). A câmera de
+  sempre: `de` = `[0, 1.6, 9]` (1,6 m do chão), olhando para o fundo (`para` com z negativo). Os lugares do vale ficam
+  em `vale.lugares` (no zaraenla: `templo`, `topoTemplo`, `torre`, `topoTorre`, `praca`).
+- **A câmera 2D continua mandando nos personagens** (`c.camera`, `PLANOS`, `piso`). Com a câmera 3D perto de 1,6 m e
+  olhando reto, o chão do vale passa sob os pés dos planos prontos (no `dupla`, a uns 6 m). Câmera 3D muito alta ou
+  muito baixa faz o personagem parecer flutuar.
+- **Movimento:** aproximar, subir devagar e virar pouco funcionam; deslizar de lado faz o personagem "patinar" sobre o
+  chão (só junto com `passo(t)`, quando ele anda para o mesmo lado).
+- **Luz:** `vale.ambiente('manha')` ou a mistura `vale.ambiente('manha', 'dia', k)` devolve a cor da luz; com
+  `const luz = tinge(c)` (uma vez) e `luz(vale.ambiente(...), 0.45)` (a cada quadro), os personagens pegam a luz do
+  lugar. Ambientes: `manha`, `dia`, `tarde`, `porDoSol`, `crepusculo`, `noite`.
+- **Filme:** `vinheta(c.tela)` escurece as bordas, por cima do vale e embaixo da legenda.
+- O corpo do Flovatar já traz a sombra no chão (`body_ground`): o personagem não precisa de outra sombra sobre o vale.
+
+## 6. A forma da história
 
 1. **Gancho**: no quadro zero já tem gente em tamanho cheio e a legenda; os objetos da frase já estão em silhueta.
 2. **Cada frase, uma cena** (ou mais): quem a frase cita está em quadro; cada palavra-chave ganha um evento (pulo,
@@ -46,7 +70,7 @@ em `modelo/main.js`; o motor, em `lib/flov.js` (leia os comentários: cada funç
 3. **Três ou mais em quadro**: dois na frente e um atrás, no meio e mais alto.
 4. **Fecho**: o título da série, o capítulo e o "a seguir".
 
-## 6. Passo a passo (pelo terminal, na pasta do módulo)
+## 7. Passo a passo (pelo terminal, na pasta do módulo)
 
 ```sh
 cp -R modelo cenas/009-minha-cena && cp meus_timestamps.json cenas/009-minha-cena/tempos.json

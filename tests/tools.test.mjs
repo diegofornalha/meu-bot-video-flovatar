@@ -43,6 +43,13 @@ test('regras: quadro a quadro — cortado, rosto na legenda e foco ausente PRECI
   assert.equal(f.quadros, 1); assert.match(f.erros[0], /filho é o foco do plano 2 \("p2"\) e não aparece/);
 });
 
+test('regras: cena com vale 3D sem palco.pintar() PRECISA falhar; com pintar() passa', () => {
+  const q = (t, semPintar) => ({ t, cena: 'vale', semPintar, atores: [] });
+  assert.deepEqual(conferirQuadros([q(0, false), q(0.1, false)]).erros, []);
+  const r = conferirQuadros([q(0, true), q(0.1, true), q(0.2, false)]);
+  assert.equal(r.quadros, 2); assert.match(r.erros[0], /^0\.00–0\.10 a cena vale tem vale 3D e o render\(t\) não chamou palco\.pintar\(\) .*\(2 quadros\)$/);
+});
+
 test('montar: fichas prontas, ficha e derivada da própria cena, e as recusas', async () => {
   const d = tmp('montar-'), cat = catalogoFalso(path.join(d, 'catalogo.json')), cena = path.join(d, 'cena');
   process.env.FLOVATAR_CATALOGO = cat;
@@ -60,9 +67,16 @@ test('montar: fichas prontas, ficha e derivada da própria cena, e as recusas', 
   usa({ pecas: [99999] }); assert.throws(() => montar(cena), /não existe a peça 99999/);
   usa({ pecas: ['nao-existe'] }); assert.throws(() => montar(cena), /não achei a peça/);
   usa({ personagens: ['x'], fichas: { x: { corpo: 50 } } }); assert.throws(() => montar(cena), /precisa de "nariz"/);
+  // o cenário 3D: só com "vale3d" o motor 3D, o three.js e o vale pedido vão para a pasta; nome desconhecido ou estranho é recusado
+  assert.ok(!fs.existsSync(path.join(cena, 'fundo3d.js')) && !fs.existsSync(path.join(cena, 'vendor')), 'cena sem vale não leva o 3D');
+  usa({ personagens: ['benjamim'], vale3d: 'zaraenla' }); assert.deepEqual(montar(cena).vales, ['zaraenla']);
+  for (const f of ['fundo3d.js', 'vendor/three.module.js', 'vendor/three.core.js', 'vales/zaraenla.js']) assert.ok(fs.existsSync(path.join(cena, f)), f);
+  usa({ vale3d: 'atlantida' }); assert.throws(() => montar(cena), /não existe o vale "atlantida" \(há: zaraenla/);
+  usa({ vale3d: ['../fundo3d'] }); assert.throws(() => montar(cena), /nome de vale inválido/);
+  usa({ vale3d: 7 }); assert.throws(() => montar(cena), /nome de vale inválido/);
   usa({ pecas: ['t'], derivadas: { t: { base: 143, troca: { 'vermelho': '#fff' } } } }); assert.throws(() => montar(cena), /#hex/);
   fs.writeFileSync(path.join(cena, 'usa.json'), '{'); assert.throws(() => montar(cena), /não é um JSON válido/);
-  assert.match(lista(), /benjamim · Rei Benjamim/); assert.match(lista(), /834 · background · peça de teste 834/);
+  assert.match(lista(), /benjamim · Rei Benjamim/); assert.match(lista(), /^zaraenla · Zaraenla/m); assert.match(lista(), /834 · background · peça de teste 834/);
   // sem catálogo: o montar diz como conseguir (código 2 pela linha de comando), e a lista continua saindo
   usa({ personagens: ['benjamim'] });
   const semCat = { ...process.env, FLOVATAR_CATALOGO: path.join(d, 'nao-existe.json') };

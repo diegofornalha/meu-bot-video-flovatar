@@ -5,7 +5,7 @@
       "id": "video-flovatar",
       "rotulo": "Vídeo Flovatar",
       "descricao": "Histórias do Livro de Mórmon em vídeo vertical (1080 × 1920) no traço do Flovatar: personagens montados com peças, legenda presa a cada palavra e cada evento da tela no segundo da narração. Você envia o áudio (e, se tiver, o tempo de cada palavra); o agente propõe os planos e você aprova; ele escreve a cena e confere quadro a quadro; um revisor independente aponta problemas; você aprova a folha de teste e o Estúdio renderiza e entrega o MP4.",
-      "versao": "0.1.0",
+      "versao": "0.2.0",
       "pasta": "video-flovatar",
       "instalar": "instalar.sh",
       "desinstalar": "desinstalar.sh",

@@ -2,7 +2,7 @@
 # A prova do repositório (a mesma do modelo de módulos do meu-bot). Só lê: não muda nada.
 #   sh ferramentas/checar.sh
 RAIZ=$(cd "$(dirname "$0")/.." && pwd); cd "$RAIZ"; export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"; ERROS=0
-for f in ferramentas/*.mjs tests/*.mjs video-flovatar/*.mjs video-flovatar/estudio/*.mjs video-flovatar/tools/*.mjs video-flovatar/ui/*.js video-flovatar/lib/*.js video-flovatar/modelo/main.js historias/*/main.js; do
+for f in ferramentas/*.mjs tests/*.mjs video-flovatar/*.mjs video-flovatar/estudio/*.mjs video-flovatar/tools/*.mjs video-flovatar/ui/*.js video-flovatar/lib/*.js video-flovatar/lib/vales/*.js video-flovatar/modelo/main.js historias/*/main.js; do
   [ -f "$f" ] || continue; node --check "$f" 2>/dev/null && echo "ok   js    $f" || { echo "ERRO js    $f"; ERROS=$((ERROS+1)); }; done
 for f in video-flovatar/*.sh video-flovatar/tools/*.sh ferramentas/*.sh motor/*.sh; do
   [ -f "$f" ] || continue; sh -n "$f" 2>/dev/null && echo "ok   sh    $f" || { echo "ERRO sh    $f"; ERROS=$((ERROS+1)); }; done

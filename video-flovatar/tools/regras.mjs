@@ -26,12 +26,13 @@ export function conferirCenas({ cenas, palavras = [], dur, durEsperada, planos =
   return e;
 }
 
-/** O que se confere quadro a quadro: quadros = [{ t, cena, atores: [{ nome, cortado, legenda }] }] (palco.auditar()).
+/** O que se confere quadro a quadro: quadros = [{ t, cena, semPintar, atores: [{ nome, cortado, legenda }] }] (palco.auditar()).
  *  Devolve { erros: [frases, com trechos seguidos juntos], quadros: nº de quadros com problema }. */
 export function conferirQuadros(quadros, { planos = null } = {}) {
   const ruins = new Set(), abertos = new Map(), trechos = [];
   const marca = (f, chave, frase) => { ruins.add(f.t); const a = abertos.get(chave); if (a && a.visto === f.i - 1) { a.visto = f.i; a.ate = f.t; a.n++; } else { const n = { de: f.t, ate: f.t, n: 1, visto: f.i, frase }; abertos.set(chave, n); trechos.push(n); } };
   quadros.forEach((f, i) => { f = { ...f, i };
+    if (f.semPintar) marca(f, `${f.cena}|pintar`, `a cena ${f.cena} tem vale 3D e o render(t) não chamou palco.pintar() (chame depois de desenhar a cena: sem ele o fundo fica parado ou vazio)`);
     for (const a of f.atores || []) {
       if (a.cortado) marca(f, `${f.cena}|${a.nome}|c`, `${a.nome} cortado na borda ${a.cortado} (cena ${f.cena}; quem entra ou sai andando leva sai: true)`);
       if (a.legenda) marca(f, `${f.cena}|${a.nome}|l`, `${a.nome} com o rosto na faixa da legenda (cena ${f.cena}; suba o personagem: c.piso(s))`);

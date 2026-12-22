@@ -1,8 +1,8 @@
 // tools/audit.mjs — monta a cena, abre a página e percorre quadro a quadro (window.render(t) + PALCO.auditar()).
 //   node tools/audit.mjs <cena> [--passo 0.0333] [--de a] [--ate b] [--dur segundos] [--planos planos.json]
 // Confere (regras em tools/regras.mjs): cortes entre palavras, cenas emendadas e ≥ 0,8 s, DUR = áudio + 0,8 s (--dur),
-// palco.conferir desligado, ninguém cortado na borda sem `sai: true`, nenhum rosto na faixa da legenda e, com
-// --planos (ou planos.json na pasta), os cortes e o foco dos planos aprovados. Termina em "OK: …" (código 0) ou em
+// palco.conferir desligado, ninguém cortado na borda sem `sai: true`, nenhum rosto na faixa da legenda, palco.pintar()
+// nas cenas com vale 3D e, com --planos (ou planos.json na pasta), os cortes e o foco dos planos aprovados. Termina em "OK: …" (código 0) ou em
 // "TOTAL de quadros com problema: N" (código 1). Código 2 = não rodou (falta o lemo-opuscar ou o catálogo).
 import fs from 'node:fs';
 import path from 'node:path';

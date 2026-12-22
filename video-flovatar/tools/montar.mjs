@@ -4,8 +4,10 @@
 //   { "personagens": ["benjamim", "guarda"],            fichas de personagens/ ou as de "fichas" (abaixo)
 //     "pecas": [834, "trono", "tunica-vinho"],          número = id do catálogo; texto = derivada ou pecas/<nome>.svg
 //     "fichas": { "guarda": { "nome": "Guarda", "corpo": 50, "roupa": "tunica-vinho", "cabelo": 322, "nariz": 455 } },   (opcional)
-//     "derivadas": { "tunica-cinza": { "base": 143, "troca": { "#eaeaea": "#888" } } } }                               (opcional)
-// e grava na pasta: pecas.json (só as peças usadas + as fichas resolvidas), flov.js, tempos.js, index.html e a fonte.
+//     "derivadas": { "tunica-cinza": { "base": 143, "troca": { "#eaeaea": "#888" } } },                               (opcional)
+//     "vale3d": "zaraenla" }                            cenário 3D de lib/vales/ (um nome ou uma lista; opcional)
+// e grava na pasta: pecas.json (só as peças usadas + as fichas resolvidas), flov.js, tempos.js, index.html e a fonte;
+// com "vale3d", também fundo3d.js, vendor/ (o three.js), vales/<nome>.js e ceus/ (as fotos de céu).
 // O tempos.json (o tempo de cada palavra) já fica na pasta da cena; num clone do repositório, "audio": "NNN_slug" busca em audio/.
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -23,6 +25,9 @@ export const OLHOS = {
 };
 export const BOCAS = { padrao: { sorriso: 442, feliz: 434, aberta: 437, triste: 429, grito: 440, dentes: 428 } };
 const ANIMADA = /@keyframes|<animate/;
+/** Os vales 3D que existem (lib/vales/<nome>.js), com a primeira linha do comentário de cada um. */
+export const vales = () => fs.readdirSync(path.join(RAIZ, 'lib/vales')).filter(f => f.endsWith('.js')).sort()
+  .map(f => ({ nome: f.slice(0, -3), sobre: (fs.readFileSync(path.join(RAIZ, 'lib/vales', f), 'utf8').match(/^\/\/\s*(.+)/) || [, ''])[1] }));
 
 let cache = null;
 export function catalogo() {
@@ -86,12 +91,29 @@ export function montar(H) {
       barba: op('barba'), chapeu: op('chapeu'), acessorios: Object.fromEntries(Object.entries(f.acessorios || {}).map(([n, ref]) => [n, usar(ref, nome)])) };
   }
   for (const ref of usa.pecas || []) usar(ref, 'pecas');
+  const v3 = usa.vale3d == null ? [] : [].concat(usa.vale3d), existem = vales().map(v => v.nome);
+  for (const v of v3) {
+    if (typeof v !== 'string' || !NOME.test(v)) throw new Error(`vale3d: nome de vale inválido "${String(v).slice(0, 40)}" (um nome ou uma lista de nomes)`);
+    if (!existem.includes(v)) throw new Error(`vale3d: não existe o vale "${v}" (há: ${existem.join(', ')})`);
+  }
+  // sem "vale3d" o motor 3D não vai para a pasta: uma cena que o importa pararia com um 404 do renderizador, sem dizer por quê
+  const main = path.join(H, 'main.js');
+  if (!v3.length && fs.existsSync(main) && /from\s*['"]\.\/fundo3d\.js['"]/.test(fs.readFileSync(main, 'utf8')))
+    throw new Error(`o main.js usa o fundo3d.js (vale 3D), mas o usa.json não pede nenhum vale: ponha "vale3d": "<nome>" (há: ${existem.join(', ')})`);
 
   fs.writeFileSync(path.join(H, 'pecas.json'), JSON.stringify({ pecas, personagens }));
   if (usa.audio && NOME.test(String(usa.audio))) { const t = path.join(RAIZ, '..', 'audio', usa.audio + '_timestamps.json'); if (fs.existsSync(t)) fs.copyFileSync(t, path.join(H, 'tempos.json')); }
   for (const f of ['flov.js', 'tempos.js', 'index.html']) fs.copyFileSync(path.join(RAIZ, 'lib', f), path.join(H, f));
   fs.copyFileSync(path.join(RAIZ, 'lib/fontes/Staatliches-Regular.ttf'), path.join(H, 'Staatliches-Regular.ttf'));
-  return { pecas, personagens, avisos };
+  if (v3.length) {     // o cenário 3D: o motor dele, o three.js e só os vales pedidos
+    fs.mkdirSync(path.join(H, 'vendor'), { recursive: true }); fs.mkdirSync(path.join(H, 'vales'), { recursive: true });
+    fs.copyFileSync(path.join(RAIZ, 'lib/fundo3d.js'), path.join(H, 'fundo3d.js'));
+    for (const f of ['three.module.js', 'three.core.js']) fs.copyFileSync(path.join(RAIZ, 'lib/vendor', f), path.join(H, 'vendor', f));
+    for (const v of v3) fs.copyFileSync(path.join(RAIZ, 'lib/vales', v + '.js'), path.join(H, 'vales', v + '.js'));
+    fs.mkdirSync(path.join(H, 'ceus'), { recursive: true });      // as fotos de céu (CC0), que também iluminam o vale
+    for (const f of fs.readdirSync(path.join(RAIZ, 'lib/ceus')).filter(f => f.endsWith('.jpg'))) fs.copyFileSync(path.join(RAIZ, 'lib/ceus', f), path.join(H, 'ceus', f));
+  }
+  return { pecas, personagens, avisos, vales: v3 };
 }
 
 /** A lista do que a cena pode usar (texto): fichas e peças do módulo e, se houver catálogo, id · categoria · nome de cada peça. */
@@ -100,6 +122,8 @@ export function lista() {
   for (const f of fs.readdirSync(path.join(RAIZ, 'personagens')).filter(f => f.endsWith('.json')).sort()) { const j = ler(path.join(RAIZ, 'personagens', f)); l.push(`${f.slice(0, -5)} · ${j.nome || ''} · ${JSON.stringify(j)}`); }
   l.push('', '## Peças do módulo (pecas/*.svg; "fundo-*" são cenários 3000×3000)');
   l.push(fs.readdirSync(path.join(RAIZ, 'pecas')).filter(f => f.endsWith('.svg')).map(f => f.slice(0, -4)).sort().join(', '));
+  l.push('', '## Vales 3D (usa.json: "vale3d"; na cena: await mundo3d(nome) do fundo3d.js, como fundo de palco.cena)');
+  for (const v of vales()) l.push(`${v.nome} · ${v.sobre}`);
   l.push('', '## Derivadas prontas (peça do catálogo com cores trocadas)');
   for (const [k, d] of Object.entries(ler(path.join(RAIZ, 'pecas/derivadas.json')))) l.push(`${k} · base ${d.base} · ${d.nota || ''}`);
   l.push('', '## Catálogo do Flovatar (id · categoria · nome)');
@@ -114,6 +138,6 @@ if (process.argv[1] && fs.realpathSync(process.argv[1]) === fileURLToPath(import
     if (a[0] === '--lista') { const t = lista(); if (a[1]) fs.writeFileSync(a[1], t); else process.stdout.write(t); }
     else if (!a[0]) { console.error('uso: node tools/montar.mjs <cena>  |  node tools/montar.mjs --lista [saida.txt]'); process.exit(2); }
     else { const r = montar(a[0]); for (const x of r.avisos) console.log('aviso: ' + x);
-      console.log(`${path.basename(path.resolve(a[0]))}: ${Object.keys(r.pecas).length} peças (${Math.round(fs.statSync(path.join(a[0], 'pecas.json')).size / 1024)} KB), ${Object.keys(r.personagens).length} personagens`); }
+      console.log(`${path.basename(path.resolve(a[0]))}: ${Object.keys(r.pecas).length} peças (${Math.round(fs.statSync(path.join(a[0], 'pecas.json')).size / 1024)} KB), ${Object.keys(r.personagens).length} personagens${r.vales.length ? `, vale 3D: ${r.vales.join(', ')}` : ''}`); }
   } catch (e) { console.error(e.message); process.exit(e instanceof SemCatalogo ? 2 : 1); }
 }
