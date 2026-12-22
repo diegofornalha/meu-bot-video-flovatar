@@ -51,6 +51,11 @@ sh ferramentas/pronto.sh commit v009 "Mosias 8: as placas de ouro"   # só passa
 node ferramentas/medida.mjs --desde 2026-12-23      # horas e rodadas por vídeo, vídeos por dia
 ```
 
+O **maestro** (`ferramentas/maestro.mjs`) toca a fila sem IA: abre uma conversa por vídeo no app, pelo controle local,
+e manda "continue" quando ela para. Só roda da pasta principal do clone (nunca de um worktree) e recusa opção que não
+conhece. `--seco` mostra o que faria, `--estado` o que ele acompanha, `--vagas N` quantas conversas ao mesmo tempo,
+`--instalar` liga o launchd (a cada 3 min) e `--parar` desliga. O estado fica em `~/.cache/videos-flovatar-chat/`.
+
 Os dados ficam em `MODULO_DADOS`, ou `$MEU_BOT_VIDEO_DADOS/flovatar`, ou `~/.local/share/meu-bot-video/flovatar`.
 Desligar ou atualizar o módulo nunca os apaga.
 
