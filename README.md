@@ -39,6 +39,17 @@ sh ferramentas/andamento.sh         # publica a cópia do andamento (serie/andam
 node video-flovatar/serie.mjs postado v009 2027-01-05 12:00    # marca a data no YouTube (quem agenda)
 ```
 
+A produção de cada vídeo (o que a skill segue) está em [`ferramentas/guia/`](ferramentas/guia/): as regras comuns e os
+modelos de prompt do construtor e do revisor. As ferramentas dela:
+```sh
+node ferramentas/onde.mjs v009                      # onde fica tudo do vídeo: narração, tempos, história, entrega
+node ferramentas/olhar.mjs <mp4> <pasta>            # folhas e tiras para OLHAR o vídeo; --antes mostra só o que mudou
+node ferramentas/veredito.mjs v009 1 APROVADO       # o revisor registra cada rodada (REPROVADO --bloqueantes N)
+sh ferramentas/pronto.sh checar v009 009-mosias-08 <pasta>     # decode, folha, stage só do código, varredura
+sh ferramentas/pronto.sh commit v009 "Mosias 8: as placas de ouro"   # só passa com APROVADO para o mp4 da pasta
+node ferramentas/medida.mjs --desde 2026-12-23      # horas e rodadas por vídeo, vídeos por dia
+```
+
 Os dados ficam em `MODULO_DADOS`, ou `$MEU_BOT_VIDEO_DADOS/flovatar`, ou `~/.local/share/meu-bot-video/flovatar`.
 Desligar ou atualizar o módulo nunca os apaga.
 
