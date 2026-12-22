@@ -54,7 +54,7 @@
       "guia": {
         "paraQue": "Acompanhar a série O Livro de Mórmon em vídeo curto vertical, no traço do Flovatar: quantos vídeos da rodada estão prontos, quais estão em produção e em que etapa, e o que falta programar no YouTube.",
         "cuidados": [
-          "A página só mostra o andamento. Quem faz os vídeos é a skill gerar-videos-flovatar, no computador da série.",
+          "A página só mostra o andamento. Quem faz os vídeos é a skill gerar-videos-flovatar, no computador da série. A skill se importa por outro link: https://github.com/diegofornalha/skill-gerar-videos-flovatar (o link deste módulo não serve no campo das skills).",
           "Numa máquina sem a pasta da série, a página mostra a cópia publicada no repositório (atualizada pelo computador da série).",
           "O catálogo de peças do Flovatar não vem no módulo (as peças são do Flovatar) e só faz falta para construir cenas. Confira os termos de uso do Flovatar antes de publicar vídeos feitos com ele.",
           "Deus, anjos e visões aparecem só como luz; o roteiro e a narração são seus.",

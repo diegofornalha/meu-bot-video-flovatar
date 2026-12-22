@@ -27,6 +27,9 @@ em produção (a primeira `pronto.sh etapa vNNN …`). Ela lê a pasta da série
 o repositório em `motor/`, as narrações em `motor/audio/NNN_slug.mp3`, as entregas em `LDM/<livro>/cap-CC/`); numa
 máquina sem essa pasta, mostra a cópia publicada em [`serie/andamento.json`](serie/andamento.json).
 
+A skill se importa por outro link, o do repositório dela: `https://github.com/diegofornalha/skill-gerar-videos-flovatar`.
+O link deste repositório é o do **módulo** e não serve no campo das skills.
+
 Quem faz os vídeos é a skill **`gerar-videos-flovatar`**, numa conversa do app: um construtor escreve a cena, um
 revisor independente olha os quadros e aprova ou reprova, e só o aprovado vira o commit `vNNN:` que a página conta
 como pronto. O formulário "Vídeo novo" (um vídeo avulso, do áudio à entrega, dentro da própria página) saiu da tela
