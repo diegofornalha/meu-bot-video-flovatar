@@ -3,6 +3,12 @@
 Uma seção por versão, a mais nova em cima, em linguagem de quem usa. A versão de cima é a `versao` do módulo no
 `modulos.json` (o `ferramentas/checar.sh` confere).
 
+## 0.7.1
+
+- O tempo da rodada ("X dias desde o início") não corre mais enquanto a rodada nova está vazia: fica parado no zero e só
+  começa a contar quando o primeiro vídeo entra em produção (a primeira etapa marcada). A data em que a rodada foi aberta
+  aparece ao lado.
+
 ## 0.7.0
 
 A numeração pula para a 0.7.0 para andar junto com o Vídeo bíblico, de onde vêm estas mudanças.

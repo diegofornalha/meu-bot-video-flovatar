@@ -22,7 +22,8 @@ módulo **não traz**: o catálogo de peças do Flovatar (veja [O catálogo](#o-
 A página do Estúdio é o **andamento da série**: quantos vídeos da rodada estão prontos, em andamento e na fila, a
 porcentagem, o tempo desde o início, um quadrinho por vídeo (com a etapa em que está) e quantos já foram postados ou
 programados no YouTube. Uma **rodada** é um lote de narrações; "Começar nova rodada" guarda o retrato da que fechou e
-zera a contagem (a numeração `vNNN` continua). Ela lê a pasta da série (`SERIE_DIR`, padrão `~/Desktop/vídeos/flovatar`:
+zera a contagem (a numeração `vNNN` continua); o tempo da rodada nova fica parado no zero até o primeiro vídeo entrar
+em produção (a primeira `pronto.sh etapa vNNN …`). Ela lê a pasta da série (`SERIE_DIR`, padrão `~/Desktop/vídeos/flovatar`:
 o repositório em `motor/`, as narrações em `motor/audio/NNN_slug.mp3`, as entregas em `LDM/<livro>/cap-CC/`); numa
 máquina sem essa pasta, mostra a cópia publicada em [`serie/andamento.json`](serie/andamento.json).
 

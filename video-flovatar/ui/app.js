@@ -138,7 +138,8 @@ async function atualizarSerie(agora = false) {
   $('#serie').replaceChildren(...[h,
     el('div', { class: 'nums' }, num(r.prontos, 'prontos', 'pronto'), num(r.andamento, 'em andamento', 'andamento'), semAntigos ? null : num(r.comVideo, 'feitos antes do registro', 'com-video'), num(r.fila, 'na fila', 'fila'), num(r.total, 'áudios', '')),
     el('div', { class: 'progresso' }, el('b', {}, `${String(r.porcento ?? 0).replace('.', ',')}%`), ` · ${r.feitos ?? 0} de ${r.total} vídeos feitos`), barra,
-    el('p', { class: 'sutil' }, r.inicio ? el('span', { class: 'decorrido' }, '') : null, prev),
+    // rodada aberta e ainda sem vídeo em produção: o tempo fica parado no zero e só corre a partir da primeira etapa marcada
+    el('p', { class: 'sutil' }, r.inicio ? el('span', { class: 'decorrido' }, '') : rd.numero > 1 ? `0 dias, 00h00min00s · a contagem começa quando o primeiro vídeo entrar em produção${rd.inicio ? ` (rodada aberta em ${dia(rd.inicio)})` : ''}` : null, prev),
     // rodada que acabou de começar: o painel está no zero, e a página diz por onde as narrações entram
     vazia ? el('p', {}, el('b', {}, `A rodada ${rd.numero} ainda não tem narrações.`), proxAudio !== null ? ` Elas entram em motor/audio a partir do número ${String(proxAudio).padStart(3, '0')} (vídeo v${String(proxAudio).padStart(3, '0')}): a numeração continua de onde a rodada anterior parou.` : '') : null,
     r.youtube && !vazia ? el('p', {}, el('b', {}, `No YouTube: ${r.youtube.total} postados`), ` de ${r.feitos} feitos (${r.youtube.publicados} já publicados, ${r.youtube.programados} programados)`,

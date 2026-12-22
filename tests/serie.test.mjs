@@ -142,7 +142,7 @@ function serieCompleta() {
 
 test('rodada: sem serie/rodada.json é a rodada 1 desde o áudio 0, e arquivo estragado não derruba', () => {
   const { d, motor } = serieFalsa();
-  assert.deepEqual(lerRodada(motor), { numero: 1, inicio: null, deAudio: 0 });
+  assert.deepEqual(lerRodada(motor), { numero: 1, inicio: null, deAudio: 0, producaoDesde: null });
   const s = lerSerie(d, { prontos: new Map(), historico: { inicio: null, datas: new Map() } });
   assert.deepEqual({ numero: s.rodada.numero, deAudio: s.rodada.deAudio, proximoAudio: s.rodada.proximoAudio }, { numero: 1, deAudio: 0, proximoAudio: 15 });
   assert.deepEqual(s.anteriores, []);
@@ -159,13 +159,14 @@ test('rodada: o andamento mostra só os áudios da rodada atual, com o início e
   fs.writeFileSync(path.join(motor, 'serie', 'rodada.json'), JSON.stringify({ numero: 2, inicio: '2026-01-08T00:00:00Z', deAudio: 13 }));
   const s = lerSerie(d, { prontos: new Map([['v011', 'Um'], ['v013', 'Três']]), historico: { inicio: '2026-01-01T00:00:00Z', datas: new Map([['v013', '2026-01-09T00:00:00Z'], ['v011', '2026-01-09T00:00:00Z']]) }, agora });
   assert.deepEqual(s.itens.map(i => [i.audio, i.video, i.estado]), [[13, 'v013', 'pronto'], [14, 'v014', 'com-video']]);
-  assert.equal(s.resumo.total, 2); assert.equal(s.resumo.inicio, '2026-01-08T00:00:00.000Z', 'o início é o da rodada, não o 1º commit');
+  assert.equal(s.resumo.total, 2); assert.equal(s.resumo.inicio, '2026-01-09T00:00:00.000Z', 'o tempo conta do primeiro sinal de produção da rodada (o commit do v013), não do 1º commit do motor');
   assert.equal(s.resumo.ritmo.ultimos7, 1, 'o pronto da rodada anterior (v011) não entra no ritmo');
   assert.deepEqual(s.rodada, { numero: 2, inicio: '2026-01-08T00:00:00.000Z', deAudio: 13, proximoAudio: 15, pendencias: ['2 sem data no YouTube'] });
   fs.writeFileSync(path.join(motor, 'serie', 'rodada.json'), JSON.stringify({ numero: 3, inicio: '2026-01-09T00:00:00Z', deAudio: 15 }));
   const z = lerSerie(d, { prontos: new Map([['v011', 'Um']]), historico: { inicio: '2026-01-01T00:00:00Z', datas: new Map() }, agora });
   assert.equal(z.itens.length, 0);
-  assert.deepEqual({ ...z.resumo, youtube: null, ritmo: null }, { total: 0, prontos: 0, andamento: 0, comVideo: 0, fila: 0, ultimoPronto: null, buracos: [], feitos: 0, porcento: 0, inicio: '2026-01-09T00:00:00.000Z', youtube: null, ritmo: null });
+  assert.deepEqual({ ...z.resumo, youtube: null, ritmo: null }, { total: 0, prontos: 0, andamento: 0, comVideo: 0, fila: 0, ultimoPronto: null, buracos: [], feitos: 0, porcento: 0, inicio: null, youtube: null, ritmo: null });
+  assert.equal(z.rodada.inicio, '2026-01-09T00:00:00.000Z', 'a rodada sabe quando foi aberta, mas sem vídeo em produção o tempo não conta');
   assert.deepEqual(z.resumo.youtube.aProgramar, []); assert.equal(z.resumo.youtube.faltam, 0);
   assert.deepEqual(z.rodada.pendencias, ['ainda não tem narrações']); assert.equal(z.rodada.proximoAudio, 15);
 });
@@ -192,7 +193,7 @@ test('rodada nova: guarda o retrato, zera o andamento, continua a numeração e 
   const f = JSON.parse(fs.readFileSync(path.join(motor, 'serie', 'rodadas', '01.json'), 'utf8'));
   assert.deepEqual({ numero: f.numero, inicio: f.inicio, fim: f.fim, deAudio: f.deAudio, ateAudio: f.ateAudio, resumo: f.resumo }, { numero: 1, inicio: '2026-01-01T00:00:00.000Z', fim: agora.toISOString(), deAudio: 10, ateAudio: 14, resumo: { total: 5, prontos: 5, comVideo: 0, andamento: 0, fila: 0, feitos: 5 } });
   assert.deepEqual(f.itens[0], { audio: 10, video: 'v010', slug: 'mosias-10-hist', titulo: 'Título 10', estado: 'pronto' });
-  assert.deepEqual(lerRodada(motor), { numero: 2, inicio: agora.toISOString(), deAudio: 15 });
+  assert.deepEqual(lerRodada(motor), { numero: 2, inicio: agora.toISOString(), deAudio: 15, producaoDesde: null });
   assert.equal(fs.readFileSync(path.join(motor, 'serie', 'etapas.json'), 'utf8'), '{}\n', 'as etapas da rodada fechada saem');
   assert.equal(fs.readFileSync(path.join(motor, 'serie', 'postados.json'), 'utf8'), postadosAntes, 'o registro do YouTube não muda');
   assert.equal(fs.readdirSync(path.join(d, 'motor', 'audio')).length, arquivos, 'nenhum áudio é apagado');
@@ -202,7 +203,7 @@ test('rodada nova: guarda o retrato, zera o andamento, continua a numeração e 
   assert.match(passagem, /fechou com 5 vídeos \(v010 a v014\)/); assert.ok(!passagem.includes(os.homedir()), 'sem caminho da máquina');
   // o andamento depois: zero, com a rodada 1 em "anteriores" e o YouTube dela de agora
   const s = lerSerie(d, { ...deps, agora });
-  assert.equal(s.itens.length, 0); assert.equal(s.resumo.total, 0); assert.equal(s.resumo.porcento, 0); assert.equal(s.resumo.inicio, agora.toISOString());
+  assert.equal(s.itens.length, 0); assert.equal(s.resumo.total, 0); assert.equal(s.resumo.porcento, 0); assert.equal(s.resumo.inicio, null, 'rodada vazia: o tempo fica parado');
   assert.deepEqual(s.rodada, { numero: 2, inicio: agora.toISOString(), deAudio: 15, proximoAudio: 15, pendencias: ['ainda não tem narrações'] });
   assert.equal(s.anteriores.length, 1);
   const a = s.anteriores[0], prog = a.itens.filter(i => i.youtube.estado === 'programado').map(i => i.video);
@@ -218,6 +219,32 @@ test('rodada nova: guarda o retrato, zera o andamento, continua a numeração e 
   assert.deepEqual(n.itens.map(i => [i.audio, i.video, i.estado]), [[15, 'v015', 'fila']]); assert.equal(n.rodada.proximoAudio, 16);
   // a cópia pública leva a rodada e as anteriores
   const c = exportar(d, { ...deps, agora }); assert.equal(c.rodada.numero, 2); assert.equal(c.anteriores[0].itens.length, 5);
+});
+
+test('rodada nova: o tempo só conta quando o primeiro vídeo entra em produção, e a hora fica gravada uma vez', () => {
+  const { d, motor, deps } = serieCompleta(), aberta = new Date('2026-01-12T15:00:00Z'), le = () => JSON.parse(fs.readFileSync(path.join(motor, 'serie', 'rodada.json'), 'utf8'));
+  // rodada 1 (sem rodada.json): marcar etapa não cria o arquivo
+  marcarEtapa(motor, 'v012', 'revisao', '', aberta); assert.equal(fs.existsSync(path.join(motor, 'serie', 'rodada.json')), false);
+  novaRodada(d, { ...deps, agora: aberta, etapas: new Map() });
+  for (const n of [15, 16]) fs.writeFileSync(path.join(d, 'motor', 'audio', `0${n}_mosias-${n}-nova.mp3`), '');
+  const parado = lerSerie(d, { ...deps, agora: new Date('2026-01-20T00:00:00Z') });
+  assert.equal(parado.resumo.total, 2); assert.equal(parado.resumo.inicio, null, 'narrações na fila ainda não são produção'); assert.equal(parado.rodada.inicio, aberta.toISOString());
+  // etapa de um vídeo da rodada anterior não liga o contador; "limpar" também não
+  marcarEtapa(motor, 'v014', 'correcao', 'refazendo um antigo', new Date('2026-01-20T01:00:00Z')); marcarEtapa(motor, 'v015', 'limpar', '', new Date('2026-01-20T02:00:00Z'));
+  assert.equal(le().producaoDesde, undefined);
+  // a primeira etapa de um vídeo desta rodada liga (escrito "v15" ou "v015"), e as seguintes não mexem na hora
+  marcarEtapa(motor, 'v15', 'planos', 'maestro', new Date('2026-01-21T10:00:00Z')); marcarEtapa(motor, 'v016', 'planos', '', new Date('2026-01-22T10:00:00Z')); marcarEtapa(motor, 'v015', 'render', '', new Date('2026-01-23T10:00:00Z'));
+  assert.deepEqual(le(), { numero: 2, inicio: aberta.toISOString(), deAudio: 15, producaoDesde: '2026-01-21T10:00:00.000Z' });
+  const s = lerSerie(d, { ...deps, agora: new Date('2026-01-24T00:00:00Z') });
+  assert.equal(s.resumo.inicio, '2026-01-21T10:00:00.000Z'); assert.equal(s.rodada.inicio, aberta.toISOString()); assert.equal(s.resumo.andamento, 2);
+  // sem a hora gravada (etapas marcadas por um motor antigo), vale a etapa marcada mais antiga dos vídeos da rodada
+  fs.writeFileSync(path.join(motor, 'serie', 'rodada.json'), JSON.stringify({ numero: 2, inicio: aberta.toISOString(), deAudio: 15 }));
+  assert.equal(lerSerie(d, { ...deps, agora: new Date('2026-01-24T00:00:00Z') }).resumo.inicio, '2026-01-22T10:00:00.000Z');
+  // e a rodada fechada guarda quando foi aberta
+  marcarEtapa(motor, 'v015', 'limpar'); marcarEtapa(motor, 'v016', 'limpar');
+  for (const n of [15, 16]) marcarPostado(motor, `v0${n}`, `2026-02-${n} 12:00`);
+  const r3 = novaRodada(d, { ...deps, prontos: new Map([...deps.prontos, ['v015', 'A'], ['v016', 'B']]), agora: new Date('2026-01-25T00:00:00Z') });
+  assert.equal(r3.rodada.numero, 3); assert.equal(lerRodadasFechadas(motor)[1].inicio, aberta.toISOString());
 });
 
 test('vDe e pastaDoVideo: o vídeo leva o número da narração com três algarismos e a entrega sai do slug', () => {
