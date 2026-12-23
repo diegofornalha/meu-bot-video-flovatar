@@ -401,7 +401,8 @@ export function lerConteudo(dir, motor, rodada, itens) {
     const doTexto = !!i && (!novo || adotado);   // a narração que existe é a do texto que vale agora
     const audio = feito || (doTexto && mp3 && marca.md5 === md5(fs.readFileSync(mp3))) ? 'aprovado' : doTexto ? 'aprovar' : texto === 'aprovado' ? 'narrar' : i ? 'antigo' : 'falta';
     const video = feito || (audio === 'aprovado' ? 'falta' : 'espera');
-    return { video: vDe(n), slug: i?.slug ?? atual?.slug ?? novo.slug, etapas: { texto, audio, video } };
+    // o nome só vai aqui quando a história ainda não tem narração: nas outras ele já está em `itens`
+    return { video: vDe(n), ...(i ? {} : { slug: atual?.slug ?? novo.slug }), etapas: { texto, audio, video } };
   });
   const conta = k => historias.reduce((o, h) => { o[h.etapas[k]] = (o[h.etapas[k]] || 0) + 1; return o; }, {});
   return { total: historias.length, texto: conta('texto'), audio: conta('audio'), video: conta('video'), historias };

@@ -3,6 +3,11 @@
 Uma seção por versão, a mais nova em cima, em linguagem de quem usa. A versão de cima é a `versao` do módulo no
 `modulos.json` (o `ferramentas/checar.sh` confere).
 
+## 0.14.1
+
+- **Os dados das etapas chegam às outras máquinas**: a trava de privacidade confundia um título ("a passagem secreta") com
+  um segredo e segurava a cópia do andamento. O nome da história deixou de ser repetido.
+
 ## 0.14.0
 
 - **Do tema ao vídeo**: logo abaixo do título, o Estúdio mostra as quatro etapas da produção e o motor de cada uma: tema
