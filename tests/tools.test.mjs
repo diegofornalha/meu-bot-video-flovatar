@@ -80,13 +80,15 @@ test('montar: fichas prontas, ficha e derivada da própria cena, e as recusas', 
   // o cenário 3D: só com "vale3d" o motor 3D, o three.js e o vale pedido vão para a pasta; nome desconhecido ou estranho é recusado
   assert.ok(!fs.existsSync(path.join(cena, 'fundo3d.js')) && !fs.existsSync(path.join(cena, 'vendor')), 'cena sem vale não leva o 3D');
   usa({ personagens: ['benjamim'], vale3d: 'zaraenla' }); assert.deepEqual(montar(cena).vales, ['zaraenla']);
-  for (const f of ['fundo3d.js', 'vendor/three.module.js', 'vendor/three.core.js', 'vales/zaraenla.js']) assert.ok(fs.existsSync(path.join(cena, f)), f);
+  for (const f of ['fundo3d.js', 'vendor/three.module.js', 'vendor/three.core.js', 'vales/zaraenla.js', 'ceus/dia-nublado.jpg']) assert.ok(fs.existsSync(path.join(cena, f)), f);
+  for (const f of ['pecas3d.js', 'vales/palacio.js', 'vales/ruinas.js']) assert.ok(!fs.existsSync(path.join(cena, f)), `${f} não foi pedido: o zaraenla não usa o kit de peças`);
   usa({ vale3d: 'atlantida' }); assert.throws(() => montar(cena), /não existe o vale "atlantida" \(há: palacio, ruinas, zaraenla\)/);
   usa({ vale3d: ['../fundo3d'] }); assert.throws(() => montar(cena), /nome de vale inválido/);
   usa({ vale3d: 7 }); assert.throws(() => montar(cena), /nome de vale inválido/);
   usa({ pecas: ['t'], derivadas: { t: { base: 143, troca: { 'vermelho': '#fff' } } } }); assert.throws(() => montar(cena), /#hex/);
   fs.writeFileSync(path.join(cena, 'usa.json'), '{'); assert.throws(() => montar(cena), /não é um JSON válido/);
   assert.match(lista(), /benjamim · Rei Benjamim/); assert.match(lista(), /^zaraenla · Zaraenla/m); assert.match(lista(), /834 · background · peça de teste 834/);
+  assert.match(lista(), /^palacio · Palácio do rei Lími/m); assert.match(lista(), /^ruinas · Ruínas \(Mosias 8\)/m);
   // sem catálogo: o montar diz como conseguir (código 2 pela linha de comando), e a lista continua saindo
   usa({ personagens: ['benjamim'] });
   const semCat = { ...process.env, FLOVATAR_CATALOGO: path.join(d, 'nao-existe.json') };
@@ -94,6 +96,21 @@ test('montar: fichas prontas, ficha e derivada da própria cena, e as recusas', 
   assert.equal(cli.status, 2); assert.match(cli.stderr, /falta o catálogo de peças do Flovatar/);
   assert.match(spawnSync(process.execPath, [path.join(MODULO, 'tools/montar.mjs'), '--lista'], { encoding: 'utf8', env: semCat }).stdout, /sem catálogo neste computador/);
   assert.equal(typeof SemCatalogo, 'function');
+});
+
+test('montar: o mundo feito com o kit leva o pecas3d.js junto, e só o mundo pedido vai para a pasta', async () => {
+  const d = tmp('montar-kit-'), cena = path.join(d, 'cena'); process.env.FLOVATAR_CATALOGO = catalogoFalso(path.join(d, 'catalogo.json'));
+  const { montar, vales, usaDoMundo } = await import('../video-flovatar/tools/montar.mjs');
+  assert.deepEqual(vales().map(v => v.nome), ['palacio', 'ruinas', 'zaraenla']);
+  for (const v of vales()) assert.ok(v.sobre.length > 20, `lib/vales/${v.nome}.js começa com uma linha que diz o que o mundo é`);
+  assert.deepEqual(usaDoMundo('zaraenla'), []); assert.deepEqual(usaDoMundo('palacio'), ['pecas3d.js']); assert.deepEqual(usaDoMundo('ruinas'), ['pecas3d.js']);
+  fs.mkdirSync(cena); fs.writeFileSync(path.join(cena, 'usa.json'), JSON.stringify({ vale3d: 'palacio' }));
+  assert.deepEqual(montar(cena).vales, ['palacio']);
+  for (const f of ['fundo3d.js', 'pecas3d.js', 'vendor/three.module.js', 'vales/palacio.js', 'ceus/dia-nublado.jpg']) assert.ok(fs.existsSync(path.join(cena, f)), f);
+  assert.deepEqual(fs.readdirSync(path.join(cena, 'vales')), ['palacio.js'], 'só o mundo pedido');
+  assert.equal(fs.readFileSync(path.join(cena, 'pecas3d.js'), 'utf8'), fs.readFileSync(path.join(MODULO, 'lib/pecas3d.js'), 'utf8'));
+  fs.writeFileSync(path.join(cena, 'usa.json'), JSON.stringify({ vale3d: ['palacio', 'ruinas'] })); assert.deepEqual(montar(cena).vales, ['palacio', 'ruinas']);
+  assert.deepEqual(fs.readdirSync(path.join(cena, 'vales')).sort(), ['palacio.js', 'ruinas.js']);
 });
 
 test('catalogo: lê o vetor sem executar o arquivo e fica só com as peças de desenho', () => {
