@@ -166,7 +166,7 @@ test('excluir por definitivo numa máquina que só vê a cópia: o servidor recu
 test('do tema ao vídeo: a etapa de cada história sai dos arquivos, e a narração refeita volta a pedir aprovação', { skip: !temGit }, async () => {
   const { d, motor } = serieComGit(1);   // 001 feito; 002 e 003 só narrados
   try {
-    const { lerSerie, marcarAudio, exportar } = await import('../video-flovatar/serie.mjs');
+    const { lerSerie, marcarAudio, marcarEtapa, exportar } = await import('../video-flovatar/serie.mjs');
     const md5 = t => crypto.createHash('md5').update(t).digest('hex'), por = () => Object.fromEntries(lerSerie(d).conteudo.historias.map(h => [h.video, h.etapas]));
     const rot = path.join(motor, 'roteiros'), vir = path.join(d, 'roteiros-virais'); fs.mkdirSync(rot); fs.mkdirSync(path.join(vir, 'mosias'), { recursive: true }); fs.mkdirSync(path.join(vir, 'notas'));
     assert.deepEqual(por().v001, { texto: 'falta', audio: 'aprovado', video: 'pronto' });
@@ -178,6 +178,9 @@ test('do tema ao vídeo: a etapa de cada história sai dos arquivos, e a narraç
     // aprovar o texto (como a página dos Roteiros virais grava) libera a narração; texto mudado depois derruba a aprovação
     fs.writeFileSync(path.join(vir, 'estado.json'), JSON.stringify({ '003': { aprovado: '2026-01-01', md5: md5('novo texto') }, '004': { aprovado: '2026-01-01', md5: 'outro' } }));
     assert.deepEqual(por().v003, { texto: 'aprovado', audio: 'narrar', video: 'espera' }); assert.equal(por().v004.texto, 'aprovar');
+    // etapa de vídeo marcada sem o mp3 do texto atual não conta como produção; com o mp3 dele, conta
+    marcarEtapa(motor, 'v003', 'planos'); assert.deepEqual(por().v003, { texto: 'aprovado', audio: 'narrar', video: 'espera' });
+    marcarEtapa(motor, 'v002', 'planos'); assert.equal(por().v002.video, 'andamento'); marcarEtapa(motor, 'v002', 'limpar');
     marcarAudio(motor, 'v002'); assert.deepEqual(por().v002, { texto: 'aprovado', audio: 'aprovado', video: 'falta' });
     fs.writeFileSync(path.join(motor, 'audio', '002_hist2.mp3'), 'refeito'); assert.equal(por().v002.audio, 'aprovar');
     marcarAudio(motor, 'v002'); marcarAudio(motor, 'v002', false); assert.equal(por().v002.audio, 'aprovar');
