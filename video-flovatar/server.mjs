@@ -50,7 +50,7 @@ function ferramenta(nome, args, { cwd = AQUI, sinal, aoLer } = {}) {
   return new Promise((ok, falha) => {
     if (sinal?.aborted) return falha(new Cortado());
     const [cmd, a] = COMANDOS[nome](args);
-    const p = spawn(cmd, a, { cwd, env: { ...process.env, PATH, LEMO_DIR: LEMO, MODULO_DADOS: DADOS }, detached: true }); vivos.add(p);
+    const p = spawn(cmd, a, { cwd, env: { ...process.env, PATH, LEMO_DIR: LEMO, MODULO_DADOS: DADOS, SEM_VINHETA: '1' }, detached: true }); vivos.add(p);   // SEM_VINHETA: aqui se faz o vídeo da pessoa, não um da série
     const mata = () => mataGrupo(p); sinal?.addEventListener('abort', mata, { once: true });
     let saida = '', resto = '';
     const le = d => { saida = (saida + d).slice(-300000); resto += d; const ls = resto.split('\n'); resto = ls.pop(); if (aoLer) for (const l of ls) if (l.trim()) aoLer(l.trim()); };

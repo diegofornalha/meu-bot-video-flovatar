@@ -18,6 +18,9 @@ const AQUI = path.dirname(fileURLToPath(import.meta.url));
 /** Os tipos de etapa que o motor sabe ler. Por história (ou parte): tema, versiculos, texto, audio, video, short. Por capítulo: juntar, publicar. */
 export const TIPOS = ['tema', 'versiculos', 'texto', 'audio', 'video', 'short', 'juntar', 'publicar'];
 export const POR_CAPITULO = ['juntar', 'publicar'];
+/** As vinhetas que uma série pode ter: vídeos prontos, guardados na pasta da série (nunca no repositório), que entram em todo vídeo.
+ *  fecho: no fim de cada vídeo (tools/render.sh). abertura: no começo do vídeo juntado (o juntar dos vídeos longos). */
+export const VINHETAS = ['abertura', 'fecho'];
 export const PERFIL_BASE = Object.freeze(JSON.parse(fs.readFileSync(path.join(AQUI, 'perfil.json'), 'utf8')));
 
 const objeto = x => !!x && typeof x === 'object' && !Array.isArray(x);
@@ -34,6 +37,14 @@ export function conferirPerfil(p) {
   if (typeof p.cache !== 'string' || !/^~\/\.cache\/[a-z0-9][a-z0-9-]{1,60}$/.test(p.cache)) throw new Error('perfil: "cache" tem de ser a pasta dos rascunhos desta série, dentro de ~/.cache (como ~/.cache/videos-flovatar-chat)');
   if (!Object.hasOwn(FORMATOS, p.formato)) throw new Error(`perfil: "formato" tem de ser um destes: ${Object.keys(FORMATOS).join(', ')}`);
   if (!['item', 'capitulo'].includes(p.youtube)) throw new Error('perfil: "youtube" tem de ser "item" (cada vídeo ganha data) ou "capitulo" (só o vídeo juntado ganha data)');
+  // vinheta: um caminho de mp4 dentro da pasta da série; null = esta série não tem (é como o perfil de outra série tira a da base)
+  if (p.vinhetas !== undefined) {
+    if (!objeto(p.vinhetas)) throw new Error('perfil: "vinhetas" tem de ser um objeto (abertura, fecho)');
+    for (const [k, v] of Object.entries(p.vinhetas)) {
+      if (!VINHETAS.includes(k)) throw new Error(`perfil: não existe a vinheta "${String(k).slice(0, 30)}" (há: ${VINHETAS.join(', ')})`);
+      if (v !== null && (typeof v !== 'string' || !/^[a-z0-9][a-z0-9_-]*(\/[a-z0-9][a-z0-9_-]*){0,3}\.mp4$/.test(v))) throw new Error(`perfil: a vinheta "${k}" tem de ser um mp4 dentro da pasta da série (como vinhetas/${k}.mp4), ou null`);
+    }
+  }
   if (!objeto(p.comandos)) throw new Error('perfil: faltam os "comandos"');
   for (const [k, v] of Object.entries(p.comandos)) texto(v, 300, `o comando "${k}"`);
   if (!Array.isArray(p.etapas) || !p.etapas.length || p.etapas.length > TIPOS.length) throw new Error('perfil: "etapas" tem de ser a lista das etapas, na ordem');
@@ -64,6 +75,8 @@ export function juntarPerfil(base, extra) {
       if (typeof e === 'string') { if (!b) throw new Error(`perfil: a base não tem a etapa "${e.slice(0, 30)}": escreva-a inteira`); return b; }
       return b ? funde(b, e) : e; });
   }
+  // as vinhetas são de cada série (o fecho dos curtos não é o dos longos): as da base não passam para outra série
+  if (p.id !== base.id) { if (extra.vinhetas === undefined) delete p.vinhetas; else p.vinhetas = extra.vinhetas; }
   // outra série tem a pasta dela e os rascunhos dela: herdar os da base misturaria as duas (os vNNN se repetem)
   if (p.id !== base.id) for (const k of ['serie', 'cache']) if (p[k] === base[k]) throw new Error(`perfil: a série "${String(p.id).slice(0, 30)}" precisa do "${k}" dela (o da base é o da série ${base.id})`);
   return conferirPerfil(p);
