@@ -76,11 +76,17 @@ code.chip { background: color-mix(in srgb, var(--leve) 55%, var(--cartao)); bord
 .sit-definido { color: var(--tinta); align-items: baseline; } .sit-definido::before { background: var(--ok); } .historias td.c-tema { max-width: 340px; }
 .hist-fonte { display: block; width: fit-content; margin-top: 2px; font-size: 12.5px; color: var(--sutil); white-space: nowrap; }
 button.trocar { display: block; background: none; color: var(--sutil); padding: 0; margin: 2px 0 0 17px; font-size: 12.5px; font-weight: 400; text-decoration: underline; }
-/* o mp3 que espera a pessoa: dois botões lado a lado, o Ouvir (vira Parar enquanto toca) e o Aprovado */
+/* o mp3 que espera a pessoa: dois botões lado a lado, o Ouvir (abre a caixa com o tocador) e o Aprovado */
 .ouvir-aprovar { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
 button.aprovar, button.ouvir { border-radius: 8px; padding: 5px 14px; margin: 0; font-size: 14px; min-height: 32px; }
 button.aprovar { background: color-mix(in srgb, var(--ok) 14%, var(--cartao)); color: var(--ok); }
-button.ouvir { background: color-mix(in srgb, var(--ouro) 16%, var(--cartao)); color: var(--tinta); } button.ouvir.tocando { background: color-mix(in srgb, var(--ouro) 36%, var(--cartao)); }
+button.ouvir { background: color-mix(in srgb, var(--ouro) 16%, var(--cartao)); color: var(--tinta); }
+/* a caixa do Ouvir (computador da série): o tocador, o nome do mp3 e os dois botões */
+dialog.ouvir-caixa { border: 1px solid var(--linha); border-radius: 14px; background: var(--cartao); color: var(--tinta); padding: 20px 22px 18px; width: min(520px, calc(100vw - 48px)); box-sizing: border-box; }
+dialog.ouvir-caixa::backdrop { background: color-mix(in srgb, var(--palco) 45%, transparent); }
+dialog.ouvir-caixa h3 { margin: 0 0 4px; font-size: 16px; } .ouvir-titulo { margin: 0 0 14px; font-size: 14px; overflow-wrap: anywhere; }
+dialog.ouvir-caixa audio { display: block; width: 100%; margin: 0 0 6px; } dialog.ouvir-caixa .sutil { margin: 0 0 14px; font-size: 12.5px; overflow-wrap: anywhere; }
+.ouvir-botoes { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; align-items: center; } .ouvir-botoes button { margin: 0; } .ouvir-senao button { margin: 6px 0 0; display: block; }
 /* a finalização do capítulo (vídeo longo): a ordem do vídeo completo, o que falta, a duração e os botões */
 .final { margin: 14px 0 6px; padding: 14px 16px; border: 1px solid var(--linha); border-radius: 12px; background: var(--cartao); } .final.vez { border-color: var(--ouro); }
 .final-topo { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; font-size: 15.5px; } .final p { margin: 8px 0; }
