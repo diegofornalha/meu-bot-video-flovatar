@@ -5,6 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 // RAIZ = a pasta do módulo (lib/, tools/, pecas/, personagens/, modelo/); no repositório ela é video-flovatar/
+import { FORMATOS } from '../lib/formato.js';
 export const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const casa = p => String(p).replace(/^~/, os.homedir());
 
@@ -40,6 +41,17 @@ export function pastaDaCena(arg) {
   for (const d of [arg, ...bases.flatMap(b => ['cenas', 'historias'].map(x => path.join(b, x, arg)))])
     if (fs.existsSync(path.join(d, 'main.js')) && fs.existsSync(path.join(d, 'usa.json'))) return path.resolve(d);
   console.error(`não achei main.js e usa.json em "${arg}" (nem em cenas/ ou historias/)`); process.exit(2);
+}
+
+/** O formato de tela de uma cena: o "formato" do usa.json dela (sem ele, vertical). Devolve { nome, W, H, tamanho: "1080x1920", ...o resto do lib/formato.js }.
+ *  Nome que não existe é erro: uma cena horizontal renderizada em pé sairia toda cortada. */
+export function formatoDe(dir) {
+  let usa = {}; try { usa = JSON.parse(fs.readFileSync(path.join(dir, 'usa.json'), 'utf8')) || {}; } catch { /* sem usa.json: vertical */ }
+  return formatoPorNome(usa.formato);
+}
+export function formatoPorNome(nome = 'vertical') {
+  if (typeof nome !== 'string' || !Object.hasOwn(FORMATOS, nome)) throw new Error(`formato: não existe "${String(nome).slice(0, 40)}" (há: ${Object.keys(FORMATOS).join(', ')})`);
+  const f = FORMATOS[nome]; return { nome, ...f, tamanho: `${f.W}x${f.H}` };
 }
 
 /** Os argumentos de uma ferramenta: --chave valor, --marca (as de `marcas`) e os posicionais. */

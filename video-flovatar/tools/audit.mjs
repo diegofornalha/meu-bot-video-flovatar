@@ -7,7 +7,7 @@
 // "TOTAL de quadros com problema: N" (código 1). Código 2 = não rodou (falta o lemo-opuscar ou o catálogo).
 import fs from 'node:fs';
 import path from 'node:path';
-import { lemoDir, pastaDaCena, argumentos } from './comum.mjs';
+import { lemoDir, pastaDaCena, argumentos, formatoDe } from './comum.mjs';
 import { montar, SemCatalogo } from './montar.mjs';
 import { conferirCenas, conferirQuadros } from './regras.mjs';
 
@@ -27,7 +27,8 @@ const lemo = lemoDir();
 let terminou = false;
 process.on('exit', c => { if (c && !terminou) fs.writeSync(1, '   ✗ a página da cena não abriu ou parou com erro de JavaScript (veja a mensagem acima)\nTOTAL de quadros com problema: 1\n'); });
 const { openDemo, closeServer } = await import(path.join(lemo, 'core/render/page.mjs'));
-const { browser, page } = await openDemo(dir, { w: 1080, h: 1920, warnings: true, gl: false });
+const fmt = formatoDe(dir);   // a tela da cena: vertical ou horizontal (usa.json)
+const { browser, page } = await openDemo(dir, { w: fmt.W, h: fmt.H, warnings: true, gl: false });
 const info = await page.evaluate(() => ({ dur: window.DUR, palco: !!window.PALCO, conferir: !!(window.PALCO && window.PALCO.conferir), cenas: window.PALCO ? window.PALCO.cenas.map(c => ({ nome: c.nome, ini: c.ini, fim: c.fim })) : [] }));
 const quadros = [];
 if (info.palco && info.dur > 0) for (let t = TA; t < Math.min(info.dur, TB); t += passo) quadros.push({ t, ...(await page.evaluate(t => { window.render(t); return window.PALCO.auditar(); }, t)) });

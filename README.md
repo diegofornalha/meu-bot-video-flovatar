@@ -4,6 +4,9 @@ Vídeos verticais (1080×1920), curtos, em linguagem de bate-papo: personagens m
 sobre um palco SVG, com legenda presa a cada palavra da narração e cada evento da tela no segundo da palavra. Funciona
 de dois jeitos: como módulo do **meu-bot** (o Estúdio) e **direto pelo terminal**.
 
+A série dos vídeos **curtos** é vertical. O motor também faz a tela **horizontal** (1920×1080), a dos vídeos longos: a
+cena pede com `"formato": "horizontal"` no `usa.json`, e a tabela dos dois formatos é o `video-flovatar/lib/formato.js`.
+
 A história da série, as lições e o fluxo à mão (roteiro, narração, alinhamento) estão no [`LEIA-ME.md`](LEIA-ME.md).
 
 ## Instalar colando o link

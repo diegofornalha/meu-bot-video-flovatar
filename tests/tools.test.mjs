@@ -70,7 +70,14 @@ test('montar: fichas prontas, ficha e derivada da própria cena, e as recusas', 
   const r = montar(cena);
   assert.ok(r.personagens.guarda.acessorios.lanca === '4' && r.personagens.benjamim.chapeu === 'coroa-rei');
   assert.match(r.pecas['tunica-cinza'], /#888888/); assert.doesNotMatch(r.pecas['tunica-cinza'], /#eaeaea/);
-  for (const f of ['pecas.json', 'flov.js', 'tempos.js', 'index.html', 'Staatliches-Regular.ttf']) assert.ok(fs.existsSync(path.join(cena, f)), f);
+  for (const f of ['pecas.json', 'flov.js', 'formato.js', 'tempos.js', 'index.html', 'Staatliches-Regular.ttf']) assert.ok(fs.existsSync(path.join(cena, f)), f);
+  // o formato da cena: sem dizer, vertical; "horizontal" vai escrito no formato.js da pasta dela, e as ferramentas leem do usa.json
+  const { formatoDe } = await import('../video-flovatar/tools/comum.mjs'), fmtDaPasta = async () => (await import(`${path.join(cena, 'formato.js')}?${Math.random()}`)).F;
+  assert.equal(r.formato, 'vertical'); assert.equal((await fmtDaPasta()).W, 1080); assert.equal(formatoDe(cena).tamanho, '1080x1920');
+  const base = { personagens: ['benjamim'], pecas: [834] };
+  usa({ ...base, formato: 'horizontal' }); assert.equal(montar(cena).formato, 'horizontal'); assert.deepEqual([(await fmtDaPasta()).W, (await fmtDaPasta()).H], [1920, 1080]); assert.equal(formatoDe(cena).tamanho, '1920x1080');
+  usa({ ...base, formato: 'quadrado' }); assert.throws(() => montar(cena), /formato: não existe "quadrado" \(há: vertical, horizontal\)/); assert.throws(() => formatoDe(cena), /não existe/);
+  assert.equal((await fmtDaPasta()).W, 1920, 'formato que não existe não troca o que já estava na pasta');
   usa({ personagens: ['ninguem'] }); assert.throws(() => montar(cena), /não há ficha/);
   usa({ personagens: ['../../etc/passwd'] }); assert.throws(() => montar(cena), /nome de personagem inválido/);
   usa({ pecas: ['../segredo'] }); assert.throws(() => montar(cena), /nome de peça inválido/);
@@ -123,7 +130,9 @@ test('med: o MP4 certo passa e cada defeito PRECISA falhar', () => {
   const bom = { video: { codec_name: 'h264', width: 1080, height: 1920, pix_fmt: 'yuv420p', r_frame_rate: '30/1' }, audio: {}, duracao: 8.8, lufs: -14.3, pico: -1.6, audioFonte: 8 };
   assert.deepEqual(problemasDoVideo(bom), []);
   const erra = (m, re) => assert.match(problemasDoVideo({ ...bom, ...m }).join('\n'), re);
-  erra({ video: { ...bom.video, width: 1920, height: 1080 } }, /1920×1080/); erra({ video: { ...bom.video, pix_fmt: 'yuv444p' } }, /yuv444p/);
+  erra({ video: { ...bom.video, width: 1920, height: 1080 } }, /1920×1080 \(esperado 1080×1920\)/);
+  // o vídeo longo é horizontal: o tamanho esperado vem do formato da cena
+  const deitado = { ...bom, video: { ...bom.video, width: 1920, height: 1080 } }; assert.deepEqual(problemasDoVideo({ ...deitado, tamanho: [1920, 1080] }), []); assert.match(problemasDoVideo({ ...bom, tamanho: [1920, 1080] }).join(), /1080×1920 \(esperado 1920×1080\)/); erra({ video: { ...bom.video, pix_fmt: 'yuv444p' } }, /yuv444p/);
   erra({ audio: null }, /não tem faixa de áudio/); erra({ lufs: -22 }, /-22\.0 LUFS/); erra({ pico: -0.2 }, /pico/);
   erra({ duracao: 12 }, /duração 12\.00 s, mas o áudio \+ 0,8 s = 8\.80/); erra({ erros: 'Invalid data found' }, /não decodifica limpo/); erra({ video: null }, /não tem faixa de vídeo/);
 });

@@ -17,6 +17,7 @@ L="${LEMO_DIR:-$HOME/.local/share/meu-bot-video/fontes/lemo-opuscar}"
 for c in ffmpeg ffprobe node; do command -v $c >/dev/null || { echo "falta o programa: $c" >&2; exit 2; }; done
 if grep -q "conferir = true" "$H/main.js"; then echo "desligue palco.conferir em $H/main.js antes do render (a faixa vermelha sairia no vídeo)" >&2; exit 1; fi
 node "$M/tools/montar.mjs" "$H"
+TAM=$(node "$M/tools/formato.mjs" "$H")   # a tela da cena: 1080x1920 (vertical) ou 1920x1080 (horizontal), do usa.json dela
 # trava: um render por vez na máquina (os outros esperam a vez)
 TRAVA="${RENDER_TRAVA:-/tmp/render-videos-biblia.lock}"
 while ! mkdir "$TRAVA" 2>/dev/null; do
@@ -25,7 +26,7 @@ while ! mkdir "$TRAVA" 2>/dev/null; do
 done
 echo $$ > "$TRAVA/pid"; trap 'rm -rf "$TRAVA"' EXIT INT TERM
 DUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$A")
-(cd "$L" && node core/render/video.mjs "$H" --fps 30 --workers "${RENDER_WORKERS:-4}" --size 1080x1920 --out "$H/out/video.mp4" | tail -1)
+(cd "$L" && node core/render/video.mjs "$H" --fps 30 --workers "${RENDER_WORKERS:-4}" --size "$TAM" --out "$H/out/video.mp4" | tail -1)
 mkdir -p "$(dirname "$O")"
 # volume em duas passadas: mede a narração e aplica o ganho com as medidas (uma passada só errava 1 dB)
 MED=$(ffmpeg -hide_banner -nostats -i "$A" -af loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json -f null - 2>&1 | node -e 'let t="";process.stdin.on("data",d=>t+=d).on("end",()=>{const j=JSON.parse(t.slice(t.lastIndexOf("{"),t.lastIndexOf("}")+1));console.log(`measured_I=${j.input_i}:measured_TP=${j.input_tp}:measured_LRA=${j.input_lra}:measured_thresh=${j.input_thresh}:offset=${j.target_offset}`)})')

@@ -47,7 +47,7 @@ cena('fecho', CORTE, DUR + 5, vale, c => {
 });
 
 // —— por cima de tudo: legenda presa às palavras; ela não atravessa os cortes ——
-const legenda = new Legenda(dados.palavras, palco.frente, { y: 1520 });
+const legenda = new Legenda(dados.palavras, palco.frente);   // a linha e o tamanho são os do formato da cena (formato.js)
 legenda.cortes = cenas.map(x => x.c.ini);
 
 window.DUR = DUR;

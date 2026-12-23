@@ -26,7 +26,8 @@ terminal, na raiz do repositório.
    única ficam minúsculos; amontoados, um tapa o rosto do outro. Quatro: duas fileiras de dois, a de trás mais alta.
 3. **Fiscais**: `palco.fiscal(cena)` no fim do `render` e `fotos.sh` acendem uma faixa vermelha do lado em que alguém está
    cortado e uma faixa laranja embaixo quando um rosto cai na faixa da legenda. Quem entra ou sai andando leva `sai: true`.
-4. **Legenda em y=1520 da tela; o texto ocupa de 1425 a 1535.** O queixo de todo mundo fica acima dela (a legenda cai no
+4. **Legenda em y=1520 da tela; o texto ocupa de 1425 a 1535** (no vertical; no horizontal, y=985 e de 910 a 1000: os
+   números de cada formato estão no `lib/formato.js`, e `c.piso(s)` já faz a conta do formato da cena). O queixo de todo mundo fica acima dela (a legenda cai no
    peito): `y ≤ cy + 0,2422 × h − 30 + 750 × s`. Cuidado: **a câmera prende `cy` em `3000 − h/2`** (não mostra abaixo do
    cenário), então pedir `cy` maior não desce o quadro. `c.piso(s)` devolve o `y` mais baixo permitido.
 5. **Etiqueta de nome** no topo da tela (y≈300) ou logo acima da cabeça de quem ela nomeia, nunca sobre o rosto do vizinho.

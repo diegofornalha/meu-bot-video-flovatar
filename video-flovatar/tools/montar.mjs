@@ -5,15 +5,16 @@
 //     "pecas": [834, "trono", "tunica-vinho"],          número = id do catálogo; texto = derivada ou pecas/<nome>.svg
 //     "fichas": { "guarda": { "nome": "Guarda", "corpo": 50, "roupa": "tunica-vinho", "cabelo": 322, "nariz": 455 } },   (opcional)
 //     "derivadas": { "tunica-cinza": { "base": 143, "troca": { "#eaeaea": "#888" } } },                               (opcional)
-//     "vale3d": "zaraenla" }                            cenário 3D de lib/vales/ (um nome ou uma lista; opcional)
-// e grava na pasta: pecas.json (só as peças usadas + as fichas resolvidas), flov.js, tempos.js, index.html e a fonte;
+//     "vale3d": "zaraenla",                             cenário 3D de lib/vales/ (um nome ou uma lista; opcional)
+//     "formato": "horizontal" }                         a tela da cena (lib/formato.js); sem ele, vertical
+// e grava na pasta: pecas.json (só as peças usadas + as fichas resolvidas), flov.js, formato.js (com o formato da cena), tempos.js, index.html e a fonte;
 // com "vale3d", também fundo3d.js, vendor/ (o three.js), vales/<nome>.js, ceus/ (as fotos de céu) e, se o mundo pedido
 // é feito com o kit de peças, pecas3d.js.
 // O tempos.json (o tempo de cada palavra) já fica na pasta da cena; senão, "audio": "NNN_slug" busca nas narrações (as da série, ou audio/ do clone).
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { RAIZ, catalogoCaminho, FALTA_CATALOGO } from './comum.mjs';
+import { RAIZ, catalogoCaminho, FALTA_CATALOGO, formatoPorNome } from './comum.mjs';
 import { audiosDoMotor } from '../serie.mjs';
 
 export class SemCatalogo extends Error {}
@@ -105,9 +106,14 @@ export function montar(H) {
   if (!v3.length && fs.existsSync(main) && /from\s*['"]\.\/fundo3d\.js['"]/.test(fs.readFileSync(main, 'utf8')))
     throw new Error(`o main.js usa o fundo3d.js (vale 3D), mas o usa.json não pede nenhum vale: ponha "vale3d": "<nome>" (há: ${existem.join(', ')})`);
 
+  const formato = formatoPorNome(usa.formato);   // antes de gravar qualquer coisa: formato que não existe não deixa a pasta pela metade
   fs.writeFileSync(path.join(H, 'pecas.json'), JSON.stringify({ pecas, personagens }));
   if (usa.audio && NOME.test(String(usa.audio))) { const t = path.join(audiosDoMotor(path.resolve(RAIZ, '..')), usa.audio + '_timestamps.json'); if (fs.existsSync(t)) fs.copyFileSync(t, path.join(H, 'tempos.json')); }
   for (const f of ['flov.js', 'tempos.js', 'index.html']) fs.copyFileSync(path.join(RAIZ, 'lib', f), path.join(H, f));
+  // o formato da cena vai escrito no formato.js da pasta dela: o palco, a legenda e o 3D leem dele
+  const fonte = fs.readFileSync(path.join(RAIZ, 'lib/formato.js'), 'utf8'), linha = "export const NOME = 'vertical';";
+  if (!fonte.includes(linha)) throw new Error('lib/formato.js: não achei a linha do NOME (o montar troca essa linha pelo formato da cena)');
+  fs.writeFileSync(path.join(H, 'formato.js'), fonte.replace(linha, `export const NOME = '${formato.nome}';`));
   fs.copyFileSync(path.join(RAIZ, 'lib/fontes/Staatliches-Regular.ttf'), path.join(H, 'Staatliches-Regular.ttf'));
   if (v3.length) {     // o cenário 3D: o motor dele, o three.js e só os vales pedidos
     fs.mkdirSync(path.join(H, 'vendor'), { recursive: true }); fs.mkdirSync(path.join(H, 'vales'), { recursive: true });
@@ -121,7 +127,7 @@ export function montar(H) {
     fs.mkdirSync(path.join(H, 'ceus'), { recursive: true });      // as fotos de céu (CC0), que também iluminam o vale
     for (const f of fs.readdirSync(path.join(RAIZ, 'lib/ceus')).filter(f => f.endsWith('.jpg'))) fs.copyFileSync(path.join(RAIZ, 'lib/ceus', f), path.join(H, 'ceus', f));
   }
-  return { pecas, personagens, avisos, vales: v3 };
+  return { pecas, personagens, avisos, vales: v3, formato: formato.nome };
 }
 
 /** A lista do que a cena pode usar (texto): fichas e peças do módulo e, se houver catálogo, id · categoria · nome de cada peça. */
