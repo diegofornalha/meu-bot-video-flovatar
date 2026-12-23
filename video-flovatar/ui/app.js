@@ -193,20 +193,31 @@ const executar = (etapa, nomeDaAcao, extra) => async ev => {
   pedir(t(a.frase), a.dica ? t(a.dica) : null, t(a.dobra || 'Ver o pedido que foi para o chat'), t(a.pedido));
 };
 const botaoDaAcao = (etapa, nomeDaAcao, extra, classe = 'gerar') => { const a = acaoDe(etapa, nomeDaAcao); return a ? el('button', { class: classe, title: preencher(a.title, valoresDe(extra)), on: { click: executar(etapa, nomeDaAcao, extra) } }, a.botao) : null; };
-// "Ouvir" a narração que espera a pessoa, ao lado do "Aprovado". No computador da série o mp3 toca aqui mesmo (o botão vira "Parar");
-// na cópia a página não alcança o arquivo: o app abre a pasta dos áudios e o nome do mp3 fica à vista
-let tocando = null;
-const pintarOuvir = () => { for (const b of document.querySelectorAll('button[data-ouvir]')) { const sim = tocando?.video === b.dataset.ouvir; b.textContent = sim ? 'Parar' : 'Ouvir'; b.classList.toggle('tocando', sim); } };
-const pararDeOuvir = () => { if (tocando) tocando.som.pause(); tocando = null; pintarOuvir(); };
-const ouvir = h => () => { const s = serieVista; if (!s?.ok) return;
-  if (s.fonte === 'copia') { const pasta = s.perfil.etapas.find(e => e.k === 'audio')?.pasta, caminho = `${s.dir}/${s.perfil.pastas[pasta]}`;
-    window.open(`/__meu-bot/acao?acao=pasta&caminho=${encodeURIComponent(caminho)}`);
-    avisar(textoRecado, el('b', {}, `A pasta dos áudios abriu no Finder: ouça o mp3 do ${h.video}.`), h.mp3 ? [' O arquivo é ', el('code', { class: 'chip' }, h.mp3), '.'] : null, ' Depois volte aqui e clique em Aprovado.', el('p', { class: 'sutil' }, 'Se ela não abriu, a pasta é ', el('code', { class: 'chip' }, caminho), '.')); return; }
-  if (tocando?.video === h.video) return pararDeOuvir();
-  pararDeOuvir(); const som = new Audio(`/api/audio/ouvir?video=${encodeURIComponent(h.video)}&t=${Date.now()}`); tocando = { video: h.video, som };
-  const falhou = () => { if (tocando?.som !== som) return; pararDeOuvir(); avisar(textoRecado, el('b', {}, `Não consegui tocar o mp3 do ${h.video}.`), ' Abra a pasta dos áudios e ouça por lá.'); };
-  som.addEventListener('ended', () => { if (tocando?.som === som) pararDeOuvir(); }); som.addEventListener('error', falhou); som.play().catch(falhou); pintarOuvir(); };
-const botaoOuvir = h => { const b = el('button', { class: `leve ouvir${tocando?.video === h.video ? ' tocando' : ''}`, title: `Toca o mp3 (a narração) do ${h.video}`, on: { click: ouvir(h) } }, tocando?.video === h.video ? 'Parar' : 'Ouvir'); b.dataset.ouvir = h.video; return b; };
+// "Ouvir" a narração que espera a pessoa: uma caixa por cima da página, com o tocador, o "Aprovado" e o "Fechar". Quem fecha sem
+// aprovar ainda tem o "Aprovado" da linha. No computador da série a caixa é desta página (o mp3 vem de /api/audio/ouvir). Na cópia a
+// página não alcança o arquivo: quem abre a caixa é o app (/__meu-bot/acao?acao=audio), que toca o mp3 do computador da pessoa e
+// leva ao chat o pedido de aprovar. O app não responde se abriu: o recado diz o que fazer se a caixa não apareceu.
+let caixaDeOuvir = null;
+const fecharOuvir = () => { const d = caixaDeOuvir; caixaDeOuvir = null; if (!d) return; const som = d.querySelector('audio'); if (som) { som.pause(); som.removeAttribute('src'); som.load(); } if (d.open) d.close(); d.remove(); };
+const ouvir = (etapa, h, valores) => () => { const s = serieVista; if (!s?.ok) return; const titulo = `${h.video} · ${valores.nome}`;
+  if (s.fonte === 'copia') { const pasta = `${s.dir}/${s.perfil.pastas[s.perfil.etapas.find(e => e.k === 'audio')?.pasta]}`, a = acaoDe(etapa, 'aprovar');
+    const abrirPasta = () => window.open(`/__meu-bot/acao?acao=pasta&caminho=${encodeURIComponent(pasta)}`), naPasta = el('button', { class: 'leve', title: 'Abre a pasta dos áudios no Finder', on: { click: abrirPasta } }, 'Abrir a pasta dos áudios');
+    // cópia publicada por um motor antigo não diz o nome do mp3: aí só dá para abrir a pasta
+    if (!h.mp3) { abrirPasta(); avisar(textoRecado, el('b', {}, `A pasta dos áudios abriu no Finder: ouça o mp3 do ${h.video}.`), ' Depois volte aqui e clique em Aprovado.', el('p', { class: 'sutil' }, 'Se ela não abriu, a pasta é ', el('code', { class: 'chip' }, pasta), '.')); return; }
+    window.open(`/__meu-bot/acao?acao=audio&caminho=${encodeURIComponent(`${pasta}/${h.mp3}`)}&titulo=${encodeURIComponent(titulo)}&texto=${encodeURIComponent(a ? preencher(a.pedido, valoresDe(valores)) : '')}`);
+    avisar(textoRecado, el('b', {}, `O áudio do ${h.video} abriu numa caixa do app.`), ' Ouça e clique em Aprovado ali mesmo. Se fechar sem aprovar, o Aprovado desta página continua valendo.',
+      el('p', { class: 'sutil ouvir-senao' }, 'A caixa não abriu? Este app ainda não toca áudio: atualize-o, ou ouça pela pasta (o arquivo é ', el('code', { class: 'chip' }, h.mp3), '). ', naPasta)); return; }
+  fecharOuvir();
+  const som = el('audio', { controls: true, autoplay: true, src: `/api/audio/ouvir?video=${encodeURIComponent(h.video)}&t=${Date.now()}` }), falha = el('p', { class: 'erro', hidden: true }, 'Não consegui tocar este mp3. Abra a pasta dos áudios e ouça por lá.');
+  som.addEventListener('error', () => { falha.hidden = false; });
+  const aprovar = botaoDaAcao(etapa, 'aprovar', valores, 'aprovar'), fechar = el('button', { class: 'leve', type: 'button', on: { click: fecharOuvir } }, 'Fechar');
+  aprovar?.addEventListener('click', fecharOuvir);   // o clique já marcou o mp3 (executar); a caixa só sai da frente
+  const d = el('dialog', { class: 'ouvir-caixa' }, el('h3', {}, 'Ouvir o áudio'), el('p', { class: 'ouvir-titulo' }, titulo), som, falha, h.mp3 ? el('p', { class: 'sutil' }, h.mp3) : null, el('div', { class: 'ouvir-botoes' }, fechar, aprovar));
+  d.setAttribute('aria-label', 'Ouvir o áudio');
+  // Esc e o clique fora da caixa fecham (o clique no véu chega com o próprio <dialog> como alvo)
+  d.addEventListener('cancel', ev => { ev.preventDefault(); fecharOuvir(); }); d.addEventListener('click', ev => { if (ev.target === d) fecharOuvir(); });
+  document.body.append(d); caixaDeOuvir = d; d.showModal(); };
+const botaoOuvir = (etapa, h, valores) => el('button', { class: 'leve ouvir', title: `Abre o mp3 (a narração) do ${h.video} para você ouvir e aprovar`, on: { click: ouvir(etapa, h, valores) } }, 'Ouvir');
 // "Abrir a pasta": no computador da série quem abre é o Estúdio; na cópia, é o app (/__meu-bot/acao), que não responde se abriu: o caminho fica à vista
 const pastaRecado = el('div', { class: 'pasta-recado' });
 const botaoPasta = (qual, rotulo) => el('button', { class: 'leve', title: 'Abre a pasta no Finder', on: { click: async () => {
@@ -260,7 +271,7 @@ const etapasDoConteudo = (c, itens, det, P) => {
     if (k === 'tema' && st === 'definido') return td(el('span', { class: 'sit sit-definido' }, x.tema || t), botaoDaAcao(e, 'trocar', valores, 'trocar'));
     const data = st === 'programado' ? itemYt?.quando : null;
     return td(t && t !== '—' ? el('span', { class: `sit sit-${st}` }, data ? `${t} · ${quando(data)}` : t) : el('span', { class: 'sit-nada' }, '—')); };
-  const ouvirEAprovar = (e, h, valores) => el('span', { class: 'ouvir-aprovar', title: 'O mp3 espera você ouvir e aprovar' }, botaoOuvir(h), botaoDaAcao(e, 'aprovar', valores, 'aprovar'));
+  const ouvirEAprovar = (e, h, valores) => el('span', { class: 'ouvir-aprovar', title: 'O mp3 espera você ouvir e aprovar' }, botaoOuvir(e, h, valores), botaoDaAcao(e, 'aprovar', valores, 'aprovar'));
   const valoresDaHistoria = h => { const nnn = h.video.slice(1), cap = h.capitulo ? caps.find(x => x.id === h.capitulo) : null;
     return { video: h.video, nnn, n: Number(nnn), nome: nome(h), fonte: h.fonte || '', tema: h.tema || '', id: h.capitulo || '', capitulo: h.capitulo ? nomeDoCapitulo(h.capitulo) : '', parte: h.parte || '', versos: h.versos ? (h.versos[0] === h.versos[1] ? `${h.versos[0]}` : `${h.versos[0]} a ${h.versos[1]}`) : h.recap ? 'nenhum: é a recapitulação' : '', versiculos: cap?.versiculos || '' }; };
   const linhaDaHistoria = h => { const valores = valoresDaHistoria(h);

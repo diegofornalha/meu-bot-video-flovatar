@@ -3,6 +3,15 @@
 Uma seção por versão, a mais nova em cima, em linguagem de quem usa. A versão de cima é a `versao` do módulo no
 `modulos.json` (o `ferramentas/checar.sh` confere).
 
+## 0.28.0
+
+- **Ouvir abre uma caixa.** O botão Ouvir do mp3 que espera você abre uma caixa por cima da página, com o tocador, o
+  nome do arquivo e dois botões: **Aprovado** e **Fechar**. Dá para aprovar ali mesmo, depois de ouvir, ou fechar e
+  aprovar pelo Aprovado da linha, que continua lá.
+- **No app, o áudio toca no próprio app.** A página que só vê a cópia do andamento não alcança o mp3; agora ela pede ao
+  app para tocar (ação `audio`), e a caixa é do app. O Aprovado dela põe o pedido na caixa do chat. Num app que ainda
+  não tem essa função, o recado mostra o botão que abre a pasta dos áudios e o nome do mp3.
+
 ## 0.27.0
 
 - **Ouvir e Aprovado, lado a lado.** O mp3 que espera você deixou de ser a frase "espera você ouvir e aprovar": na
