@@ -3,6 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { PERFIL_BASE, juntarPerfil, lerPerfil, preencher, valoresDoPedido, acaoDe } from '../video-flovatar/perfil.mjs';
@@ -92,6 +93,28 @@ test('blocos: todo versículo do capítulo em exatamente um bloco, em ordem, e c
   assert.deepEqual(parteDe('mosias-01-p2-o-rei-chama'), { capitulo: 'mosias-01', livro: 'mosias', cap: '01', parte: 2 }); assert.equal(parteDe('mosias-01-o-rei-passa-o-reino'), null);
   assert.equal(pastaDoVideo('/s', 'mosias-01-p2-o-rei-chama'), path.join('/s', 'entregas', '3-videos', 'mosias', 'cap-01', 'parte-2'));
   assert.equal(pastaDoCompleto('/s', '1-nefi-03'), path.join('/s', 'entregas', '4-completos', '1-nefi', 'cap-03')); assert.throws(() => pastaDoCompleto('/s', 'v001'), /capítulo inválido/);
+});
+
+test('recapitulação: a parte 0 resume o capítulo de onde a história vem; sem ela, a divisão e a aprovação são as de sempre', () => {
+  const R = { audio: 99, slug: 'mosias-01-p0-antes-de-mosias', titulo: 'Antes de Mosias', fonte: 'palavrasdemormon-01' };
+  const com = r => conferirBlocos('mosias-01', { ...structuredClone(BLOCOS), recapitulacao: r });
+  assert.deepEqual(com(R), []);
+  assert.match(com({ ...R, audio: BLOCOS.blocos[0].audio })[0], /recapitulação: "audio"/); assert.match(com({ ...R, slug: 'mosias-01-p1-outra' })[0], /recapitulação: "slug" tem de começar com mosias-01-p0/);
+  assert.match(com({ ...R, titulo: ' ' })[0], /recapitulação: falta o "titulo"/); assert.match(com({ ...R, fonte: 'mosias-01' })[0], /"fonte" é o capítulo resumido/); assert.match(com('texto')[0], /tem de ser um objeto/);
+  assert.deepEqual(parteDe(R.slug), { capitulo: 'mosias-01', livro: 'mosias', cap: '01', parte: 0 }); assert.equal(pastaDoVideo('/s', R.slug), path.join('/s', 'entregas', '3-videos', 'mosias', 'cap-01', 'parte-0'));
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'recap-')), arq = path.join(d, 'roteiros-virais', 'blocos', 'mosias-01.json'), agora = new Date('2026-12-23T12:00:00Z');
+  try {
+    fs.mkdirSync(path.dirname(arq), { recursive: true });
+    // a divisão aprovada antes de existir recapitulação continua aprovada (a marca dela não mudou)
+    fs.writeFileSync(arq, JSON.stringify(BLOCOS)); aprovarBlocos(d, 'mosias-01', true, agora);
+    assert.equal(lerBlocos(d).get('mosias-01').aprovado, agora.toISOString()); assert.equal(lerBlocos(d).get('mosias-01').blocos[0].parte, 1);
+    // acrescentar a recapitulação muda a divisão: pede a aprovação de novo; aprovada, ela é a primeira da lista, sem versículos
+    const j = JSON.parse(fs.readFileSync(arq, 'utf8')); fs.writeFileSync(arq, JSON.stringify({ ...j, recapitulacao: R }));
+    assert.equal(lerBlocos(d).get('mosias-01').aprovado, null, 'a recapitulação entra na marca da divisão');
+    assert.deepEqual(aprovarBlocos(d, 'mosias-01', true, agora), { capitulo: 'mosias-01', aprovado: true, partes: BLOCOS.blocos.length });
+    const c = lerBlocos(d).get('mosias-01'); assert.equal(c.aprovado, agora.toISOString()); assert.equal(c.blocos.length, BLOCOS.blocos.length + 1);
+    assert.deepEqual(c.blocos[0], { parte: 0, audio: 99, de: null, ate: null, slug: R.slug, titulo: 'Antes de Mosias', recap: true, fonte: 'palavrasdemormon-01' });
+  } finally { fs.rmSync(d, { recursive: true, force: true }); }
 });
 
 test('série dos vídeos longos: versículos → texto → áudio → vídeo por parte; juntar e publicar por capítulo', () => {
