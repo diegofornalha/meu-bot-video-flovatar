@@ -56,6 +56,9 @@ traço do Flovatar sobre um palco SVG, com a legenda presa a cada palavra da nar
    `node video-flovatar/tools/folha.mjs historias/$h --cada 1 --fiscais --saida <sua pasta>/fotos.jpg`. Faixa
    vermelha = alguém cortado na borda; faixa laranja = rosto na faixa da legenda. Olhe a folha.
 4. `sh video-flovatar/tools/render.sh historias/$h <mp3> <saida>` (ele espera a vez e cria a pasta de entrega).
+   Se a série tem a vinheta do fim (`node video-flovatar/tools/vinheta.mjs fecho` diz o arquivo), o render a emenda
+   sozinho depois do respiro: o mp4 fica com a duração do mp3 + 0,8 s + a vinheta. A cena, a auditoria e os tempos
+   continuam valendo só para o corpo (mp3 + 0,8 s). Não desligue a vinheta (`SEM_VINHETA`) num vídeo da série.
 5. `node video-flovatar/tools/med.mjs <mp4> --audio <mp3>` terminando em `OK:` (nenhuma linha `✗`).
 6. `node ferramentas/olhar.mjs <mp4> <sua pasta>/olhar` e OLHE (a seção abaixo).
 

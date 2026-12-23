@@ -32,6 +32,8 @@ FAÇA, com execuções suas:
    Passe a lista "O que se procura olhando" do brief plano a plano. Na dúvida sobre um instante, corte o quadro com
    o ffmpeg e olhe.
    Com mundo 3D, olhe também a tira de cada voo de câmera e de cada momento de luz dramática (item 10 da lista).
+   Se a série tem a vinheta do fim (o `med.mjs` diz "com a vinheta do fim"), os últimos segundos são ela: não é
+   cena para julgar, mas confira que entrou inteira, logo depois do último quadro da história, com a fala até o fim.
 3. Fidelidade: os nomes próprios da legenda e das etiquetas batem com o capítulo? A cena mostra o que a frase diz,
    sem inventar o que o capítulo não tem? O cartão final anuncia o capítulo seguinte certo?
 4. Legenda e voz: em pelo menos cinco pontos espalhados (o começo, cada emenda de frase longa, o fim), a palavra

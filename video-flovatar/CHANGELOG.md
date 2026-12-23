@@ -3,6 +3,22 @@
 Uma seção por versão, a mais nova em cima, em linguagem de quem usa. A versão de cima é a `versao` do módulo no
 `modulos.json` (o `ferramentas/checar.sh` confere).
 
+## 0.23.0
+
+- **Vinheta da série: o mesmo fim em todo vídeo.** A série pode ter um vídeo pronto que entra no fim de cada vídeo
+  (nos curtos, o Livro de Mórmon se abrindo, com a chamada para curtir e se inscrever). O perfil diz qual
+  (`"vinhetas": { "fecho": "vinhetas/fecho.mp4" }`, caminho dentro da pasta da série) e o `tools/render.sh` emenda a
+  vinheta depois do respiro de 0,8 s, no mesmo passo do render. O `tools/med.mjs` passa a esperar áudio + 0,8 s + a
+  vinheta: vídeo da série que sair sem ela é reprovado na conferência.
+- **Montar a vinheta:** `node ferramentas/vinheta.mjs fecho <animação.mp4> --voz <fala.mp3>` põe a fala sobre a
+  animação com o volume dos vídeos (perto de −14 LUFS) e grava na pasta da série. A animação tem de vir no tamanho da
+  tela; nada é esticado nem cortado. A vinheta nunca entra no repositório (áudio e vídeo ficam fora dele).
+- **Abertura** é a outra vinheta que o perfil aceita: entra no começo do vídeo juntado dos vídeos longos (quem emenda
+  é o juntar deles). As vinhetas são de cada série: a dos curtos não passa para outra.
+- Num computador sem a pasta da série (o módulo instalado no app, o CI) nada muda. Onde a série existe e a vinheta
+  devia estar e não está, o render recusa antes de começar; `SEM_VINHETA=1` renderiza uma cena de teste sem ela.
+- Os vídeos já renderizados não mudam: a vinheta entra no próximo render de cada um.
+
 ## 0.22.2
 
 - **Os rascunhos e os vereditos são de cada série.** A pasta deles (`~/.cache/videos-flovatar-chat` nos vídeos curtos)

@@ -270,3 +270,7 @@ node tools/folha.mjs cenas/009-minha-cena --cada 1 --fiscais --saida folha.jpg  
 sh tools/render.sh cenas/009-minha-cena narracao.mp3 saida.mp4
 node tools/med.mjs saida.mp4 --audio narracao.mp3
 ```
+
+**Vinheta da série.** Se o perfil da série tem `"vinhetas": { "fecho": "vinhetas/fecho.mp4" }` e este computador tem a
+pasta da série, o `render.sh` emenda esse vídeo no fim (depois do respiro de 0,8 s) e o `med.mjs` conta com ele na
+duração. `node tools/vinheta.mjs fecho` diz qual arquivo vale; `SEM_VINHETA=1` renderiza sem ela (cena de teste).

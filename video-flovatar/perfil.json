@@ -10,6 +10,7 @@
   "contagem": "vídeos feitos",
   "completa": "Os {n} vídeos estão feitos e com data no YouTube.",
   "youtube": "item",
+  "vinhetas": { "fecho": "vinhetas/fecho.mp4" },
   "comandos": {
     "serie": "node {dir}/motor/video-flovatar/serie.mjs",
     "andamento": "sh {dir}/motor/ferramentas/andamento.sh",
