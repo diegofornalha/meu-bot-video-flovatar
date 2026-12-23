@@ -1,5 +1,6 @@
 {
   "audio": "002_mosias-01-o-rei-passa-o-reino",
-  "personagens": ["benjamim", "mosias", "helorum", "helama", "zar1", "zar2", "zar3", "zar4", "lei", "saria", "nefi"],
-  "pecas": [499, 834, "fundo-zaraenla", "fundo-palacio", "placas", "espada", "esfera", "trono", "pedestal", "coroa"]
+  "personagens": ["benjamim", "mosias", "helorum", "helama", "lei", "saria", "nefi", "lama", "lemuel", "zar1", "zar2", "zar3", "zar4", "zar5", "zar6", "crianca"],
+  "pecas": ["esfera", "mosias01-placas-latao", "mosias01-placas-nefi", "espada", "pergaminho", "pedestal", "mosias01-bordao", "mosias01-banco", "mosias01-coroa-luz", "coroa-rei"],
+  "vale3d": ["palacio", "zaraenla", "deserto"]
 }

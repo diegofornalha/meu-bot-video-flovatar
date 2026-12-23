@@ -1,0 +1,13 @@
+<g id="mosias01-coroa-luz" transform="translate(1500 815) rotate(-5) scale(.8) translate(-1500 -2690)">
+<defs>
+<radialGradient id="mosias01-cl-halo"><stop offset="0" stop-color="#ffe9a0" stop-opacity=".7"/><stop offset=".5" stop-color="#ffd86a" stop-opacity=".28"/><stop offset="1" stop-color="#ffd86a" stop-opacity="0"/></radialGradient>
+<radialGradient id="mosias01-cl-raio" gradientUnits="userSpaceOnUse" cx="1500" cy="2560" r="900"><stop offset=".25" stop-color="#fff0b0" stop-opacity=".6"/><stop offset=".95" stop-color="#ffe58c" stop-opacity="0"/></radialGradient>
+<linearGradient id="mosias01-cl-corpo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffdf0" stop-opacity="1"/><stop offset=".45" stop-color="#fff0b4" stop-opacity=".8"/><stop offset=".92" stop-color="#ffe58c" stop-opacity="0"/></linearGradient>
+<filter id="mosias01-cl-fora" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="40"/></filter>
+<filter id="mosias01-cl-macio" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="10"/></filter>
+</defs>
+<ellipse cx="1500" cy="2430" rx="720" ry="500" fill="url(#mosias01-cl-halo)"/>
+<path d="M1289,2466L976,2351L1034,2242L1304,2437ZM1339,2394L1002,2063L1097,1983L1364,2373ZM1409,2347L1180,1823L1298,1783L1440,2337ZM1484,2330L1438,1660L1562,1660L1516,2330ZM1559,2337L1701,1783L1819,1823L1590,2347ZM1635,2373L1902,1983L1997,2063L1660,2394ZM1695,2437L1965,2242L2023,2351L1710,2466Z" fill="url(#mosias01-cl-raio)" filter="url(#mosias01-cl-macio)"/>
+<path d="M1236,2690L1190,2300L1345,2440L1500,2210L1655,2440L1810,2300L1764,2690Z" fill="url(#mosias01-cl-corpo)" filter="url(#mosias01-cl-fora)"/>
+<path d="M1236,2690L1190,2300L1345,2440L1500,2210L1655,2440L1810,2300L1764,2690Z" fill="url(#mosias01-cl-corpo)" filter="url(#mosias01-cl-macio)"/>
+</g>

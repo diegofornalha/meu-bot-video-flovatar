@@ -1,0 +1,9 @@
+<g id="mosias01-banco">
+<ellipse cx="1500" cy="2690" rx="700" ry="36" opacity=".27"/>
+<g stroke="#000" stroke-width="13" stroke-linejoin="round" stroke-linecap="round">
+<path d="M1010,2420L970,2680h96L1100,2420Z" fill="#8a5a33"/><path d="M1900,2420L1934,2680h96L1990,2420Z" fill="#8a5a33"/>
+<rect x="1056" y="2530" width="890" height="50" rx="10" fill="#8a5a33"/>
+<rect x="870" y="2330" width="1260" height="96" rx="18" fill="#b47a45"/>
+<path d="M930,2364h560M1610,2392h420M1700,2360h160" stroke-width="7" opacity=".3" fill="none"/>
+</g>
+</g>
