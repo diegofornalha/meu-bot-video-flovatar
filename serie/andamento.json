@@ -108,14 +108,14 @@
    "mp4": false,
    "estado": "andamento",
    "producao": {
-    "etapa": "conferencias",
-    "porcento": 65,
-    "nota": "chat do app",
-    "em": "2026-12-23T06:10:54.276Z",
+    "etapa": "revisao",
+    "porcento": 80,
+    "nota": "chat do app: rodada 1",
+    "em": "2026-12-23T06:11:34.081Z",
     "marcada": true,
     "tempos": {
      "inicio": "2026-12-23T04:27:10.864Z",
-     "revisoes": 0,
+     "revisoes": 1,
      "trechos": [
       {
        "etapa": "planos",
@@ -140,6 +140,11 @@
       {
        "etapa": "conferencias",
        "de": "2026-12-23T06:10:54.276Z",
+       "ate": "2026-12-23T06:11:34.081Z"
+      },
+      {
+       "etapa": "revisao",
+       "de": "2026-12-23T06:11:34.081Z",
        "ate": null
       }
      ]
@@ -147,7 +152,7 @@
    },
    "titulo": null,
    "historia": "002-mosias-01",
-   "handoff": "# v002: Mosias 1, a esfera que guiava conforme a atenção\n\nEtapa: 2a rodada: audit e conferir passaram, render v2 em andamento\nmd5 do main.js: 60fcab217da744e05b9307eec5549fd6\nmd5 do mp4: 60236d8a811331fc6a48492d2c03ad42 (~/Desktop/vídeos/flovatar/LDM/mosias/cap-01/mosias-01-o-rei-passa-o-reino.mp4)\nPassou: audit OK, conferir.py tudo certo\nFalta: terminar render v2 + med, olhar tudo contra a v1, etapa conferencias\nPeças novas desta história: mosias01-bordao, mosias01-placas-nefi e mosias01-placas-latao (chapas gravadas, sem argola de caderno).\nPasta de trabalho: ~/.cache/videos-flovatar-chat/v002/ (cópias em r1/, folhas em olhar*/).\n\n## Decisão de fundo\n3D em tudo: `palacio` (salão), `zaraenla` (praça e templo) e `deserto` (trilha de Leí). Luz dramática em três momentos:\nsem as placas (\"ignorância\"), os infiéis no deserto e a esfera no fim.\n\n## Regra visual\nA esfera é sempre a mesma peça, na mão de alguém, e acende com a atenção. O reino prometido é uma coroa de luz sobre\nMosias (gancho, \"você é o rei\", fim): Benjamim segue com a coroa dele, porque a proclamação só vem em Mosias 2.\n\n## Plano de cenas (corte sempre no começo de palavra)\n| cena | tempo | o que se vê | quem |\n|---|---|---|---|\n| gancho | 0–6.59 | a esfera passa da mão do rei para a do filho; acende em \"atenção\"; coroa de luz em \"reino\" | Benjamim, Mosias |\n| paz | 6.59–11.65 | praça, templo ao fundo, etiquetas Rei Benjamim e Zaraenla | Benjamim, moradores |\n| filhos | 11.65–15.37 | os três filhos, et",
+   "handoff": "# v002: Mosias 1, a esfera que guiava conforme a atenção\n\nEtapa: v2 renderizada, medida e olhada inteira; etapa conferencias marcada no andamento\nmd5 do main.js: 60fcab217da744e05b9307eec5549fd6\nmd5 do mp4: 880bb41c169696666078a33e76879c09 (~/Desktop/vídeos/flovatar/LDM/mosias/cap-01/mosias-01-o-rei-passa-o-reino.mp4)\nPassou: audit OK (21 cenas, 2339 quadros), conferir.py tudo certo, med OK (77.97 s, -14.0 LUFS), 20 tiras + folhas de 1 s olhadas\nFalta: revisão por outro par de olhos e aprovação da pessoa; código e peças sem commit de propósito\nPeças novas desta história: mosias01-bordao, mosias01-placas-nefi e mosias01-placas-latao (chapas gravadas, sem argola de caderno).\nPasta de trabalho: ~/.cache/videos-flovatar-chat/v002/ (cópias em r1/, folhas em olhar*/).\n\n## Decisão de fundo\n3D em tudo: `palacio` (salão), `zaraenla` (praça e templo) e `deserto` (trilha de Leí). Luz dramática:\nsem as placas (\"ignorância\"); nos infiéis a esfera apaga com poeira e vento; a esfera acende no fim. Nenhum voo de câmera.\n\n## Regra visual\nA esfera é sempre a mesma peça, na mão de alguém, e acende com a atenção. O reino prometido é uma coroa de luz sobre\nMosias (gancho, \"você é o rei\", fim): Benjamim segue com a coroa dele, porque a proclamação só vem em Mosias 2.\n\n## Plano de cenas (corte sempre no começo de palavra)\n| cena | tempo | o que se vê | quem |\n|---|---|---|---|\n| gancho | 0–6.59 | a esfera passa da mão do rei para a do filho; acende em \"atenção\"; coroa de luz em \"reino\"",
    "youtube": null
   }
  ],
@@ -618,5 +623,5 @@
  },
  "anteriores": [],
  "fonte": "copia",
- "geradoEm": "2026-12-23T06:10:54.349Z"
+ "geradoEm": "2026-12-23T06:11:34.149Z"
 }
