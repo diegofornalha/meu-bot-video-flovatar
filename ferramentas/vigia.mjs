@@ -17,7 +17,7 @@ const M = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
  */
 export function assinatura(j) {
   if (!j || j.ok === false) return null;
-  return JSON.stringify({ rodada: j.rodada?.numero ?? null, conteudo: j.conteudo?.historias ?? null, capitulos: (j.conteudo?.capitulos || []).map(c => [c.id, c.etapas ?? null, c.partes ?? null, c.erro ?? null]),
+  return JSON.stringify({ rodada: j.rodada?.numero ?? null, conteudo: j.conteudo?.historias ?? null, capitulos: (j.conteudo?.capitulos || []).map(c => [c.id, c.etapas ?? null, c.partes ?? null, c.erro ?? null, c.final ?? null]),
     itens: (j.itens || []).map(i => [i.video, i.estado, i.producao?.etapa ?? null, i.producao?.nota ?? null, i.titulo ?? null, i.youtube ? `${i.youtube.estado} ${i.youtube.quando}` : null]) });
 }
 /** Uma conferida: publica se as pastas dizem outra coisa que a cópia. Devolve 'igual', 'publicado', 'recusado' ou 'sem-serie'. */

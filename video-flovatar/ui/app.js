@@ -147,7 +147,7 @@ const tituloDaRodada = n => {
 // a produção de conteúdo, do tema ao vídeo: um cartão por etapa, com o motor dela, quantas histórias já passaram e o que espera a pessoa
 // Um por vez: o Gerar põe o texto na pasta, o mp3 vem depois, e a aprovação é uma só, depois do áudio (a pessoa ouve e aprova na
 // página dos Roteiros virais). O painel conta o que está nas pastas: sem arquivo, não conta. (Os estados antigos são de cópia antiga.)
-const SITUACAO = { tema: { definido: 'definido' }, versiculos: { definido: 'definido', aprovar: 'espera você aprovar', falta: '—' }, juntar: { pronto: 'pronto', espera: '—' }, publicar: { publicado: 'publicado', programado: 'programado', espera: '—' }, texto: { gerado: 'gerado', escrito: 'gerado', aprovado: 'gerado', aprovar: 'gerado', espera: '—' }, audio: { aprovado: 'ouvido e aprovado', aprovar: 'espera você ouvir e aprovar', falta: '—' }, video: { pronto: 'pronto', andamento: 'em produção', falta: 'na fila', espera: '—' }, short: { publicado: 'publicado', programado: 'programado', espera: '—' } };
+const SITUACAO = { tema: { definido: 'definido' }, versiculos: { definido: 'definido', aprovar: 'espera você aprovar', falta: '—' }, juntar: { pronto: 'assistido e aprovado', aprovar: 'espera você assistir e aprovar', espera: '—' }, publicar: { publicado: 'publicado', programado: 'programado', espera: '—' }, texto: { gerado: 'gerado', escrito: 'gerado', aprovado: 'gerado', aprovar: 'gerado', espera: '—' }, audio: { aprovado: 'ouvido e aprovado', aprovar: 'espera você ouvir e aprovar', falta: '—' }, video: { pronto: 'pronto', andamento: 'em produção', falta: 'na fila', espera: '—' }, short: { publicado: 'publicado', programado: 'programado', espera: '—' } };
 // O nome de uma história, do nome do arquivo dela: "mosias-01-o-rei-passa-o-reino" → "Mosias 01: O rei passa o reino"; "1nefi-01" → "1 Néfi 01"
 const LIVROS = { mosias: 'Mosias', '1nefi': '1 Néfi', '1-nefi': '1 Néfi', '2nefi': '2 Néfi', '2-nefi': '2 Néfi', jaco: 'Jacó', enos: 'Enos', jarom: 'Jarom', omni: 'Ômni', alma: 'Alma', helama: 'Helamã', '3nefi': '3 Néfi', '3-nefi': '3 Néfi', '4nefi': '4 Néfi', '4-nefi': '4 Néfi', mormon: 'Mórmon', eter: 'Éter', moroni: 'Morôni' };
 const maiuscula = t => t.charAt(0).toUpperCase() + t.slice(1);
@@ -182,6 +182,13 @@ const executar = (etapa, nomeDaAcao, extra) => async ev => {
     catch (e) { avisar(textoRecado, el('b', {}, e.message)); } finally { b.disabled = false; }
     return;
   }
+  // o "Aprovado" do vídeo completo (a finalização do capítulo): a pessoa assistiu
+  if (etapa.k === 'juntar' && nomeDaAcao === 'aprovar' && s.fonte !== 'copia') {
+    b.disabled = true;
+    try { const r = await api('/api/completo/aprovar', 'POST', { capitulo: extra.id }); avisar(textoRecado, el('b', {}, `O vídeo completo de ${extra.capitulo || r.capitulo} está aprovado.`), ' Ele já pode ganhar data no YouTube.'); await atualizarSerie(true); }
+    catch (e) { avisar(textoRecado, el('b', {}, e.message)); } finally { b.disabled = false; }
+    return;
+  }
   pedir(t(a.frase), a.dica ? t(a.dica) : null, t(a.dobra || 'Ver o pedido que foi para o chat'), t(a.pedido));
 };
 const botaoDaAcao = (etapa, nomeDaAcao, extra, classe = 'gerar') => { const a = acaoDe(etapa, nomeDaAcao); return a ? el('button', { class: classe, title: preencher(a.title, valoresDe(extra)), on: { click: executar(etapa, nomeDaAcao, extra) } }, a.botao) : null; };
@@ -197,9 +204,12 @@ const botaoPasta = (qual, rotulo) => el('button', { class: 'leve', title: 'Abre 
 // Cada tipo de etapa: a cor de cada situação na barra do cartão (feito, sua vez, andando, na fila, esperando), o estado que vira botão
 // (e qual ação do perfil ele chama) e a conta do cartão. As etapas "juntar" e "publicar" são do capítulo (vídeo longo); as outras, de cada história ou parte.
 const COR = { tema: { definido: 'ok' }, versiculos: { definido: 'ok', aprovar: 'vez', dividir: 'vez', conferir: 'vez' }, texto: { gerado: 'ok', escrito: 'ok', aprovado: 'ok', aprovar: 'ok' }, audio: { aprovado: 'ok', aprovar: 'vez' }, video: { pronto: 'ok', andamento: 'azul', falta: 'fila', espera: 'espera' },
-  short: { publicado: 'ok', programado: 'ok', agendar: 'vez' }, juntar: { pronto: 'ok', juntar: 'vez', antigo: 'vez' }, publicar: { publicado: 'ok', programado: 'ok', agendar: 'vez' } };
+  short: { publicado: 'ok', programado: 'ok', agendar: 'vez' }, juntar: { pronto: 'ok', juntar: 'vez', antigo: 'vez', aprovar: 'vez' }, publicar: { publicado: 'ok', programado: 'ok', agendar: 'vez' } };
 const ACAO = { tema: { criar: 'criar' }, versiculos: { dividir: 'dividir', conferir: 'dividir', aprovar: 'aprovar' }, texto: { gerar: 'gerar' }, audio: { narrar: 'gerar', antigo: 'deNovo' }, short: { agendar: 'agendar' }, juntar: { juntar: 'juntar', antigo: 'deNovo' }, publicar: { agendar: 'agendar' } };
 const DO_CAPITULO = ['juntar', 'publicar'];
+// a finalização do capítulo: a cor e o texto de cada situação do juntar; e o silêncio no fim de cada parte (tools/render.sh), que entra na duração prevista
+const FINAL = { espera: ['falta', 'esperando as partes'], juntar: ['aprovar', 'partes prontas: é a vez de juntar'], antigo: ['aprovar', 'uma parte mudou: juntar de novo'], aprovar: ['aprovar', 'espera você assistir e aprovar'], pronto: ['pronto', 'assistido e aprovado'] };
+const RESPIRO = 0.8, relogio = s => { const t = Math.max(0, Math.round(s)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
 const qtd = (n, um, varios) => (n ? `${n} ${n === 1 ? um : varios}` : null);
 const soma = (o, ...ks) => ks.reduce((n, k) => n + (o?.[k] || 0), 0);
 const CONTA = {
@@ -209,7 +219,7 @@ const CONTA = {
   audio: c => [soma(c, 'aprovado'), [['vez', qtd(c.aprovar, 'mp3 para ouvir e aprovar', 'mp3 para ouvir e aprovar')], ['espera', qtd(soma(c, 'narrar', 'antigo'), 'texto gerado sem mp3', 'textos gerados sem mp3')]]],
   video: c => [soma(c, 'pronto'), [['azul', qtd(c.andamento, 'em produção', 'em produção')], ['fila', qtd(c.falta, 'na fila', 'na fila')]]],
   short: c => [soma(c, 'publicado', 'programado'), [['vez', qtd(c.agendar, 'vídeo pronto para agendar', 'vídeos prontos para agendar')]]],
-  juntar: c => [soma(c, 'pronto'), [['vez', qtd(soma(c, 'juntar', 'antigo'), 'capítulo com as partes prontas para juntar', 'capítulos com as partes prontas para juntar')]]],
+  juntar: c => [soma(c, 'pronto'), [['vez', qtd(soma(c, 'juntar', 'antigo'), 'capítulo com as partes prontas para juntar', 'capítulos com as partes prontas para juntar')], ['vez', qtd(c.aprovar, 'vídeo completo para você assistir e aprovar', 'vídeos completos para você assistir e aprovar')]]],
   publicar: c => [soma(c, 'publicado', 'programado'), [['vez', qtd(c.agendar, 'vídeo completo para agendar', 'vídeos completos para agendar')]]],
 };
 const etapasDoConteudo = (c, itens, det, P) => {
@@ -240,20 +250,45 @@ const etapasDoConteudo = (c, itens, det, P) => {
     return el('tr', {}, el('td', {}, el('span', { class: 'hist-v' }, h.video), nome(h), h.fonte && !h.capitulo ? el('a', { class: 'hist-fonte', href: h.fonte, target: '_blank', rel: 'noopener', title: 'Abre o texto completo do capítulo, de onde sai o tema' }, 'texto completo ↗') : null),
       dasPartes.map(e => celula(e, h, valores, itens.find(i => i.video === h.video)?.youtube))); };
   // no vídeo longo as partes vêm debaixo do capítulo delas; a linha do capítulo traz a divisão em versículos e as etapas que são só dele (juntar e publicar)
-  const linhaDoCapitulo = x => { const valores = { id: x.id, capitulo: nomeDoCapitulo(x.id), nome: nomeDoCapitulo(x.id), versiculos: x.versiculos || '', partes: x.partes.join(', '), quantas: x.partes.length || '', fonte: x.fonte || '', erro: x.erro || '' }, ev = P.etapas.find(e => e.k === 'versiculos');
+  const valoresDoCapitulo = x => ({ id: x.id, capitulo: nomeDoCapitulo(x.id), nome: nomeDoCapitulo(x.id), versiculos: x.versiculos || '', partes: x.partes.join(', '), quantas: x.partes.length || '', fonte: x.fonte || '', erro: x.erro || '' });
+  const linhaDoCapitulo = x => { const valores = valoresDoCapitulo(x), ev = P.etapas.find(e => e.k === 'versiculos');
     return el('tr', { class: 'capitulo' }, el('td', { colSpan: dasPartes.length + 1 }, el('div', { class: 'cap-linha' },
       el('b', { class: 'cap-nome' }, nomeDoCapitulo(x.id)), el('span', { class: 'sutil' }, [x.versiculos ? `${x.versiculos} versículos` : null, x.partes.length ? `${x.partes.length} ${x.partes.length === 1 ? 'parte' : 'partes'}` : null].filter(Boolean).join(' · ')),
       x.fonte ? el('a', { class: 'hist-fonte', href: x.fonte, target: '_blank', rel: 'noopener', title: 'Abre o texto completo do capítulo' }, 'texto completo ↗') : null,
       el('span', { class: 'cap-etapas' },
         ev && x.etapas.versiculos !== 'definido' ? el('span', { class: 'cap-etapa' }, el('span', { class: 'hist-rot' }, ev.rotulo), botaoDaAcao(ev, ACAO.versiculos[x.etapas.versiculos], valores)) : null,
         doCapitulo.map(e => { const st = x.etapas[e.k], t = SITUACAO[e.k]?.[st], b = ACAO[e.k]?.[st] ? botaoDaAcao(e, ACAO[e.k][st], valores) : null;
+          // os botões do juntar (Juntar, Aprovado) moram na finalização do capítulo, debaixo da tabela: aqui fica só a situação
+          if (e.k === 'juntar' && x.final && FINAL[st]) return el('span', { class: 'cap-etapa' }, el('span', { class: 'hist-rot' }, e.rotulo), el('span', { class: `sit sit-${FINAL[st][0]}` }, FINAL[st][1]));
           return el('span', { class: 'cap-etapa' }, el('span', { class: 'hist-rot' }, e.rotulo), b || (t && t !== '—' ? el('span', { class: `sit sit-${st}` }, st === 'programado' && x.youtube ? `${t} · ${quando(x.youtube.quando)}` : t) : el('span', { class: 'sit-nada' }, '—'))); })),
       x.erro ? el('p', { class: 'erro cap-erro' }, `A divisão não está certa: ${x.erro}`) : null))); };
+  // A finalização de um capítulo (a etapa "juntar" do perfil): a ordem em que os pedaços entram no vídeo completo, o que falta em
+  // cada um, a duração e, depois de juntado, a lista de tempos e o Aprovado de quem assistiu. Os dados vêm em capitulo.final.
+  const sitDaParte = h => { const e = h.etapas; return e.video === 'pronto' ? ['pronto', 'vídeo pronto'] : e.video === 'andamento' ? ['andamento', 'vídeo em produção'] : e.video === 'falta' ? ['falta', 'vídeo na fila']
+    : e.audio === 'aprovar' ? ['aprovar', 'o áudio espera você ouvir e aprovar'] : e.audio === 'narrar' || e.audio === 'antigo' ? ['falta', 'falta narrar'] : e.texto === 'gerar' ? ['falta', 'falta o texto'] : ['falta', 'espera a divisão do capítulo']; };
+  const finalizacao = x => { const ej = P.etapas.find(e => e.k === 'juntar'), f = x.final; if (!ej || !f) return null;
+    const st = x.etapas.juntar, valores = valoresDoCapitulo(x), partes = c.historias.filter(h => h.capitulo === x.id), [cor, txt] = FINAL[st] || FINAL.espera;
+    const pedaco = (oQue, sit, dur) => el('li', {}, el('span', { class: 'final-nome' }, oQue), el('span', { class: `sit sit-${sit[0]}` }, sit[1]), el('span', { class: 'final-dur' }, dur));
+    const daParte = h => { const s = f.segundos?.[h.video]; return pedaco([el('span', { class: 'hist-v' }, h.video), nome(h)], sitDaParte(h), s ? `~${relogio(s + RESPIRO)}` : '—'); };
+    const abertura = f.abertura ? [pedaco('Abertura: a vinheta da série', f.abertura.falta ? ['aprovar', 'falta montar a vinheta'] : ['pronto', 'pronta'], f.abertura.segundos ? relogio(f.abertura.segundos) : '—')] : [];
+    // a ordem do vídeo: a recapitulação, a abertura e as partes
+    const ordem = [...partes.filter(h => h.recap).map(daParte), ...abertura, ...partes.filter(h => !h.recap).map(daParte)];
+    const comDur = partes.filter(h => f.segundos?.[h.video]), previsto = comDur.reduce((t, h) => t + f.segundos[h.video] + RESPIRO, 0) + (f.abertura?.segundos || 0), semDur = partes.length - comDur.length, prontas = partes.filter(h => h.etapas.video === 'pronto').length;
+    const resumo = f.completo
+      ? el('p', {}, el('b', {}, f.completo.segundos ? `Vídeo completo: ${relogio(f.completo.segundos)}` : 'Vídeo completo juntado'), f.completo.feito ? `, juntado em ${quando(f.completo.feito)}.` : '.', f.completo.aprovado ? ` Você aprovou em ${quando(f.completo.aprovado)}.` : st === 'antigo' ? ' Uma parte mudou depois disso: junte de novo.' : ' Assista inteiro (o botão abre a pasta) e clique em Aprovado.')
+      : el('p', {}, el('b', {}, previsto ? `Duração prevista: uns ${relogio(previsto)}` : 'Duração prevista: ainda sem narrações'), semDur && previsto ? ` até aqui (${qtd(semDur, 'pedaço ainda sem narração', 'pedaços ainda sem narração')})` : '', `. ${prontas} de ${partes.length} ${partes.length === 1 ? 'parte' : 'partes'} com o vídeo pronto.`);
+    const botoes = [st === 'juntar' ? botaoDaAcao(ej, 'juntar', valores) : null, st === 'antigo' ? botaoDaAcao(ej, 'deNovo', valores) : null, st === 'aprovar' ? botaoDaAcao(ej, 'aprovar', valores, 'gerar aprovar-video') : null, f.completo && ej.pasta ? botaoPasta(ej.pasta, ej.abrir) : null].filter(Boolean);
+    return el('section', { class: `final${cor === 'aprovar' ? ' vez' : ''}` },
+      el('div', { class: 'final-topo' }, el('b', {}, `${ej.nome} · ${nomeDoCapitulo(x.id)}`), el('span', { class: `sit sit-${cor}` }, txt)),
+      el('p', { class: 'sutil' }, 'O vídeo completo, na ordem em que os pedaços entram:'), el('ol', { class: 'final-ordem' }, ordem), resumo,
+      botoes.length ? el('div', { class: 'final-botoes' }, botoes) : null,
+      f.completo?.tempos?.length ? el('details', {}, el('summary', {}, 'Tempos para a descrição do YouTube'), el('pre', { class: 'final-tempos' }, f.completo.tempos.join('\n'))) : null); };
   // debaixo do capítulo, as partes na ordem do vídeo: a recapitulação (a parte 0) vem primeiro, mesmo com o número de narração maior
   const soltas = c.historias.filter(h => !h.capitulo || !caps.some(x => x.id === h.capitulo));
   const linhas = caps.length ? [...caps.flatMap(x => [linhaDoCapitulo(x), ...c.historias.filter(h => h.capitulo === x.id).sort((p, q) => (q.recap ? 1 : 0) - (p.recap ? 1 : 0)).map(linhaDaHistoria)]), ...soltas.map(linhaDaHistoria)] : c.historias.map(linhaDaHistoria);
   return el('section', { class: 'conteudo' }, el('h3', {}, P.caminho), el('ol', { class: `etapas-c n${P.etapas.length}` }, P.etapas.map((e, i) => etapa(e, i + 1))), pastaRecado,
-    det('conteudo', caps.length ? 'capítulo por capítulo' : 'história por história', textoRecado, el('table', { class: `historias${caps.length ? ' com-capitulos' : ''}` }, el('tr', {}, [caps.length ? 'parte' : 'história', ...dasPartes.map(e => e.rotulo)].map(x => el('th', {}, x))), linhas)));
+    det('conteudo', caps.length ? 'capítulo por capítulo' : 'história por história', textoRecado, el('table', { class: `historias${caps.length ? ' com-capitulos' : ''}` }, el('tr', {}, [caps.length ? 'parte' : 'história', ...dasPartes.map(e => e.rotulo)].map(x => el('th', {}, x))), linhas)),
+    caps.map(finalizacao));
 };
 async function atualizarSerie(agora = false) {
   const topo = (n = null) => el('div', { class: 'serie-topo' }, n ? tituloDaRodada(n) : el('h2', {}, 'Andamento da série'), serieBotao, serieHora);
