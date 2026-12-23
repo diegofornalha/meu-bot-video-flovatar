@@ -108,10 +108,10 @@
    "mp4": true,
    "estado": "andamento",
    "producao": {
-    "etapa": "correcao",
-    "porcento": 70,
-    "nota": "reprovado na rodada 1: corte da entrega e coroa de luz",
-    "em": "2026-12-23T06:19:44.674Z",
+    "etapa": "render",
+    "porcento": 55,
+    "nota": "correção da rodada 1: render",
+    "em": "2026-12-23T06:27:39.450Z",
     "marcada": true,
     "tempos": {
      "inicio": "2026-12-23T04:27:10.864Z",
@@ -150,6 +150,11 @@
       {
        "etapa": "correcao",
        "de": "2026-12-23T06:19:44.674Z",
+       "ate": "2026-12-23T06:27:39.450Z"
+      },
+      {
+       "etapa": "render",
+       "de": "2026-12-23T06:27:39.450Z",
        "ate": null
       }
      ]
@@ -157,7 +162,7 @@
    },
    "titulo": null,
    "historia": "002-mosias-01",
-   "handoff": "# v002: Mosias 1, a esfera que guiava conforme a atenção\n\nEtapa: v2 renderizada, medida e olhada inteira; etapa conferencias marcada no andamento\nmd5 do main.js: 60fcab217da744e05b9307eec5549fd6\nmd5 do mp4: 880bb41c169696666078a33e76879c09 (~/Desktop/vídeos/flovatar/LDM/mosias/cap-01/mosias-01-o-rei-passa-o-reino.mp4)\nPassou: audit OK (21 cenas, 2339 quadros), conferir.py tudo certo, med OK (77.97 s, -14.0 LUFS), 20 tiras + folhas de 1 s olhadas\nFalta: revisão por outro par de olhos e aprovação da pessoa; código e peças sem commit de propósito\nPeças novas desta história: mosias01-bordao, mosias01-placas-nefi e mosias01-placas-latao (chapas gravadas, sem argola de caderno).\nPasta de trabalho: ~/.cache/videos-flovatar-chat/v002/ (cópias em r1/, folhas em olhar*/).\n\n## Decisão de fundo\n3D em tudo: `palacio` (salão), `zaraenla` (praça e templo) e `deserto` (trilha de Leí). Luz dramática:\nsem as placas (\"ignorância\"); nos infiéis a esfera apaga com poeira e vento; a esfera acende no fim. Nenhum voo de câmera.\n\n## Regra visual\nA esfera é sempre a mesma peça, na mão de alguém, e acende com a atenção. O reino prometido é uma coroa de luz sobre\nMosias (gancho, \"você é o rei\", fim): Benjamim segue com a coroa dele, porque a proclamação só vem em Mosias 2.\n\n## Plano de cenas (corte sempre no começo de palavra)\n| cena | tempo | o que se vê | quem |\n|---|---|---|---|\n| gancho | 0–6.59 | a esfera passa da mão do rei para a do filho; acende em \"atenção\"; coroa de luz em \"reino\"",
+   "handoff": "# v002: Mosias 1, a esfera que guiava conforme a atenção\n\nEtapa: correção da rodada 1 (reprovada, 2 bloqueantes): main.js corrigido; em conferência antes do render\nEntrega (caminho novo): ~/Desktop/vídeos/flovatar/entregas/3-videos/mosias/cap-01/mosias-01-o-rei-passa-o-reino.mp4\nReprovado na r1: md5 880bb41c169696666078a33e76879c09 (cópia em ~/.cache/videos-flovatar-chat/v002/reprovado_r1.mp4; código em main_r1.js e usa_r1.json)\nFalta: audit, conferir, render, med, olhar --antes; depois a revisão da rodada 2\n\nPeças novas desta história: mosias01-bordao, mosias01-placas-nefi e mosias01-placas-latao (chapas gravadas, sem argola de caderno).\nPasta de trabalho: ~/.cache/videos-flovatar-chat/v002/ (cópias em r1/, folhas em olhar*/).\n\n## Decisão de fundo\n3D em tudo: `palacio` (salão), `zaraenla` (praça e templo) e `deserto` (trilha de Leí). Luz dramática:\nsem as placas (\"ignorância\"); nos infiéis a esfera apaga com poeira e vento; a esfera acende no fim. Nenhum voo de câmera.\n\n## Regra visual\nA esfera é sempre a mesma peça, na mão de alguém, e acende com a atenção. O reino prometido é uma coroa de luz sobre\nMosias (gancho, \"você é o rei\", fim): Benjamim segue com a coroa dele, porque a proclamação só vem em Mosias 2.\n\n## Plano de cenas (corte sempre no começo de palavra)\n| cena | tempo | o que se vê | quem |\n|---|---|---|---|\n| gancho | 0–6.59 | a esfera passa da mão do rei para a do filho; acende em \"atenção\"; coroa de luz em \"reino\" | Benjamim, Mosias |\n| paz | 6.59–",
    "youtube": null
   }
  ],
@@ -628,5 +633,5 @@
  },
  "anteriores": [],
  "fonte": "copia",
- "geradoEm": "2026-12-23T06:19:44.746Z"
+ "geradoEm": "2026-12-23T06:27:39.523Z"
 }
