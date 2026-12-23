@@ -10,7 +10,7 @@ import { criarEstudio, Cortado } from './estudio/estudio.mjs';
 import { argsDoAgente } from './estudio/prompts.mjs';
 import { catalogoCaminho } from './tools/comum.mjs';
 import { lista } from './tools/montar.mjs';
-import { SERIE_PADRAO, lerSerie, apagarRodada, novaRodada, urlDaCopia } from './serie.mjs';
+import { SERIE_PADRAO, lerSerie, apagarRodada, PASTAS, novaRodada, urlDaCopia } from './serie.mjs';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url)), UI = path.join(AQUI, 'ui');
 const PORTA = Number(process.env.PORTA || 8884);
@@ -146,6 +146,15 @@ function publicarAndamento(dir, msg, feito) {
   const p = spawnSync('sh', [sh], { encoding: 'utf8', timeout: 90000, env: { ...process.env, PATH, SERIE_DIR: casa(dir), VIDEOS_DIR: casa(dir), ANDAMENTO_MSG: msg } }), publicado = p.status === 0;
   return { publicado, aviso: publicado ? '' : `${feito}, mas a cópia não foi publicada: ${String(p.stdout || p.stderr || p.error?.message || '').trim().split('\n').pop().slice(0, 200)}` };
 }
+// O botão "Abrir a pasta" no computador da série: só as três pastas de PASTAS. Numa máquina que só vê a cópia, quem abre é o app.
+function abrirPasta(qual) {
+  if (!Object.hasOwn(PASTAS, String(qual))) throw Object.assign(new Error('diga qual pasta: textos, audios ou videos'), { status: 400 });
+  const d = PASTAS[qual].map(p => path.join(casa(String(opcao('SERIE_DIR', SERIE_PADRAO))), p)).find(p => fs.existsSync(p));
+  if (!d) throw Object.assign(new Error('essa pasta não existe nesta máquina'), { status: 404 });
+  const p = spawnSync(process.env.ABRIR_PASTA || (process.platform === 'darwin' ? 'open' : 'xdg-open'), [d], { timeout: 8000 });
+  if (p.status !== 0) throw Object.assign(new Error('não consegui abrir a pasta nesta máquina'), { status: 500 });
+  return { ok: true };
+}
 // Excluir por definitivo o registro de uma rodada fechada: como a rodada nova, só na máquina que tem a pasta da série.
 function rodadaApagar(numero) {
   const dir = String(opcao('SERIE_DIR', SERIE_PADRAO));
@@ -217,6 +226,7 @@ export const servidor = http.createServer(async (req, res) => {
     if (rota === '/api/saude') return json(res, 200, { ok: true, versao: VERSAO });
     if (rota === '/api/estado') return json(res, 200, estado());
     if (rota === '/api/serie') return json(res, 200, { ...await serie(u.searchParams.get('agora') === '1'), nomes: lerNomes() });
+    if (rota === '/api/pasta' && req.method === 'POST') { const b = await corpo(req); try { return json(res, 200, abrirPasta(b?.qual)); } catch (e) { return erroHttp(res, e); } }
     if (rota === '/api/rodada/nome' && req.method === 'POST') { const b = await corpo(req); if (!Number.isInteger(b?.numero) || b.numero < 1 || typeof b.nome !== 'string') return json(res, 400, { erro: 'diga o número da rodada e o nome dela' }); return json(res, 200, { nomes: gravarNome(b.numero, b.nome) }); }
     if (rota === '/api/rodada/apagar' && req.method === 'POST') { const b = await corpo(req); try { const r = rodadaApagar(b?.numero); serieCache = { em: 0, chave: null, valor: null }; return json(res, 200, r); } catch (e) { return erroHttp(res, e); } }
     if (rota === '/api/rodada/nova' && req.method === 'POST') { const b = await corpo(req); try { const r = rodadaNova(b?.fecha); serieCache = { em: 0, chave: null, valor: null }; return json(res, 201, r); } catch (e) { return erroHttp(res, e); } }

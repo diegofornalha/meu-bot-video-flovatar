@@ -126,6 +126,20 @@ test('Estúdio que só vê a cópia: o servidor não fecha rodada, e /__meu-bot/
   });
 });
 
+test('abrir pasta: só textos, áudios e vídeos da série, e só onde a pasta existe', async () => {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'pasta-')); fs.mkdirSync(path.join(d, 'LDM'));
+  const cmd = path.join(d, 'abre.sh'), saida = path.join(d, 'saida'); fs.writeFileSync(cmd, `#!/bin/sh\nprintf %s "$1" > '${saida}'\n`, { mode: 0o755 }); process.env.ABRIR_PASTA = cmd;
+  try {
+    await comEstudio({ SERIE_DIR: d, SERIE_URL: 'http://127.0.0.1:9/x.json' }, async pede => {
+      assert.equal((await pede('/api/pasta', { qual: 'videos' }))[0], 200); assert.equal(fs.readFileSync(saida, 'utf8'), path.join(d, 'LDM'));
+      assert.equal((await pede('/api/pasta', { qual: 'textos' }))[0], 404);
+      fs.mkdirSync(path.join(d, 'entregas', '3-videos'), { recursive: true });
+      await pede('/api/pasta', { qual: 'videos' }); assert.equal(fs.readFileSync(saida, 'utf8'), path.join(d, 'entregas', '3-videos'), 'a pasta entregas vale primeiro');
+      for (const qual of ['../', '/etc', 'constructor', undefined]) assert.equal((await pede('/api/pasta', { qual }))[0], 400);
+    });
+  } finally { delete process.env.ABRIR_PASTA; fs.rmSync(d, { recursive: true, force: true }); }
+});
+
 test('renomear a rodada: o nome fica nos dados da máquina, vazio volta ao número, e o registro da série não muda', async () => {
   await comEstudio({ SERIE_DIR: path.join(os.tmpdir(), 'nao-existe-serie-xyz'), SERIE_URL: 'http://127.0.0.1:9/x.json' }, async pede => {
     const nomes = async () => (await pede('/api/serie'))[1].nomes;

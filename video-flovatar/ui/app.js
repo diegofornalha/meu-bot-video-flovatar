@@ -145,19 +145,29 @@ const tituloDaRodada = n => {
 };
 // a produção de conteúdo, do tema ao vídeo: um cartão por etapa, com o motor dela, quantas histórias já passaram e o que espera a pessoa
 const SITUACAO = { texto: { aprovado: 'aprovado', aprovar: 'espera você aprovar', falta: 'falta escrever' }, audio: { aprovado: 'aprovado', aprovar: 'espera você ouvir', narrar: 'pronto para narrar', antigo: 'narra o texto antigo', falta: 'espera o texto' }, video: { pronto: 'pronto', andamento: 'em produção', falta: 'na fila', espera: 'espera o áudio' } };
+// "Abrir a pasta": no computador da série quem abre é o Estúdio; na cópia, é o app (/__meu-bot/acao), que não responde se abriu: o caminho fica à vista
+const PASTAS = { textos: 'entregas/1-textos', audios: 'entregas/2-audios', videos: 'entregas/3-videos' };
+const pastaRecado = el('p', { class: 'sutil' }, '');
+const botaoPasta = (qual, rotulo) => el('button', { class: 'leve', title: 'Abre a pasta no Finder', on: { click: async () => {
+  const s = serieVista, caminho = `${s.dir}/${PASTAS[qual]}`;
+  try {
+    if (s.fonte === 'copia') { window.open(`/__meu-bot/acao?acao=pasta&caminho=${encodeURIComponent(caminho)}`); pastaRecado.replaceChildren('Pasta: ', el('code', {}, caminho), '. Se ela não abriu, este app ainda não tem essa função: atualize-o ou copie o caminho.'); }
+    else { await api('/api/pasta', 'POST', { qual }); pastaRecado.textContent = ''; }
+  } catch (e) { pastaRecado.textContent = e.message; }
+} } }, rotulo);
 const etapasDoConteudo = (c, itens, det) => {
   const nome = h => (h.slug ?? itens.find(i => i.video === h.video)?.slug ?? '').replace(/-/g, ' ');
   const qtd = (n, um, varios) => (n ? `${n} ${n === 1 ? um : varios}` : null);
-  const etapa = (n, nome, motor, oque, feitos, vez, resto) => el('li', { class: `etapa-c${feitos === c.total ? ' feita' : vez ? ' vez' : ''}` },
+  const etapa = (n, nome, motor, oque, feitos, vez, resto, botao = null) => el('li', { class: `etapa-c${feitos === c.total ? ' feita' : vez ? ' vez' : ''}` },
     el('div', { class: 'etapa-nome' }, el('span', { class: 'etapa-n' }, n), el('b', {}, nome)), el('div', { class: 'sutil' }, motor), el('p', {}, oque),
     el('progress', { max: c.total, value: feitos, ariaLabel: `${nome}: ${feitos} de ${c.total}` }), el('div', { class: 'etapa-conta' }, el('b', {}, feitos), ` de ${c.total}`),
-    vez ? el('div', { class: 'etapa-vez' }, `Sua vez: ${vez}`) : null, resto.filter(Boolean).map(x => el('div', { class: 'sutil' }, x)));
+    vez ? el('div', { class: 'etapa-vez' }, `Sua vez: ${vez}`) : null, resto.filter(Boolean).map(x => el('div', { class: 'sutil' }, x)), botao ? el('div', { class: 'etapa-pasta' }, botao) : null);
   const { texto: t, audio: a, video: v } = c;
   return el('section', { class: 'conteudo' }, el('h3', {}, 'Do tema ao vídeo'), el('ol', { class: 'etapas-c' },
     etapa(1, 'Tema', 'quem escolhe: você', 'A história que vai ser contada.', c.total, null, []),
-    etapa(2, 'Texto viral', 'motor: Roteiros virais', 'O tema vira um título e um texto chamativo e divertido.', t.aprovado || 0, qtd(t.aprovar, 'texto para ler e aprovar', 'textos para ler e aprovar'), [qtd(t.falta, 'sem texto viral', 'sem texto viral')]),
-    etapa(3, 'Áudio', 'motor: pictory-mp3', 'O texto aprovado é narrado; você ouve e aprova.', a.aprovado || 0, qtd(a.aprovar, 'áudio para ouvir e aprovar', 'áudios para ouvir e aprovar'), [qtd(a.narrar, 'pronto para narrar', 'prontos para narrar'), qtd((a.antigo || 0) + (a.falta || 0), 'espera o texto novo', 'esperam o texto novo')]),
-    etapa(4, 'Vídeo animado', 'motor: Flovatar', 'O áudio aprovado vira animação.', v.pronto || 0, null, [qtd(v.andamento, 'em produção', 'em produção'), qtd(v.falta, 'na fila', 'na fila'), qtd(v.espera, 'espera o áudio', 'esperam o áudio')])),
+    etapa(2, 'Texto viral', 'motor: Roteiros virais', 'O tema vira um título e um texto chamativo e divertido.', t.aprovado || 0, qtd(t.aprovar, 'texto para ler e aprovar', 'textos para ler e aprovar'), [qtd(t.falta, 'sem texto viral', 'sem texto viral')], botaoPasta('textos', 'Abrir textos')),
+    etapa(3, 'Áudio', 'motor: pictory-mp3', 'O texto aprovado é narrado; você ouve e aprova.', a.aprovado || 0, qtd(a.aprovar, 'áudio para ouvir e aprovar', 'áudios para ouvir e aprovar'), [qtd(a.narrar, 'pronto para narrar', 'prontos para narrar'), qtd((a.antigo || 0) + (a.falta || 0), 'espera o texto novo', 'esperam o texto novo')], botaoPasta('audios', 'Abrir áudios')),
+    etapa(4, 'Vídeo animado', 'motor: Flovatar', 'O áudio aprovado vira animação.', v.pronto || 0, null, [qtd(v.andamento, 'em produção', 'em produção'), qtd(v.falta, 'na fila', 'na fila'), qtd(v.espera, 'espera o áudio', 'esperam o áudio')], botaoPasta('videos', 'Abrir vídeos'))), pastaRecado,
   det('conteudo', 'história por história', el('table', {}, el('tr', {}, ['história', 'texto', 'áudio', 'vídeo'].map(x => el('th', {}, x))),
     c.historias.map(h => el('tr', {}, el('td', {}, el('b', {}, h.video), ` ${nome(h)}`), ['texto', 'audio', 'video'].map(k => el('td', { class: `sit-${h.etapas[k]}` }, SITUACAO[k][h.etapas[k]])))))));
 };

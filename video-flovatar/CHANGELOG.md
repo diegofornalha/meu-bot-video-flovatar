@@ -3,6 +3,12 @@
 Uma seção por versão, a mais nova em cima, em linguagem de quem usa. A versão de cima é a `versao` do módulo no
 `modulos.json` (o `ferramentas/checar.sh` confere).
 
+## 0.16.0
+
+- **Abrir as pastas**: os cartões Texto viral, Áudio e Vídeo animado têm um botão que abre a pasta de cada um no Finder
+  (`entregas/1-textos`, `entregas/2-audios` e `entregas/3-videos`, dentro da pasta da série).
+  Dentro do app meu-bot, isso pede uma versão do app que saiba abrir pastas; nas outras, o Estúdio mostra o caminho.
+
 ## 0.15.0
 
 - **"Em produção" só com o mp3 pronto**: no quadro, um vídeo só recebe esse marcador (ou "mp3 pronto, na fila") quando
