@@ -9,10 +9,10 @@
    "mp4": true,
    "estado": "andamento",
    "producao": {
-    "etapa": "conferencias",
-    "porcento": 65,
-    "nota": "render feito",
-    "em": "2026-12-23T00:16:09.337Z",
+    "etapa": "render",
+    "porcento": 55,
+    "nota": "ajustes finais vistos nas tiras",
+    "em": "2026-12-23T00:19:17.852Z",
     "marcada": true,
     "tempos": {
      "inicio": "2026-12-22T23:16:48.406Z",
@@ -61,6 +61,11 @@
       {
        "etapa": "conferencias",
        "de": "2026-12-23T00:16:09.337Z",
+       "ate": "2026-12-23T00:19:17.852Z"
+      },
+      {
+       "etapa": "render",
+       "de": "2026-12-23T00:19:17.852Z",
        "ate": null
       }
      ]
@@ -558,5 +563,5 @@
   }
  ],
  "fonte": "copia",
- "geradoEm": "2026-12-23T00:16:09.528Z"
+ "geradoEm": "2026-12-23T00:19:17.961Z"
 }
