@@ -7,12 +7,14 @@ anterior e antes da primeira palavra da frase que começa ali. Sem --aplicar, s�
 import glob, json, os, re, sys
 
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from pastas import audios
+A = audios(R)   # as narrações: <série>/entregas/2-audios (ou audio/ do motor)
 h = sys.argv[1]; aplicar = '--aplicar' in sys.argv
 H = f'{R}/historias/{h}'
 s = open(f'{H}/main.js', encoding='utf-8').read()
 nome = json.load(open(f'{H}/usa.json', encoding='utf-8'))['audio']
-ws = json.load(open(f'{R}/audio/{nome}_timestamps.json', encoding='utf-8'))['timestamps']
-trechos = json.load(open(f'{R}/audio/{nome}_trechos.json', encoding='utf-8'))
+ws = json.load(open(f'{A}/{nome}_timestamps.json', encoding='utf-8'))['timestamps']
+trechos = json.load(open(f'{A}/{nome}_trechos.json', encoding='utf-8'))
 
 # início real de cada frase: a primeira palavra dela; e o fim da última palavra da frase anterior
 inicios = []

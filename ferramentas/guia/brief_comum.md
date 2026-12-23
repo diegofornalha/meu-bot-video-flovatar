@@ -15,7 +15,7 @@ traço do Flovatar sobre um palco SVG, com a legenda presa a cada palavra da nar
   não se conserta no vídeo: pare e avise o orquestrador.
 - História: `$M/historias/NNN-<livro>-CC/`, com dois arquivos seus: `main.js` (as cenas) e `usa.json` (com
   `"audio": "NNN_slug"`, os personagens e as peças). O resto da pasta é gerado pelo `montar`: nunca edite nem conte.
-- Entrega: `$SERIE_DIR/LDM/<livro>/cap-CC/<slug>.mp4` (o campo `saida` do `onde.mjs`).
+- Entrega: `$SERIE_DIR/entregas/3-videos/<livro>/cap-CC/<slug>.mp4` (o campo `saida` do `onde.mjs`, que é quem manda).
 - Leia inteiros: `$M/video-flovatar/REGRAS-CURTAS.md` (as lições que já reprovaram vídeos), `CONTRATO.md` (o que a
   cena precisa cumprir) e `MANUAL.md` (o motor). Modelo de história pronta: `$M/historias/008-mosias-07/main.js`.
 - Catálogo de peças: `export FLOVATAR_CATALOGO="$M/referencia/catalogo.json"` antes de qualquer ferramenta.

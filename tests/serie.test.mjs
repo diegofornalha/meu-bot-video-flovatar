@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { vDe, pastaDoVideo, lerRodada, lerRodadasFechadas, novaRodada, linhaDoQueFalta, lerSerie, prontosDoGit, andamentos, exportar, limpar, urlDaCopia, historicoDoGit, ritmo, marcarPostado, lerPostados, horariosLivres, dataPostagem, marcarEtapa, lerEtapas, etapaDosArquivos, ETAPAS, lerHistorico, passagens, resumoTempos, duracoesDasNarracoes, duracaoTxt, relatorioDosTempos } from '../video-flovatar/serie.mjs';
+import { vDe, pastaDoVideo, pastaDe, lerRodada, lerRodadasFechadas, novaRodada, linhaDoQueFalta, lerSerie, prontosDoGit, andamentos, exportar, limpar, urlDaCopia, historicoDoGit, ritmo, marcarPostado, lerPostados, horariosLivres, dataPostagem, marcarEtapa, lerEtapas, etapaDosArquivos, ETAPAS, lerHistorico, passagens, resumoTempos, duracoesDasNarracoes, duracaoTxt, relatorioDosTempos } from '../video-flovatar/serie.mjs';
 
 /** A medida do tempo por etapa de uma série sem nenhuma etapa registrada. */
 const SEM_TEMPOS = { videos: 0, ms: { mediana: null, media: null, soma: 0 }, revisoes: null, porMinuto: null, etapas: {}, lista: [] };
@@ -252,11 +252,19 @@ test('rodada nova: o tempo só conta quando o primeiro vídeo entra em produçã
 
 test('vDe e pastaDoVideo: o vídeo leva o número da narração com três algarismos e a entrega sai do slug', () => {
   assert.deepEqual([vDe(9), vDe('v9'), vDe('v012'), vDe(123)], ['v009', 'v009', 'v012', 'v123']);
-  assert.equal(pastaDoVideo('/s', 'mosias-08-as-placas-de-ouro'), path.join('/s', 'LDM', 'mosias', 'cap-08'));
-  assert.equal(pastaDoVideo('/s', '1-nefi-01-02-lei-sai-de-jerusalem'), path.join('/s', 'LDM', '1-nefi', 'cap-01-02'));
-  assert.equal(pastaDoVideo('/s', 'mosias-10-vinte-22-anos'), path.join('/s', 'LDM', 'mosias', 'cap-10'), 'vale o primeiro número de dois algarismos');
-  assert.equal(pastaDoVideo('/s', 'alma-05'), path.join('/s', 'LDM', 'alma', 'cap-05'));
-  assert.equal(pastaDoVideo('/s', 'lei-sai-de-jerusalem'), path.join('/s', 'LDM', 'lei-sai-de-jerusalem'), 'sem capítulo no nome: uma pasta com o nome inteiro');
+  assert.equal(pastaDoVideo('/s', 'mosias-08-as-placas-de-ouro'), path.join('/s', 'entregas', '3-videos', 'mosias', 'cap-08'));
+  assert.equal(pastaDoVideo('/s', '1-nefi-01-02-lei-sai-de-jerusalem'), path.join('/s', 'entregas', '3-videos', '1-nefi', 'cap-01-02'));
+  assert.equal(pastaDoVideo('/s', 'mosias-10-vinte-22-anos'), path.join('/s', 'entregas', '3-videos', 'mosias', 'cap-10'), 'vale o primeiro número de dois algarismos');
+  assert.equal(pastaDoVideo('/s', 'alma-05'), path.join('/s', 'entregas', '3-videos', 'alma', 'cap-05'));
+  assert.equal(pastaDoVideo('/s', 'lei-sai-de-jerusalem'), path.join('/s', 'entregas', '3-videos', 'lei-sai-de-jerusalem'), 'sem capítulo no nome: uma pasta com o nome inteiro');
+  // série ainda no arranjo de antes (LDM/ solto, sem entregas/3-videos): continua entregando lá; com a pasta nova, vale a nova
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'arranjo-'));
+  try {
+    fs.mkdirSync(path.join(d, 'LDM')); fs.mkdirSync(path.join(d, 'roteiros-virais'));
+    assert.equal(pastaDoVideo(d, 'alma-05'), path.join(d, 'LDM', 'alma', 'cap-05')); assert.equal(pastaDe(d, 'textos'), path.join(d, 'roteiros-virais'));
+    fs.mkdirSync(path.join(d, 'entregas', '3-videos'), { recursive: true }); fs.mkdirSync(path.join(d, 'entregas', '1-textos'));
+    assert.equal(pastaDoVideo(d, 'alma-05'), path.join(d, 'entregas', '3-videos', 'alma', 'cap-05')); assert.equal(pastaDe(d, 'textos'), path.join(d, 'entregas', '1-textos'));
+  } finally { fs.rmSync(d, { recursive: true, force: true }); }
 });
 
 test('commit "v9:" e "v009:" são o mesmo vídeo, e marcar aceita as duas formas', () => {

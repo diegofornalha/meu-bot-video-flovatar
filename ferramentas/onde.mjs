@@ -7,12 +7,12 @@
 //
 // A série: SERIE_DIR (ou VIDEOS_DIR); sem elas, a pasta de cima se este clone se chama "motor", ou ~/Desktop/vídeos/flovatar
 // (onde motor/ é um atalho para o clone). Narração em <série>/motor/audio/NNN_slug.mp3, vídeo vNNN (o mesmo número),
-// entrega em <série>/LDM/<livro>/cap-CC/<slug>.mp4.
+// entrega em <série>/entregas/3-videos/<livro>/cap-CC/<slug>.mp4 (série no arranjo de antes: <série>/LDM/…).
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { SERIE_PADRAO, pastaDoVideo, vDe } from '../video-flovatar/serie.mjs';
+import { SERIE_PADRAO, pastaDoVideo, pastaDe, vDe } from '../video-flovatar/serie.mjs';
 
 const casa = (p) => String(p).replace(/^~/, os.homedir());
 /** Este clone (a raiz do repositório): é onde se faz commit. */
@@ -28,7 +28,7 @@ export const idDe = (v) => (/^v\d{1,4}$/.test(String(v || '')) ? vDe(v) : null);
 export function ondeFica(v, serie = serieDaqui()) {
   const id = idDe(v);
   if (!id) return { ok: false, erro: 'o vídeo é vNNN (ex.: v009)' };
-  const n = Number(id.slice(1)), motor = path.join(serie, 'motor'), audios = path.join(motor, 'audio');
+  const n = Number(id.slice(1)), motor = path.join(serie, 'motor'), audios = pastaDe(serie, 'audios');
   const lista = (d) => { try { return fs.readdirSync(d).sort(); } catch { return []; } };
   const mp3 = lista(audios).find((f) => { const x = /^(\d{1,4})_(.+)\.mp3$/.exec(f); return x && Number(x[1]) === n; });
   if (!mp3) return { ok: false, v: id, erro: `não achei a narração ${String(n).padStart(3, '0')}_*.mp3 em ${audios}` };

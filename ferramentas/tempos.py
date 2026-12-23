@@ -4,8 +4,10 @@ e aponta palavra comprida espremida pelo alinhador (menos de 0,035 s por letra).
 vizinha pelas letras e grava o _timestamps.json."""
 import json, re, sys, glob, os
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from pastas import audios
+A = audios(R)   # as narrações: <série>/entregas/2-audios (ou audio/ do motor)
 n = '%03d' % int(sys.argv[1]); corrigir = '--corrigir' in sys.argv
-arq = glob.glob(f'{R}/audio/{n}_*_timestamps.json')[0]
+arq = glob.glob(f'{A}/{n}_*_timestamps.json')[0]
 j = json.load(open(arq, encoding='utf-8')); ws = j['timestamps']
 tr = json.load(open(arq.replace('_timestamps', '_trechos'), encoding='utf-8'))
 letras = lambda w: max(1, len(re.sub(r'[^\wÀ-ÿ]', '', w['word'])))

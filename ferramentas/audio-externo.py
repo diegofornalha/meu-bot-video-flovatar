@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """audio-externo.py <NNN> <arquivo> [arquivo2 …] : usa uma narração gravada fora (mp3, wav, m4a ou o áudio de um mp4)
-no lugar da do narrador local. Converte para audio/NNN_slug.mp3, descobre o tempo de cada palavra e escreve o
-_trechos.json que as ferramentas da história esperam (o mp3 anterior vai para audio/antigos/).
+no lugar da do narrador local. Converte para <narrações>/NNN_slug.mp3 (na série, entregas/2-audios), descobre o tempo de cada palavra e escreve o
+_trechos.json que as ferramentas da história esperam (o mp3 anterior vai para a subpasta antigos/).
 
 Mais de um arquivo: o roteiro foi narrado em partes (o Voice Studio só faz até 60 s por vez). Elas entram na ordem
 dada, com o mesmo respiro de fim de frase entre uma e outra; o resto do caminho é igual.
@@ -12,6 +12,8 @@ segunda passada ouve cada frase sozinha, que é o que dá tempo preciso. Depois:
 import glob, json, os, re, shutil, subprocess, sys
 
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from pastas import audios
+A = audios(R)   # as narrações: <série>/entregas/2-audios (ou audio/ do motor)
 LEMO = os.path.expanduser("~/.local/share/meu-bot-video/fontes/lemo-opuscar")
 PY = os.path.join(LEMO, ".venv", "bin", "python")
 PAUSA = 0.65     # o respiro entre as partes, igual ao de fim de frase do narrador
@@ -19,14 +21,14 @@ n = "%03d" % int(sys.argv[1]); entradas = [os.path.abspath(a) for a in sys.argv[
 if not entradas: sys.exit("uso: audio-externo.py <NNN> <arquivo> [arquivo2 …]")
 rot = glob.glob(f"{R}/roteiros/{n}_*.txt")[0]
 slug = os.path.basename(rot)[:-4]
-mp3 = f"{R}/audio/{slug}.mp3"; ts = f"{R}/audio/{slug}_timestamps.json"; tr = f"{R}/audio/{slug}_trechos.json"
+mp3 = f"{A}/{slug}.mp3"; ts = f"{A}/{slug}_timestamps.json"; tr = f"{A}/{slug}_trechos.json"
 script = open(rot, encoding="utf-8").read().split()
 
 if os.path.exists(mp3):
-    os.makedirs(f"{R}/audio/antigos", exist_ok=True)
+    os.makedirs(f"{A}/antigos", exist_ok=True)
     for f in (mp3, ts, tr):
-        if os.path.exists(f): shutil.move(f, f"{R}/audio/antigos/{os.path.basename(f)}")
-    print(f"  o áudio anterior foi para audio/antigos/")
+        if os.path.exists(f): shutil.move(f, f"{A}/antigos/{os.path.basename(f)}")
+    print(f"  o áudio anterior foi para {A}/antigos/")
 if len(entradas) == 1:
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", entradas[0], "-vn", "-c:a", "libmp3lame", "-q:a", "1",
                     "-ar", "44100", "-ac", "1", mp3], check=True)
