@@ -29,6 +29,9 @@ export function conferirPerfil(p) {
   if (!objeto(p)) throw new Error('perfil: o arquivo tem de ser um objeto JSON');
   if (typeof p.id !== 'string' || !/^[a-z][a-z0-9-]{1,30}$/.test(p.id)) throw new Error('perfil: "id" tem de ser um nome curto em minúsculas (curtos, longos)');
   for (const k of ['titulo', 'marca', 'serie', 'nomeDaSerie', 'caminho', 'contagem', 'completa']) texto(p[k], 160, `"${k}"`);
+  // os rascunhos, os vereditos e as medidas da produção ficam fora do repositório, numa pasta de cada série: os números
+  // vNNN se repetem de uma série para outra, e o veredito do v001 de uma não pode valer para o v001 da outra
+  if (typeof p.cache !== 'string' || !/^~\/\.cache\/[a-z0-9][a-z0-9-]{1,60}$/.test(p.cache)) throw new Error('perfil: "cache" tem de ser a pasta dos rascunhos desta série, dentro de ~/.cache (como ~/.cache/videos-flovatar-chat)');
   if (!Object.hasOwn(FORMATOS, p.formato)) throw new Error(`perfil: "formato" tem de ser um destes: ${Object.keys(FORMATOS).join(', ')}`);
   if (!['item', 'capitulo'].includes(p.youtube)) throw new Error('perfil: "youtube" tem de ser "item" (cada vídeo ganha data) ou "capitulo" (só o vídeo juntado ganha data)');
   if (!objeto(p.comandos)) throw new Error('perfil: faltam os "comandos"');
@@ -61,6 +64,8 @@ export function juntarPerfil(base, extra) {
       if (typeof e === 'string') { if (!b) throw new Error(`perfil: a base não tem a etapa "${e.slice(0, 30)}": escreva-a inteira`); return b; }
       return b ? funde(b, e) : e; });
   }
+  // outra série tem a pasta dela e os rascunhos dela: herdar os da base misturaria as duas (os vNNN se repetem)
+  if (p.id !== base.id) for (const k of ['serie', 'cache']) if (p[k] === base[k]) throw new Error(`perfil: a série "${String(p.id).slice(0, 30)}" precisa do "${k}" dela (o da base é o da série ${base.id})`);
   return conferirPerfil(p);
 }
 let guardado = { arquivo: null, quando: 0, perfil: null };

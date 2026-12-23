@@ -11,7 +11,7 @@ import { tmp, copiarLeitor } from './ajuda.mjs';
 
 /** Um perfil de vídeos longos, enxuto: o de verdade mora no repositório do módulo dos longos. */
 const acao = extra => ({ botao: 'Fazer', title: 'faz {capitulo}', frase: 'falta {capitulo}', pedido: 'faça {id} {serie} com {cmd.juntar} em {pasta.completos}', ...extra });
-const LONGO = { id: 'longos', marca: '· Longos (horizontal)', formato: 'horizontal', serie: '~/Desktop/vídeos/flovatar-longo', nomeDaSerie: 'da série de vídeos longos', caminho: 'Dos versículos ao vídeo completo',
+const LONGO = { id: 'longos', marca: '· Longos (horizontal)', formato: 'horizontal', serie: '~/Desktop/vídeos/flovatar-longo', cache: '~/.cache/videos-flovatar-longo', nomeDaSerie: 'da série de vídeos longos', caminho: 'Dos versículos ao vídeo completo',
   contagem: 'partes feitas', completa: 'As {n} partes estão feitas.', youtube: 'capitulo', comandos: { juntar: 'node {dir}/motor/longo/juntar.mjs' },
   etapas: [{ k: 'versiculos', nome: 'Versículos', rotulo: 'versículos', motor: 'fonte: o capítulo', oque: 'O capítulo vira blocos.', acoes: { dividir: acao(), aprovar: acao() } },
     { k: 'texto', nome: 'Texto', acoes: { gerar: { dica: 'reconta os versículos {versos}' } } }, 'audio', 'video',
@@ -54,6 +54,12 @@ test('perfil: o dos vídeos longos vem por cima da base, e o que está errado é
   assert.throws(() => juntarPerfil(PERFIL_BASE, { ...LONGO, etapas: ['texto', 'audio', 'video', LONGO.etapas[4]] }), /"juntar" e "publicar" são do capítulo/);
   assert.throws(() => juntarPerfil(PERFIL_BASE, { ...LONGO, etapas: [LONGO.etapas[0], LONGO.etapas[4], 'video'] }), /vêm no fim/);
   assert.throws(() => juntarPerfil(PERFIL_BASE, { ...LONGO, id: 'Longos!' }), /"id"/);
+  // os rascunhos e os vereditos são de cada série (os vNNN se repetem): outra série não herda a pasta nem o cache da base
+  assert.equal(PERFIL_BASE.cache, '~/.cache/videos-flovatar-chat'); assert.equal(juntarPerfil(PERFIL_BASE, LONGO).cache, '~/.cache/videos-flovatar-longo');
+  const { cache, ...semCache } = LONGO, { serie, ...semSerie } = LONGO;
+  assert.throws(() => juntarPerfil(PERFIL_BASE, semCache), /a série "longos" precisa do "cache" dela/);
+  assert.throws(() => juntarPerfil(PERFIL_BASE, semSerie), /a série "longos" precisa do "serie" dela/);
+  assert.throws(() => juntarPerfil(PERFIL_BASE, { ...LONGO, cache: '/tmp/fora' }), /"cache" tem de ser a pasta dos rascunhos desta série, dentro de ~\/\.cache/);
   assert.throws(() => juntarPerfil(PERFIL_BASE, { ...LONGO, etapas: [{ ...LONGO.etapas[0], acoes: { dividir: { botao: 'Dividir' } } }, 'texto'] }), /"title" da ação dividir da etapa versiculos/);
 });
 
