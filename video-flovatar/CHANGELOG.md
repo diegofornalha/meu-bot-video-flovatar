@@ -3,6 +3,15 @@
 Uma seção por versão, a mais nova em cima, em linguagem de quem usa. A versão de cima é a `versao` do módulo no
 `modulos.json` (o `ferramentas/checar.sh` confere).
 
+## 0.25.0
+
+- **Botão "Aprovado" no áudio.** Na tabela, o mp3 que espera você ouvir ganhou o botão **Aprovado**, debaixo de
+  "espera você ouvir e aprovar": ouça o mp3 (o botão "Abrir áudios" leva à pasta) e clique. No computador da série a
+  página marca na hora; no app (a cópia), o clique leva o pedido ao chat e a conversa marca no computador da série. A
+  narração aprovada pode virar vídeo; se ela for refeita, volta a pedir a aprovação. Vale para os vídeos curtos e
+  para as partes dos longos.
+- Na tabela do vídeo longo, a recapitulação aparece em cima das partes do capítulo, na ordem em que entra no vídeo.
+
 ## 0.24.0
 
 - **Recapitulação no vídeo longo.** A divisão de um capítulo pode ter uma `recapitulacao` (a parte 0): um trecho curto

@@ -418,7 +418,7 @@ export function lerSerie(dir, deps = {}) {
 // texto em <série>/entregas/1-textos, que só tem os textos gerados; a skill pictory-mp3 narra esse texto (o mp3 vai para
 // entregas/2-audios); a pessoa OUVE e só então aprova (o texto e o áudio juntos, na página dos Roteiros virais); o Flovatar anima
 // o áudio aprovado (entregas/3-videos). O painel conta o que está nas pastas: sem arquivo, não conta.
-// Aqui só se lê em que ponto cada história está. O que se grava: a aprovação do áudio pela linha de comando (marcarAudio) e o Gerar (gerarTexto).
+// Aqui só se lê em que ponto cada história está. O que se grava: a aprovação do áudio (marcarAudio pela linha de comando, aprovarAudio pelo botão Aprovado da página) e o Gerar (gerarTexto).
 const textoLimpo = t => String(t ?? '').replace(/^\uFEFF/, '').replace(/\s+/g, ' ').trim();
 const md5 = x => crypto.createHash('md5').update(x).digest('hex');
 const lerJson = f => { try { return JSON.parse(fs.readFileSync(f, 'utf8')) || {}; } catch { return {}; } };
@@ -433,6 +433,12 @@ export function marcarAudio(motor, v, sim = true, agora = new Date()) {
   if (sim) { if (!mp3) throw new Error(`não achei a narração do ${vDe(n)} em ${audiosDe(motor)}`); o[vDe(n)] = { em: agora.toISOString(), md5: md5(fs.readFileSync(mp3)) }; } else delete o[vDe(n)];
   fs.mkdirSync(path.dirname(arqAudios(motor)), { recursive: true }); fs.writeFileSync(`${arqAudios(motor)}.tmp`, JSON.stringify(o, null, 1) + '\n'); fs.renameSync(`${arqAudios(motor)}.tmp`, arqAudios(motor));
   return { video: vDe(n), aprovado: sim };
+}
+/** O "Aprovado" da página: a pessoa ouviu a narração e aprovou. `dir` é a pasta da série (o motor dela é <série>/motor). */
+export function aprovarAudio(dir, v) {
+  const D = casa(dir || lerPerfil().serie), n = Number(String(v).replace(/^v/, ''));
+  if (!fs.existsSync(path.join(D, 'entregas')) && !fs.existsSync(pastaDe(D, 'audios'))) throw new Error('esta máquina só vê a cópia do andamento: o áudio se aprova no computador da série (serie.mjs audio vN aprovado)');
+  return marcarAudio(path.join(D, 'motor'), Number.isInteger(n) ? vDe(n) : v, true);
 }
 /** A pasta de trabalho do motor dos roteiros virais dentro da série: os rascunhos (<coleção>/NNN_….txt), as notas, os pareceres e a aprovação. */
 const PASTA_DE_TRABALHO = 'roteiros-virais';

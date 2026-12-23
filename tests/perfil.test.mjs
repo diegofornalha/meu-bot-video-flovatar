@@ -38,6 +38,10 @@ test('perfil: a base é a série dos vídeos curtos, e os pedidos dos botões sa
   // a ação que herda de outra leva o pedido dela e troca só o que diz
   const deNovo = acaoDe(et('audio'), 'deNovo'); assert.equal(deNovo.botao, 'Gerar de novo'); assert.equal(deNovo.pedido, et('audio').acoes.gerar.pedido);
   assert.match(preencher(deNovo.pedido, v()), new RegExp(`por python3 ${dir}/motor/ferramentas/audio-externo.py 2 com as partes baixadas`));
+  // o "Aprovado" do áudio: a pessoa ouviu; o pedido só marca (não narra, não mexe no texto, não começa o vídeo)
+  const aprovar = acaoDe(et('audio'), 'aprovar'); assert.equal(aprovar.botao, 'Aprovado');
+  assert.match(preencher(aprovar.pedido, v()), new RegExp(`^Ouvi e aprovo o mp3 \\(a narração\\) do v002 da série do Flovatar \\(O Livro de Mórmon\\): Mosias 01: O rei passa o reino\\. .*rode node ${dir}/motor/video-flovatar/serie\\.mjs audio v002 aprovado e depois sh ${dir}/motor/ferramentas/andamento\\.sh`));
+  assert.match(aprovar.pedido, /não narre de novo, não mexa no texto e não comece o vídeo/); assert.doesNotMatch(preencher(aprovar.pedido, v()), /\[\[|\{/);
 });
 
 test('perfil: o dos vídeos longos vem por cima da base, e o que está errado é recusado com o nome do campo', () => {

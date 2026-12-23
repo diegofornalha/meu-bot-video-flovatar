@@ -164,7 +164,7 @@ const pedir = (frase, dica, dobra, pedido) => { const naCopia = serieVista?.font
   avisar(textoRecado, el('b', {}, frase), dica ? ` ${dica}` : null, d); };
 // Um botão de etapa: os textos (o rótulo, a frase, o pedido para o chat) são do perfil da série (perfil.json do motor, ou o do
 // módulo dos vídeos longos); aqui só se preenchem com a linha da tabela. Quase todo botão só leva o pedido ao chat: quem cria o
-// tema, narra, junta ou agenda é uma conversa. A exceção é o texto no computador da série: ali o próprio Estúdio põe o arquivo na pasta.
+// tema, narra, junta ou agenda é uma conversa. As exceções são do computador da série: ali o próprio Estúdio põe o texto na pasta e marca o áudio que a pessoa aprovou.
 const valoresDe = extra => valoresDoPedido(serieVista.perfil, serieVista.dir, extra);
 const executar = (etapa, nomeDaAcao, extra) => async ev => {
   const s = serieVista, a = acaoDe(etapa, nomeDaAcao), b = ev.currentTarget; if (!s?.ok || !a) return;
@@ -172,6 +172,13 @@ const executar = (etapa, nomeDaAcao, extra) => async ev => {
   if (etapa.k === 'texto' && nomeDaAcao === 'gerar' && s.fonte !== 'copia') {
     b.disabled = true;
     try { const r = await api('/api/texto/gerar', 'POST', { video: extra.video }); avisar(textoRecado, el('b', {}, `O texto do ${r.video} foi gerado.`), ' Ele está em ', el('code', { class: 'chip' }, r.arquivo), '.'); await atualizarSerie(true); }
+    catch (e) { avisar(textoRecado, el('b', {}, e.message)); } finally { b.disabled = false; }
+    return;
+  }
+  // o "Aprovado" do áudio: no computador da série a página marca na hora (a pessoa acabou de ouvir); na cópia, o pedido vai ao chat
+  if (etapa.k === 'audio' && nomeDaAcao === 'aprovar' && s.fonte !== 'copia') {
+    b.disabled = true;
+    try { const r = await api('/api/audio/aprovar', 'POST', { video: extra.video }); avisar(textoRecado, el('b', {}, `O mp3 do ${r.video} está aprovado.`), ' Ele já pode virar vídeo.'); await atualizarSerie(true); }
     catch (e) { avisar(textoRecado, el('b', {}, e.message)); } finally { b.disabled = false; }
     return;
   }
@@ -223,6 +230,8 @@ const etapasDoConteudo = (c, itens, det, P) => {
     // os versículos de uma parte: o bloco dela (verde depois da divisão aprovada); quem divide e aprova é a linha do capítulo
     if (k === 'versiculos') return td(x.versos ? el('span', { class: `sit sit-${st === 'definido' ? 'definido' : 'aprovar'}`, title: st === 'definido' ? 'A divisão do capítulo foi aprovada' : 'A divisão do capítulo espera a sua aprovação' }, x.versos[0] === x.versos[1] ? `versículo ${x.versos[0]}` : `versículos ${x.versos[0]} a ${x.versos[1]}`) : x.recap ? el('span', { class: `sit sit-${st === 'definido' ? 'definido' : 'aprovar'}`, title: 'A recapitulação resume o capítulo de onde a história vem e abre o vídeo, antes da abertura' }, 'recapitulação') : el('span', { class: 'sit-nada' }, '—'));
     const b = ACAO[k]?.[st] ? botaoDaAcao(e, ACAO[k][st], valores) : null; if (b) return td(b);
+    // o mp3 que espera a pessoa: ela ouve (a pasta dos áudios) e clica em Aprovado
+    if (k === 'audio' && st === 'aprovar') return td(el('span', { class: 'sit sit-aprovar' }, t), botaoDaAcao(e, 'aprovar', valores, 'aprovar'));
     if (k === 'tema' && st === 'definido') return td(el('span', { class: 'sit sit-definido' }, x.tema || t), botaoDaAcao(e, 'trocar', valores, 'trocar'));
     const data = st === 'programado' ? itemYt?.quando : null;
     return td(t && t !== '—' ? el('span', { class: `sit sit-${st}` }, data ? `${t} · ${quando(data)}` : t) : el('span', { class: 'sit-nada' }, '—')); };
@@ -240,8 +249,9 @@ const etapasDoConteudo = (c, itens, det, P) => {
         doCapitulo.map(e => { const st = x.etapas[e.k], t = SITUACAO[e.k]?.[st], b = ACAO[e.k]?.[st] ? botaoDaAcao(e, ACAO[e.k][st], valores) : null;
           return el('span', { class: 'cap-etapa' }, el('span', { class: 'hist-rot' }, e.rotulo), b || (t && t !== '—' ? el('span', { class: `sit sit-${st}` }, st === 'programado' && x.youtube ? `${t} · ${quando(x.youtube.quando)}` : t) : el('span', { class: 'sit-nada' }, '—'))); })),
       x.erro ? el('p', { class: 'erro cap-erro' }, `A divisão não está certa: ${x.erro}`) : null))); };
+  // debaixo do capítulo, as partes na ordem do vídeo: a recapitulação (a parte 0) vem primeiro, mesmo com o número de narração maior
   const soltas = c.historias.filter(h => !h.capitulo || !caps.some(x => x.id === h.capitulo));
-  const linhas = caps.length ? [...caps.flatMap(x => [linhaDoCapitulo(x), ...c.historias.filter(h => h.capitulo === x.id).map(linhaDaHistoria)]), ...soltas.map(linhaDaHistoria)] : c.historias.map(linhaDaHistoria);
+  const linhas = caps.length ? [...caps.flatMap(x => [linhaDoCapitulo(x), ...c.historias.filter(h => h.capitulo === x.id).sort((p, q) => (q.recap ? 1 : 0) - (p.recap ? 1 : 0)).map(linhaDaHistoria)]), ...soltas.map(linhaDaHistoria)] : c.historias.map(linhaDaHistoria);
   return el('section', { class: 'conteudo' }, el('h3', {}, P.caminho), el('ol', { class: `etapas-c n${P.etapas.length}` }, P.etapas.map((e, i) => etapa(e, i + 1))), pastaRecado,
     det('conteudo', caps.length ? 'capítulo por capítulo' : 'história por história', textoRecado, el('table', { class: `historias${caps.length ? ' com-capitulos' : ''}` }, el('tr', {}, [caps.length ? 'parte' : 'história', ...dasPartes.map(e => e.rotulo)].map(x => el('th', {}, x))), linhas)));
 };

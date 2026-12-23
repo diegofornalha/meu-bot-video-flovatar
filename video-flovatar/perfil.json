@@ -84,6 +84,14 @@
           "botao": "Gerar de novo",
           "title": "O mp3 que existe é do texto antigo: leva ao chat o pedido de narrar o texto gerado do {video}",
           "frase": "O mp3 do {video} é de um texto antigo: falta narrar o texto gerado."
+        },
+        "aprovar": {
+          "botao": "Aprovado",
+          "title": "Clique depois de ouvir o mp3 do {video}: a narração fica aprovada e pode virar vídeo",
+          "frase": "A aprovação do mp3 do {video} foi para o chat.",
+          "dica": "Quem marca é uma conversa, no computador da série: envie o pedido e a página mostra “ouvido e aprovado” em seguida.",
+          "dobra": "Ver o pedido que foi para o chat",
+          "pedido": "Ouvi e aprovo o mp3 (a narração) do {video} {serie}: {nome}. No computador da série (pela ponte “Este computador”), rode {cmd.serie} audio {video} aprovado e depois {cmd.andamento}, e me mostre a saída. É só marcar: não narre de novo, não mexa no texto e não comece o vídeo."
         }
       }
     },
