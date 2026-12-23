@@ -12,7 +12,9 @@ cd "$M"
 node video-flovatar/serie.mjs exportar "$V" serie/andamento.json
 git add serie/andamento.json; for f in serie/audios-aprovados.json serie/postados.json serie/etapas.json serie/etapas-historico.jsonl serie/rodada.json serie/rodadas; do [ -e "$f" ] && git add "$f"; done
 if git diff --cached --quiet; then echo "andamento: sem mudança"; exit 0; fi
-n=$(git diff --cached | grep -icE '(api[_-]?key|secret|password|sk-[a-z0-9]{10,}|@[a-z0-9-]+\.(com|br)|/Us''ers/|/home/|/private/tmp)' || true)
+# A trava olha o que ENTRA na cópia (as linhas com "+"): linha que sai não publica nada, e barrá-la deixava a cópia parada
+# no tempo quando um nome saía dela.
+n=$(git diff --cached | grep -E '^\+' | grep -icE '(api[_-]?key|secret|password|sk-[a-z0-9]{10,}|@[a-z0-9-]+\.(com|br)|/Us''ers/|/home/|/private/tmp)' || true)
 [ "$n" = "0" ] || { git reset -q -- serie; echo "PARADO: a cópia do andamento tem algo que não pode sair ($n linhas)"; exit 1; }
 git -c user.name="meu-""box" -c user.email=noreply@example.com commit -q -m "${ANDAMENTO_MSG:-andamento da série}"
 # Empurra direto: o pull com rebase recusa enquanto uma conversa tem arquivo mexido e sem commit no motor (quase sempre), e

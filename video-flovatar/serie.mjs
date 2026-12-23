@@ -1,6 +1,8 @@
 // O andamento da série de vídeos, lido só do disco (ler a série não escreve nada). A pasta da série (opção SERIE_DIR, padrão
-// ~/Desktop/vídeos/flovatar) tem o motor (este repositório git, em motor/), as narrações em motor/audio/NNN_slug.mp3 e as
-// entregas em LDM/<livro>/cap-CC/*.mp4 (o slug "mosias-08-as-placas-de-ouro" vai para LDM/mosias/cap-08). A narração NNN
+// ~/Desktop/vídeos/flovatar) tem o motor (este repositório git, em motor/) e as entregas em entregas/: 1-textos (os roteiros virais),
+// 2-audios (as narrações, NNN_slug.mp3 com os tempos ao lado) e 3-videos/<livro>/cap-CC/*.mp4 (o slug
+// "mosias-08-as-placas-de-ouro" vai para entregas/3-videos/mosias/cap-08). Série ainda no arranjo de antes (roteiros-virais/ e LDM/ soltos
+// na pasta da série, narrações em motor/audio) continua valendo enquanto ela não tiver a pasta entregas/. A narração NNN
 // vira o vídeo vNNN (o mesmo número, com três algarismos). Um vídeo está "pronto" quando o motor tem um commit cuja mensagem
 // começa com "vNNN:". Está "em andamento" quando alguma história do motor tem um ESTADO-HANDOFF.md que cita o vNNN. O
 // ESTADO-FILA.md da série vem junto, como texto.
@@ -19,10 +21,23 @@ const lista = d => { try { return fs.readdirSync(d); } catch { return []; } };
 export const SERIE_PADRAO = '~/Desktop/vídeos/flovatar';
 /** O vídeo da narração n: "v009". Aceita também "v9" e devolve na forma de três algarismos. */
 export const vDe = n => `v${String(Number(String(n).replace(/^v/, ''))).padStart(3, '0')}`;
-/** A pasta de entrega de um vídeo, pelo slug da narração: "mosias-08-as-placas" → LDM/mosias/cap-08; sem capítulo no slug, LDM/<slug>. */
+/** As pastas das entregas dentro da pasta da série, na ordem das etapas (e, ao lado, o lugar de antes). São as que os botões "Abrir a pasta" mostram. */
+export const PASTAS = { textos: ['entregas/1-textos', 'roteiros-virais'], audios: ['entregas/2-audios', 'motor/audio'], videos: ['entregas/3-videos', 'LDM'] };
+/** Onde ficam os textos, os áudios ou os vídeos desta série: em entregas/. O lugar de antes só vale na série que ainda não tem a pasta entregas/. */
+export function pastaDe(dir, qual) { const [nova, antiga] = PASTAS[qual]; return path.join(dir, !fs.existsSync(path.join(dir, 'entregas')) && fs.existsSync(path.join(dir, antiga)) ? antiga : nova); }
+/**
+ * As narrações vistas de um clone do motor (para as ferramentas que rodam dentro dele): as da série, se este clone é o motor
+ * dela; senão (clone solto, worktree, teste), audio/ do próprio clone. A mesma regra do ferramentas/pastas.py.
+ */
+export function audiosDoMotor(repo, env = process.env) {
+  const e = env.SERIE_DIR || env.VIDEOS_DIR, serie = casa(e || (path.basename(repo) === 'motor' ? path.dirname(repo) : SERIE_PADRAO));
+  const real = p => { try { return fs.realpathSync(p); } catch { return null; } }, daSerie = path.join(serie, PASTAS.audios[0]);
+  return fs.existsSync(daSerie) && real(path.join(serie, 'motor')) !== null && real(path.join(serie, 'motor')) === real(repo) ? daSerie : path.join(repo, 'audio');
+}
+/** A pasta de entrega de um vídeo, pelo slug da narração: "mosias-08-as-placas" → entregas/3-videos/mosias/cap-08; sem capítulo no slug, entregas/3-videos/<slug>. */
 export function pastaDoVideo(dir, slug) {
-  const m = /^(.+?)-(\d{2}(?:-\d{2})?)(?:-|$)/.exec(String(slug || ''));
-  return m ? path.join(dir, 'LDM', m[1], `cap-${m[2]}`) : path.join(dir, 'LDM', String(slug || 'sem-nome'));
+  const m = /^(.+?)-(\d{2}(?:-\d{2})?)(?:-|$)/.exec(String(slug || '')), raiz = pastaDe(dir, 'videos');
+  return m ? path.join(raiz, m[1], `cap-${m[2]}`) : path.join(raiz, String(slug || 'sem-nome'));
 }
 
 /** Os commits "vN: título" do motor: Map vN → título (o mais recente de cada vN). */
@@ -297,8 +312,9 @@ function rodadaFechada(j, postados, agora) {
  * @param {{ prontos?: Map, andam?: Map }} [deps] para os testes
  */
 export function lerSerie(dir, deps = {}) {
-  const D = casa(dir || SERIE_PADRAO), motor = path.join(D, 'motor'), audios = path.join(motor, 'audio');
-  if (!fs.existsSync(audios)) return { ok: false, dir: D, erro: `não achei ${audios} neste computador` };
+  const D = casa(dir || SERIE_PADRAO), motor = path.join(D, 'motor'), audios = pastaDe(D, 'audios');
+  // série com entregas/ e ainda sem a pasta dos áudios: é uma série sem narrações, não uma máquina sem a série
+  if (!fs.existsSync(audios) && !fs.existsSync(path.join(D, 'entregas'))) return { ok: false, dir: D, erro: `não achei ${audios} neste computador` };
   const etapas = deps.etapas || lerEtapas(motor);
   const postados = deps.postados || lerPostados(motor), agoraYt = deps.agora || new Date();
   const prontos = deps.prontos || prontosDoGit(motor), andam = deps.andam || andamentos(motor), hist = deps.historico || historicoDoGit(motor);
@@ -364,47 +380,91 @@ export function lerSerie(dir, deps = {}) {
     anteriores: (deps.fechadas || lerRodadasFechadas(motor)).map(j => rodadaFechada(j, postados, agoraYt)) };
 }
 
-/** As pastas que os botões "Abrir a pasta" mostram, dentro da pasta da série: entregas/, na ordem das etapas (e, onde ela ainda não existe, o lugar de antes). */
-export const PASTAS = { textos: ['entregas/1-textos', 'roteiros-virais'], audios: ['entregas/2-audios', 'motor/audio'], videos: ['entregas/3-videos', 'LDM'] };
 // ——— a produção de conteúdo: tema → texto viral → áudio → vídeo ———
-// Cada história da rodada passa por quatro etapas, cada uma com o seu motor: a pessoa escolhe o tema; o motor dos roteiros
-// virais escreve o título e o texto (<série>/roteiros-virais); a skill pictory-mp3 narra o texto aprovado; o Flovatar anima o áudio
-// aprovado. Aqui só se lê em que ponto cada história está. A única coisa gravada é a aprovação do áudio (marcarAudio).
+// Cada história da rodada passa por quatro etapas, cada uma com o seu motor, UMA POR VEZ: a pessoa escolhe o tema; o motor dos
+// roteiros virais escreve o título e o texto (o rascunho fica em <série>/roteiros-virais, a pasta de trabalho dele) e o Gerar põe o
+// texto em <série>/entregas/1-textos, que só tem os textos gerados; a skill pictory-mp3 narra esse texto (o mp3 vai para
+// entregas/2-audios); a pessoa OUVE e só então aprova (o texto e o áudio juntos, na página dos Roteiros virais); o Flovatar anima
+// o áudio aprovado (entregas/3-videos). O painel conta o que está nas pastas: sem arquivo, não conta.
+// Aqui só se lê em que ponto cada história está. O que se grava: a aprovação do áudio pela linha de comando (marcarAudio) e o Gerar (gerarTexto).
 const textoLimpo = t => String(t ?? '').replace(/^\uFEFF/, '').replace(/\s+/g, ' ').trim();
 const md5 = x => crypto.createHash('md5').update(x).digest('hex');
 const lerJson = f => { try { return JSON.parse(fs.readFileSync(f, 'utf8')) || {}; } catch { return {}; } };
 const arqAudios = motor => path.join(motor, 'serie', 'audios-aprovados.json');
-const audioDe = (motor, n) => { const f = lista(path.join(motor, 'audio')).find(a => new RegExp(`^0*${n}_.+\\.mp3$`).test(a)); return f ? path.join(motor, 'audio', f) : null; };
+/** O mp3 da narração n. `motor` é <série>/motor (as narrações ficam na série) ou um clone solto (audio/ dele). */
+const audiosDe = motor => (path.basename(motor) === 'motor' ? pastaDe(path.dirname(motor), 'audios') : audiosDoMotor(motor));
+const audioDe = (motor, n) => { const d = audiosDe(motor), f = lista(d).find(a => new RegExp(`^0*${n}_.+\\.mp3$`).test(a)); return f ? path.join(d, f) : null; };
 /** Marca (ou desmarca) a aprovação da pessoa para a narração de um vídeo. Vale para aquele mp3: narração refeita volta a pedir aprovação. */
 export function marcarAudio(motor, v, sim = true, agora = new Date()) {
   const n = Number(String(v).replace(/^v/, '')); if (!Number.isInteger(n) || n < 1) throw new Error('diga o vídeo, por exemplo v009');
   const o = lerJson(arqAudios(motor)), mp3 = audioDe(motor, n);
-  if (sim) { if (!mp3) throw new Error(`não achei a narração do ${vDe(n)} em motor/audio`); o[vDe(n)] = { em: agora.toISOString(), md5: md5(fs.readFileSync(mp3)) }; } else delete o[vDe(n)];
+  if (sim) { if (!mp3) throw new Error(`não achei a narração do ${vDe(n)} em ${audiosDe(motor)}`); o[vDe(n)] = { em: agora.toISOString(), md5: md5(fs.readFileSync(mp3)) }; } else delete o[vDe(n)];
   fs.mkdirSync(path.dirname(arqAudios(motor)), { recursive: true }); fs.writeFileSync(`${arqAudios(motor)}.tmp`, JSON.stringify(o, null, 1) + '\n'); fs.renameSync(`${arqAudios(motor)}.tmp`, arqAudios(motor));
   return { video: vDe(n), aprovado: sim };
 }
+/** A pasta de trabalho do motor dos roteiros virais dentro da série: os rascunhos (<coleção>/NNN_….txt), as notas, os pareceres e a aprovação. */
+const PASTA_DE_TRABALHO = 'roteiros-virais';
+const colecoesDe = d => lista(d).filter(p => !p.startsWith('.') && !['notas', 'piloto', 'revisoes'].includes(p)).map(p => path.join(d, p));
+/**
+ * Gera o texto de um vídeo: o rascunho do motor dos roteiros virais (aprovado pelo revisor de fidelidade) vai para entregas/1-textos,
+ * que só tem os textos gerados. Um por vez; o que já está lá não é trocado. É o mesmo Gerar da página dos Roteiros virais.
+ */
+export function gerarTexto(dir, v) {
+  const D = casa(dir || SERIE_PADRAO), n = Number(String(v).replace(/^v/, '')); if (!Number.isInteger(n) || n < 1) throw new Error('diga o vídeo, por exemplo v009');
+  const nnn = String(n).padStart(3, '0'), textos = path.join(D, PASTAS.textos[0]), trabalho = path.join(D, PASTA_DE_TRABALHO), eDele = f => new RegExp(`^${nnn}_.+\\.txt$`).test(f);
+  if (!fs.existsSync(trabalho)) throw new Error(`não achei a pasta de trabalho dos roteiros (${PASTA_DE_TRABALHO}) na série`);
+  if ([textos, ...colecoesDe(textos)].some(d => lista(d).some(eDele))) throw new Error(`o texto do ${vDe(n)} já está em ${PASTAS.textos[0]}`);
+  const rascunho = colecoesDe(trabalho).flatMap(d => lista(d).filter(eDele).map(f => path.join(d, f)))[0];
+  if (!rascunho) throw new Error(`o roteiro do ${vDe(n)} ainda não foi escrito: peça ao motor dos Roteiros virais (roteirista e revisor) e gere depois`);
+  if (!/^\s*VEREDITO:\s*APROVADO\b/im.test(ler(path.join(trabalho, 'revisoes', `${nnn}.md`)) || '')) throw new Error(`o roteiro do ${vDe(n)} ainda não tem o parecer APROVADO do revisor de fidelidade (roteiros-virais/revisoes/${nnn}.md)`);
+  const destino = path.join(textos, path.basename(rascunho)), st = fs.statSync(rascunho);
+  fs.mkdirSync(textos, { recursive: true }); fs.copyFileSync(rascunho, destino); fs.utimesSync(destino, st.atime, st.mtime);   // a data do rascunho: o parecer do revisor continua valendo
+  return { video: vDe(n), arquivo: path.join(PASTAS.textos[0], path.basename(destino)) };
+}
+/** As palavras de um texto, sem acento nem pontuação (para comparar o roteiro com o que a narração fala). */
+const palavras = t => String(t ?? '').normalize('NFD').replace(/\p{Mn}/gu, '').toLowerCase().match(/[a-z0-9]+/g) || [];
+/**
+ * A narração é a deste texto? Compara as palavras do roteiro com as que a voz falou (o _timestamps.json ao lado do mp3),
+ * com folga para o que a narração troca (um número por extenso, um nome ajustado). Texto reescrito não passa.
+ */
+export function narra(texto, faladas) {
+  const a = palavras(texto), b = Array.isArray(faladas) ? faladas.flatMap(palavras) : palavras(faladas); if (!a.length || !b.length) return false;
+  const resto = new Map(); for (const w of b) resto.set(w, (resto.get(w) || 0) + 1);
+  let iguais = 0; for (const w of a) { const n = resto.get(w) || 0; if (n) { iguais++; resto.set(w, n - 1); } }
+  return iguais / Math.max(a.length, b.length) >= 0.85;
+}
+/** As palavras que a narração fala (NNN_slug_timestamps.json, ao lado do mp3), ou null se o arquivo não existe. */
+const faladasDe = mp3 => { const j = lerJson(mp3.replace(/\.mp3$/, '_timestamps.json')), ws = Array.isArray(j) ? j : j.timestamps; return Array.isArray(ws) && ws.length ? ws.map(w => w?.word ?? '') : null; };
 /**
  * As etapas de cada história da rodada:
- *   texto  aprovado (a pessoa aprovou, ou o texto viral já é o que está em uso) · aprovar (escrito, espera a pessoa) · falta
- *   audio  aprovado (marcado, ou o vídeo já começou com ele) · aprovar (narrado, espera a pessoa) · narrar (o texto foi aprovado e ainda não há
- *          narração dele) · antigo (só há a narração do texto de antes) · falta
+ *   texto  gerado (o texto está em entregas/1-textos) · gerar (ainda não está: é o botão Gerar)
+ *   audio  aprovado (a pessoa ouviu e aprovou este mp3, ou o vídeo já começou com ele) · aprovar (narrado, espera a pessoa ouvir) ·
+ *          narrar (o texto foi gerado e ainda não há mp3) · antigo (o mp3 que existe narra o texto de antes: narrar de novo) · falta (sem texto gerado)
  *   video  pronto · andamento · falta (na fila) · espera (o áudio ainda não foi aprovado)
+ * A aprovação é uma só e vem depois do áudio: a página dos Roteiros virais grava no estado.json o md5 do texto e o do mp3 ouvido
+ * ({ aprovado, md5, audio }). Aprovação antiga, só do texto (sem `audio`), não conta: falta ouvir. O `serie.mjs audio vN aprovado` também vale.
  */
 export function lerConteudo(dir, motor, rodada, itens) {
-  const virais = path.join(dir, 'roteiros-virais'), estado = lerJson(path.join(virais, 'estado.json')), audios = lerJson(arqAudios(motor));
+  // os textos gerados (soltos em entregas/1-textos, ou numa subpasta por livro) e os rascunhos do motor (<série>/roteiros-virais/<coleção>).
+  // No arranjo de antes a pasta é uma só (roteiros-virais): o roteiro da coleção já é o que vale.
+  const textos = pastaDe(dir, 'textos'), trabalho = path.join(dir, PASTA_DE_TRABALHO), audios = lerJson(arqAudios(motor));
+  const estado = lerJson(path.join(fs.existsSync(path.join(trabalho, 'estado.json')) ? trabalho : textos, 'estado.json'));
   const roteiros = d => lista(d).map(f => [/^(\d{3})_(.+)\.txt$/.exec(f), path.join(d, f)]).filter(([m]) => m && Number(m[1]) >= rodada.deAudio).map(([m, f]) => [Number(m[1]), { slug: m[2], texto: textoLimpo(ler(f)) }]);
-  const novos = new Map(lista(virais).filter(p => !['notas', 'piloto', 'revisoes'].includes(p)).flatMap(p => roteiros(path.join(virais, p))));
+  const novos = new Map([textos, ...colecoesDe(textos)].flatMap(roteiros)), rascunhos = textos === trabalho ? new Map() : new Map(colecoesDe(trabalho).flatMap(roteiros));
   const emUso = new Map(roteiros(path.join(motor, 'roteiros'))), porAudio = new Map(itens.map(i => [i.audio, i]));
-  const historias = [...new Set([...porAudio.keys(), ...emUso.keys(), ...novos.keys()])].sort((a, b) => a - b).map(n => {
+  const historias = [...new Set([...porAudio.keys(), ...emUso.keys(), ...rascunhos.keys(), ...novos.keys()])].sort((a, b) => a - b).map(n => {
     const i = porAudio.get(n), novo = novos.get(n), atual = emUso.get(n), e = estado[String(n).padStart(3, '0')], adotado = !!novo && novo.texto === atual?.texto;
-    const texto = !novo ? 'falta' : adotado || (e?.aprovado && e.md5 === md5(novo.texto)) ? 'aprovado' : 'aprovar';
-    const doTexto = !!i && (!novo || adotado);   // a narração que existe é a do texto que vale agora
+    const texto = novo ? 'gerado' : 'gerar';
+    // a narração que existe é a do texto que vale agora? Pelas palavras que ela fala; sem o _timestamps.json, pelo roteiro em uso
+    const mp3 = i ? audioDe(motor, n) : null, faladas = mp3 ? faladasDe(mp3) : null;
+    const doTexto = !!mp3 && (novo && faladas ? narra(novo.texto, faladas) : !novo || adotado);
     const feito = i?.estado === 'pronto' || i?.estado === 'com-video' ? 'pronto' : i?.estado === 'andamento' && doTexto ? 'andamento' : null;   // sem o mp3 do texto atual, não está em produção
-    const marca = audios[vDe(n)], mp3 = i && marca ? audioDe(motor, n) : null;
-    const audio = feito || (doTexto && mp3 && marca.md5 === md5(fs.readFileSync(mp3))) ? 'aprovado' : doTexto ? 'aprovar' : texto === 'aprovado' ? 'narrar' : i ? 'antigo' : 'falta';
+    const marca = audios[vDe(n)], naPagina = novo && e?.aprovado && e.audio && e.md5 === md5(novo.texto) ? e.audio : null;
+    const ouvido = doTexto && (marca || naPagina) ? (h => marca?.md5 === h || naPagina === h)(md5(fs.readFileSync(mp3))) : false;
+    const audio = feito || ouvido ? 'aprovado' : doTexto ? 'aprovar' : i ? 'antigo' : novo ? 'narrar' : 'falta';
     const video = feito || (audio === 'aprovado' ? 'falta' : 'espera');
     // o nome só vai aqui quando a história ainda não tem narração: nas outras ele já está em `itens`
-    return { video: vDe(n), ...(i ? {} : { slug: atual?.slug ?? novo.slug }), etapas: { texto, audio, video } };
+    return { video: vDe(n), ...(i ? {} : { slug: novo?.slug ?? rascunhos.get(n)?.slug ?? atual.slug }), etapas: { texto, audio, video } };
   });
   const conta = k => historias.reduce((o, h) => { o[h.etapas[k]] = (o[h.etapas[k]] || 0) + 1; return o; }, {});
   return { total: historias.length, texto: conta('texto'), audio: conta('audio'), video: conta('video'), historias };
@@ -459,7 +519,7 @@ Começou em ${dia(nova.inicio)}. A rodada ${fechada.numero} fechou com ${fechada
 \`motor/serie/rodadas/${dois(fechada.numero)}.json\` e a passagem antiga em \`${guardada}\`.
 
 ## Por onde começar
-- As narrações desta rodada entram em \`motor/audio/\` a partir do número ${a}: \`${a}_<livro>-CC-<titulo>.mp3\`, com o \`_timestamps.json\` e o \`_trechos.json\` ao lado.
+- As narrações desta rodada entram em \`entregas/2-audios/\` a partir do número ${a}: \`${a}_<livro>-CC-<titulo>.mp3\`, com o \`_timestamps.json\` e o \`_trechos.json\` ao lado.
 - A numeração não volta ao 1: a narração NNN vira o vídeo vNNN, então o primeiro vídeo desta rodada é o ${vDe(nova.deAudio)}.
 - Os vídeos são feitos pela skill \`gerar-videos-flovatar\` (um construtor, um revisor independente, até o APROVADO).
 - Marcar a etapa de um vídeo em produção: \`node video-flovatar/serie.mjs etapa vNNN <etapa> "nota"\`, e publicar com \`sh ferramentas/andamento.sh\`.
@@ -495,6 +555,7 @@ export function urlDaCopia(repoUrl) {
 //   node video-flovatar/serie.mjs postado vN removido ["AAAA-MM-DD HH:MM"]            (saiu do canal; espera data nova)
 //   node video-flovatar/serie.mjs postado vN desmarcar                                (apaga o registro, para engano)
 //   node video-flovatar/serie.mjs etapa vN <planos|construindo|auditoria|render|conferencias|correcao|revisao|aprovado|limpar> ["nota"]
+//   node video-flovatar/serie.mjs texto vN                                            (Gerar: o rascunho do roteiro viral vai para entregas/1-textos)
 //   node video-flovatar/serie.mjs audio vN <aprovado|desmarcar>                       (a pessoa ouviu e aprovou a narração: ela pode virar vídeo)
 //   node video-flovatar/serie.mjs tempos [vN]                                          (o tempo de cada etapa: a mediana dos fechados na rodada, cada vídeo e quem está em produção; com vN, o caminho dele)
 //   node video-flovatar/serie.mjs postados                                            (a lista, os removidos e os próximos horários livres)
@@ -535,7 +596,7 @@ export function relatorioDosTempos(motor, { video = null, agora = new Date(), ro
     return ps.flatMap((p, i) => [`${v}, passagem ${i + 1} de ${ps.length}: ${p.aberta ? 'em produção' : p.aprovado ? 'fechada' : 'interrompida'}, ${duracaoTxt(p.ms)}${p.revisoes ? `, ${idas(p.revisoes)}` : ''}`,
       ...p.trechos.map(x => `  ${hm(x.de)}  ${nomeEtapa(x.etapa).padEnd(14)}${duracaoTxt(x.ms)}${x.ate === null ? ' (agora)' : ''}`), ...(p.fim ? [`  ${hm(p.fim)}  fim`] : [])]);
   }
-  const r = resumoTempos(historico, { desde: rodada.inicio, agora, duracoes: duracoes || duracoesDasNarracoes(path.join(motor, 'audio'), new Set(historico.keys())) });
+  const r = resumoTempos(historico, { desde: rodada.inicio, agora, duracoes: duracoes || duracoesDasNarracoes(audiosDe(motor), new Set(historico.keys())) });
   const abertas = [...historico].map(([v, ls]) => ({ v, p: passagens(ls, agora).pop() })).filter(x => x.p?.aberta), virgula = (x, casas = 1) => x.toFixed(casas).replace('.', ',');
   if (!r.videos && !abertas.length) return [`nenhuma etapa registrada${rodada.inicio ? ` desde que a rodada ${rodada.numero} abriu` : ''}: o registro começa na próxima marcação (pronto.sh etapa vNNN <etapa>)`];
   const L = [`Tempo por etapa, rodada ${rodada.numero}${rodada.inicio ? ` (aberta em ${hm(rodada.inicio)})` : ''}: ${r.videos} ${r.videos === 1 ? 'vídeo fechado' : 'vídeos fechados'}`];
@@ -572,6 +633,9 @@ if (naLinha && process.argv[2] === 'postados') {
   console.log(`removidos esperando data nova: ${rem.join(', ') || 'nenhum'}`);
   console.log(`próximos horários livres: ${horariosLivres(ps, Math.max(4, rem.length)).map(t => new Date(t).toLocaleString('pt-BR')).join(' · ')}`);
   const falta = linhaDoQueFalta(serieDaqui()); if (falta !== null) console.log(falta);
+}
+if (naLinha && process.argv[2] === 'texto') {
+  try { const r = gerarTexto(serieDaqui(), process.argv[3]); console.log(`${r.video}: texto gerado em ${r.arquivo}`); } catch (e) { console.error(e.message); process.exit(2); }
 }
 if (naLinha && process.argv[2] === 'audio') {
   try {

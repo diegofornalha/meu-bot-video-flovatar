@@ -62,5 +62,5 @@ h3 { margin: 12px 0 4px; font-size: 15px; } [hidden] { display: none; }
 .etapa-leg .vez { color: var(--aviso); font-weight: 600; } .etapa-leg .vez::before { background: var(--ouro); } .etapa-leg .azul, .etapa-leg .fila { color: var(--tinta); } .etapa-leg .azul::before { background: var(--link); } .etapa-leg .fila::before { background: color-mix(in srgb, var(--link) 45%, var(--leve)); }
 .etapa-pasta { margin-top: auto; padding-top: 8px; } .etapa-pasta button { margin: 0; }
 @media (prefers-color-scheme: dark) { .etapa-c.vez { background: color-mix(in srgb, var(--ouro) 12%, var(--cartao)); } }
-.sit-aprovado, .sit-pronto { color: var(--ok); } .sit-aprovar, .sit-andamento { color: var(--aviso); } .sit-narrar { color: var(--tinta); } .sit-falta, .sit-antigo, .sit-espera { color: var(--sutil); }
+.sit-aprovado, .sit-pronto, .sit-escrito, .sit-gerado { color: var(--ok); } button.gerar { min-height: 32px; padding: 4px 12px; font-size: 13px; } .sit-aprovar, .sit-andamento { color: var(--aviso); } .sit-narrar, .sit-antigo { color: var(--tinta); } .sit-falta, .sit-espera { color: var(--sutil); }
 @media (max-width: 820px) { .etapas-c { grid-template-columns: repeat(2, minmax(0, 1fr)); } } @media (max-width: 480px) { .etapas-c { grid-template-columns: 1fr; } }

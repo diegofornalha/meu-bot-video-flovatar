@@ -3,6 +3,24 @@
 Uma seção por versão, a mais nova em cima, em linguagem de quem usa. A versão de cima é a `versao` do módulo no
 `modulos.json` (o `ferramentas/checar.sh` confere).
 
+## 0.18.0
+
+- **Um por vez, com o botão Gerar**: em "história por história", o texto que ainda não está na pasta tem o botão **Gerar**. Ele
+  põe o roteiro viral (o rascunho do motor, já aprovado pelo revisor) em `entregas/1-textos`, que fica só com os textos gerados.
+  No computador da série o arquivo vai na hora; pelo app, o pedido vai para o chat. Pela linha de comando:
+  `node video-flovatar/serie.mjs texto vN`.
+- **A aprovação vem depois do áudio**: o texto gerado vira mp3, e aí você ouve e aprova (na página dos Roteiros virais, que
+  toca o mp3). Só o mp3 ouvido e aprovado conta e fica verde na etapa do áudio, e só ele libera o vídeo. Narração refeita ou
+  texto mudado voltam a pedir a aprovação.
+- **O painel conta o que está nas pastas**: sem texto em `entregas/1-textos`, sem mp3 em `entregas/2-audios` ou sem vídeo em
+  `entregas/3-videos`, a etapa não conta nada. O painel compara o roteiro com as palavras que a narração fala: mp3 do texto de
+  antes aparece como "narrar de novo".
+- **Tudo em `entregas/`**: os textos em `entregas/1-textos`, as narrações em `entregas/2-audios` e os vídeos em
+  `entregas/3-videos/<livro>/cap-CC`. O Estúdio, o `onde.mjs` e as ferramentas da história (`tempos.py`, `cortes.py`,
+  `conferir.py`, `retempo.py`, `audio-externo.py`, o `montar`) leem e gravam lá. Série que ainda não tem a pasta `entregas/`
+  continua no arranjo de antes (`roteiros-virais/` e `LDM/` soltos, narrações em `motor/audio`).
+- A publicação do andamento confere só o que entra na cópia: um nome que sai dela não trava mais a publicação.
+
 ## 0.17.0
 
 - **Cartões das etapas mais claros de ler**: cada etapa tem uma barra com um quadrado por história, na cor da situação dela

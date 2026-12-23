@@ -24,8 +24,8 @@ sh ferramentas/medir.sh                      # régua: quanto cada personagem oc
 O `render.sh` roda o `montar` sozinho, recusa renderizar com `palco.conferir = true`, exporta em `yuv420p` bt709 (faixa de
 TV, o que o YouTube espera), acerta o volume da narração perto de −14 LUFS (mede e aplica em duas passadas) e usa a mesma trava da série bíblica (`/tmp/render-videos-biblia.lock`): um render por vez.
 
-Entrega: `~/Desktop/vídeos/flovatar/LDM/<livro>/cap-NN/<livro>-NN-<titulo>.mp4` (LDM = Livro de Mórmon; uma pasta por
-capítulo). Antes de entregar, um revisor independente (agente sem o contexto de quem fez) olha o mp4 inteiro.
+Entrega: `~/Desktop/vídeos/flovatar/entregas/3-videos/<livro>/cap-NN/<livro>-NN-<titulo>.mp4` (uma pasta por
+capítulo; os textos ficam em `entregas/1-textos` e os áudios em `entregas/2-audios`). Antes de entregar, um revisor independente (agente sem o contexto de quem fez) olha o mp4 inteiro.
 
 | nº | história | capítulo | estado |
 |---|---|---|---|

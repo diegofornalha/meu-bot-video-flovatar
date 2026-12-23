@@ -177,28 +177,79 @@ test('excluir por definitivo numa máquina que só vê a cópia: o servidor recu
   });
 });
 
-test('do tema ao vídeo: a etapa de cada história sai dos arquivos, e a narração refeita volta a pedir aprovação', { skip: !temGit }, async () => {
+test('do tema ao vídeo: a aprovação vem depois do áudio (a pessoa ouve o mp3 e aprova), e só então a história conta', { skip: !temGit }, async () => {
   const { d, motor } = serieComGit(1);   // 001 feito; 002 e 003 só narrados
   try {
-    const { lerSerie, marcarAudio, marcarEtapa, exportar } = await import('../video-flovatar/serie.mjs');
+    const { lerSerie, marcarAudio, marcarEtapa, exportar, narra } = await import('../video-flovatar/serie.mjs');
     const md5 = t => crypto.createHash('md5').update(t).digest('hex'), por = () => Object.fromEntries(lerSerie(d).conteudo.historias.map(h => [h.video, h.etapas]));
     const rot = path.join(motor, 'roteiros'), vir = path.join(d, 'roteiros-virais'); fs.mkdirSync(rot); fs.mkdirSync(path.join(vir, 'mosias'), { recursive: true }); fs.mkdirSync(path.join(vir, 'notas'));
-    assert.deepEqual(por().v001, { texto: 'falta', audio: 'aprovado', video: 'pronto' });
+    const aud = (n, nome) => path.join(motor, 'audio', `${n}_${nome}`), estado = o => fs.writeFileSync(path.join(vir, 'estado.json'), JSON.stringify(o));
+    const fala = (n, slug, texto) => fs.writeFileSync(aud(n, `${slug}_timestamps.json`), JSON.stringify({ timestamps: texto.split(' ').map((word, k) => ({ word, start: k, end: k + 1 })) }));
+    assert.deepEqual(por().v001, { texto: 'gerar', audio: 'aprovado', video: 'pronto' });
     fs.writeFileSync(path.join(rot, '002_hist2.txt'), 'igual  ao novo\n'); fs.writeFileSync(path.join(vir, 'mosias', '002_mosias-01.txt'), 'igual ao novo');
     fs.writeFileSync(path.join(rot, '003_hist3.txt'), 'velho'); fs.writeFileSync(path.join(vir, 'mosias', '003_mosias-02.txt'), 'novo\ntexto\n'); fs.writeFileSync(path.join(vir, 'mosias', '004_mosias-03.txt'), 'tema sem narração');
-    assert.deepEqual(por().v002, { texto: 'aprovado', audio: 'aprovar', video: 'espera' });
-    assert.deepEqual(por().v003, { texto: 'aprovar', audio: 'antigo', video: 'espera' });
-    assert.deepEqual(por().v004, { texto: 'aprovar', audio: 'falta', video: 'espera' });
-    // aprovar o texto (como a página dos Roteiros virais grava) libera a narração; texto mudado depois derruba a aprovação
-    fs.writeFileSync(path.join(vir, 'estado.json'), JSON.stringify({ '003': { aprovado: '2026-01-01', md5: md5('novo texto') }, '004': { aprovado: '2026-01-01', md5: 'outro' } }));
-    assert.deepEqual(por().v003, { texto: 'aprovado', audio: 'narrar', video: 'espera' }); assert.equal(por().v004.texto, 'aprovar');
+    // texto na pasta não espera ninguém: quem espera a pessoa é o mp3
+    assert.deepEqual(por().v002, { texto: 'gerado', audio: 'aprovar', video: 'espera' });
+    assert.deepEqual(por().v003, { texto: 'gerado', audio: 'antigo', video: 'espera' }, 'o mp3 é do texto de antes: narrar de novo');
+    assert.deepEqual(por().v004, { texto: 'gerado', audio: 'narrar', video: 'espera' });
+    // aprovação só do texto (sem ter ouvido o mp3) não conta, nem libera o vídeo
+    estado({ '002': { aprovado: '2026-01-01', md5: md5('igual ao novo') }, '003': { aprovado: '2026-01-01', md5: md5('novo texto') }, '004': { aprovado: '2026-01-01', md5: md5('tema sem narração') } });
+    assert.equal(por().v002.audio, 'aprovar'); assert.equal(por().v003.audio, 'antigo'); assert.equal(por().v004.audio, 'narrar');
+    // ouviu e aprovou na página dos Roteiros virais (ela grava o md5 do texto e o do mp3): conta, e o vídeo entra na fila
+    const mp3 = n => md5(fs.readFileSync(aud(n, `hist${Number(n)}.mp3`)));
+    estado({ '002': { aprovado: '2026-01-01', md5: md5('igual ao novo'), audio: mp3('002') } });
+    assert.deepEqual(por().v002, { texto: 'gerado', audio: 'aprovado', video: 'falta' });
+    // narração refeita, ou texto mudado, volta a pedir a aprovação
+    fs.writeFileSync(aud('002', 'hist2.mp3'), 'refeito'); assert.equal(por().v002.audio, 'aprovar');
+    estado({ '002': { aprovado: '2026-01-01', md5: md5('outro texto'), audio: mp3('002') } }); assert.equal(por().v002.audio, 'aprovar');
+    // de qual texto é o mp3: pelas palavras que a narração fala (o _timestamps.json ao lado), não pelo roteiro em uso
+    fala('003', 'hist3', 'Novo, texto!'); assert.equal(por().v003.audio, 'aprovar', 'a narração fala o texto novo');
+    fala('002', 'hist2', 'isto aqui é de um roteiro antigo'); assert.equal(por().v002.audio, 'antigo', 'o roteiro em uso é igual, mas a narração fala outra coisa');
+    fs.rmSync(aud('002', 'hist2_timestamps.json'));
+    assert.equal(narra('Ele achou 24 placas de ouro, e ninguém sabia ler.', ['Ele', 'achou', '24', 'placas', 'de', 'ouro,', 'e', 'ninguém', 'sabia', 'ler.']), true);
+    assert.equal(narra('um texto inteiro reescrito do começo ao fim', 'outra história que não tem nada em comum'), false); assert.equal(narra('', 'a'), false);
     // etapa de vídeo marcada sem o mp3 do texto atual não conta como produção; com o mp3 dele, conta
-    marcarEtapa(motor, 'v003', 'planos'); assert.deepEqual(por().v003, { texto: 'aprovado', audio: 'narrar', video: 'espera' });
+    marcarEtapa(motor, 'v004', 'planos'); assert.deepEqual(por().v004, { texto: 'gerado', audio: 'narrar', video: 'espera' });
     marcarEtapa(motor, 'v002', 'planos'); assert.equal(por().v002.video, 'andamento'); marcarEtapa(motor, 'v002', 'limpar');
-    marcarAudio(motor, 'v002'); assert.deepEqual(por().v002, { texto: 'aprovado', audio: 'aprovado', video: 'falta' });
-    fs.writeFileSync(path.join(motor, 'audio', '002_hist2.mp3'), 'refeito'); assert.equal(por().v002.audio, 'aprovar');
+    // a aprovação pela linha de comando continua valendo (história sem texto viral, ou sem a página)
+    marcarAudio(motor, 'v002'); assert.deepEqual(por().v002, { texto: 'gerado', audio: 'aprovado', video: 'falta' });
+    fs.writeFileSync(aud('002', 'hist2.mp3'), 'refeito outra vez'); assert.equal(por().v002.audio, 'aprovar');
     marcarAudio(motor, 'v002'); marcarAudio(motor, 'v002', false); assert.equal(por().v002.audio, 'aprovar');
     assert.throws(() => marcarAudio(motor, 'v009'), /não achei a narração/);
-    const c = exportar(d).conteudo; assert.equal(c.total, 4); assert.deepEqual(c.historias.map(h => h.slug), [undefined, undefined, undefined, 'mosias-03'], 'o nome não se repete na cópia'); assert.deepEqual(c.texto, { falta: 1, aprovado: 2, aprovar: 1 });
+    const c = exportar(d).conteudo; assert.equal(c.total, 4); assert.deepEqual(c.historias.map(h => h.slug), [undefined, undefined, undefined, 'mosias-03'], 'o nome não se repete na cópia'); assert.deepEqual(c.texto, { gerar: 1, gerado: 3 });
+  } finally { fs.rmSync(d, { recursive: true, force: true }); }
+});
+
+test('um por vez: o Gerar põe o rascunho do roteiro em entregas/1-textos, e o painel só conta o que está nas pastas', { skip: !temGit }, async () => {
+  const { d, motor } = serieComGit(0);
+  try {
+    const { lerSerie, gerarTexto, pastaDe } = await import('../video-flovatar/serie.mjs');
+    for (const f of fs.readdirSync(path.join(motor, 'audio'))) fs.rmSync(path.join(motor, 'audio', f));   // a série começa do zero: nenhum mp3
+    fs.mkdirSync(path.join(d, 'entregas', '2-audios'), { recursive: true }); fs.mkdirSync(path.join(d, 'entregas', '3-videos'));
+    const trab = path.join(d, 'roteiros-virais'), textos = path.join(d, 'entregas', '1-textos'), por = () => Object.fromEntries(lerSerie(d).conteudo.historias.map(h => [h.video, h.etapas]));
+    assert.throws(() => gerarTexto(d, 'v002'), /não achei a pasta de trabalho/);
+    fs.mkdirSync(path.join(trab, 'mosias'), { recursive: true }); fs.mkdirSync(path.join(trab, 'revisoes')); fs.mkdirSync(path.join(trab, 'notas'));
+    fs.writeFileSync(path.join(trab, 'mosias', '002_mosias-01.txt'), 'o rei passa o reino'); fs.writeFileSync(path.join(trab, 'mosias', '003_mosias-02.txt'), 'o discurso da torre');
+    fs.writeFileSync(path.join(trab, 'revisoes', '002.md'), 'VEREDITO: APROVADO\nBLOQUEANTES:\nOBSERVAÇÕES:\n'); fs.writeFileSync(path.join(trab, 'revisoes', '003.md'), 'VEREDITO: REPROVADO\nBLOQUEANTES:\n- x\n');
+    // nada nas pastas: nada conta (o rascunho do motor não é texto gerado)
+    assert.equal(pastaDe(d, 'audios'), path.join(d, 'entregas', '2-audios'));
+    assert.deepEqual(por(), { v002: { texto: 'gerar', audio: 'falta', video: 'espera' }, v003: { texto: 'gerar', audio: 'falta', video: 'espera' } });
+    // gerar: só o aprovado pelo revisor; o arquivo vai para a pasta, sozinho, e não é gerado duas vezes
+    assert.throws(() => gerarTexto(d, 'v003'), /parecer APROVADO do revisor/); assert.throws(() => gerarTexto(d, 'v009'), /ainda não foi escrito/); assert.throws(() => gerarTexto(d, 'x'), /diga o vídeo/);
+    assert.deepEqual(gerarTexto(d, 'v2'), { video: 'v002', arquivo: path.join('entregas', '1-textos', '002_mosias-01.txt') });
+    assert.deepEqual(fs.readdirSync(textos), ['002_mosias-01.txt']); assert.throws(() => gerarTexto(d, 'v002'), /já está em/);
+    assert.deepEqual(por().v002, { texto: 'gerado', audio: 'narrar', video: 'espera' }); assert.equal(por().v003.texto, 'gerar');
+    // o mp3 chega em entregas/2-audios: espera a pessoa ouvir; ouvido e aprovado (estado.json na pasta de trabalho), conta
+    const mp3 = path.join(d, 'entregas', '2-audios', '002_mosias-01-o-rei.mp3'); fs.writeFileSync(mp3, 'som');
+    fs.writeFileSync(mp3.replace(/\.mp3$/, '_timestamps.json'), JSON.stringify({ timestamps: 'o rei passa o reino'.split(' ').map(word => ({ word })) }));
+    assert.equal(por().v002.audio, 'aprovar'); assert.equal(lerSerie(d).itens[0].video, 'v002');
+    fs.writeFileSync(path.join(trab, 'estado.json'), JSON.stringify({ '002': { aprovado: '2026-01-01', md5: crypto.createHash('md5').update('o rei passa o reino').digest('hex'), audio: crypto.createHash('md5').update('som').digest('hex') } }));
+    assert.deepEqual(por().v002, { texto: 'gerado', audio: 'aprovado', video: 'falta' });
+    // pelo Estúdio no computador da série e pela linha de comando
+    fs.writeFileSync(path.join(trab, 'revisoes', '003.md'), 'VEREDITO: APROVADO\n');
+    await comEstudio({ SERIE_DIR: d }, async pede => {
+      const [st, r] = await pede('/api/texto/gerar', { video: 'v003' }); assert.equal(st, 200); assert.equal(r.video, 'v003'); assert.ok(fs.existsSync(path.join(textos, '003_mosias-02.txt')));
+      const [st2, e] = await pede('/api/texto/gerar', { video: 'v003' }); assert.equal(st2, 409); assert.match(e.erro, /já está em/);
+    });
   } finally { fs.rmSync(d, { recursive: true, force: true }); }
 });

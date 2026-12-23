@@ -24,7 +24,7 @@ case "$modo" in
 checar)
   h="$3"; S="${4:-${TMPDIR:-.}}"
   [ -n "$v" ] && [ -n "$h" ] || { echo "uso: pronto.sh checar vNNN pasta [scratch]"; exit 2; }
-  v=$(onde v) || { echo "o vídeo é vNNN (ex.: v009) e precisa da narração em audio/"; exit 2; }
+  v=$(onde v) || { echo "o vídeo é vNNN (ex.: v009) e precisa da narração em entregas/2-audios"; exit 2; }
   F=$(onde mp4) || { echo "não achei o mp4 de $v em $(onde pasta)"; exit 1; }
   [ -f "$M/historias/$h/main.js" ] || { echo "não achei historias/$h/main.js"; exit 1; }
   ffmpeg -v error -i "$F" -f null - && echo "decode OK: $F"
@@ -45,7 +45,7 @@ checar)
   ;;
 commit)
   t="$3"; [ -n "$v" ] && [ -n "$t" ] || { echo "uso: pronto.sh commit vNNN \"titulo\""; exit 2; }
-  v=$(onde v) || { echo "o vídeo é vNNN (ex.: v009) e precisa da narração em audio/"; exit 2; }
+  v=$(onde v) || { echo "o vídeo é vNNN (ex.: v009) e precisa da narração em entregas/2-audios"; exit 2; }
   cd "$M"
   [ -n "$(git diff --cached --name-only)" ] || { echo "nada em stage: rode 'checar' antes"; exit 1; }
   # O portão: vídeo aprovado é o vídeo do commit. A rodada sai do veredito registrado, não do texto de quem fecha.

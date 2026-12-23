@@ -77,7 +77,7 @@ $('#criar').addEventListener('click', async () => {
 });
 
 // ——— o andamento da série (a cada 30 s; só o botão "Começar nova rodada" muda alguma coisa) ———
-const ESTADOS = { pronto: 'pronto', andamento: 'em produção', 'com-video': 'feito antes do registro', fila: 'mp3 pronto, na fila', roteiro: 'só roteiro pronto' };
+const ESTADOS = { pronto: 'pronto', andamento: 'em produção', 'com-video': 'feito antes do registro', fila: 'mp3 pronto, na fila', roteiro: 'texto gerado, sem mp3' };
 const ETAPAS_P = { planos: 'planos', construindo: 'construindo', auditoria: 'auditoria', render: 'render', conferencias: 'conferências', correcao: 'correção', revisao: 'revisão', aprovado: 'aprovado' };
 const haQuanto = iso => { const m = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 60000)); return m < 60 ? `há ${m} min` : m < 2880 ? `há ${Math.round(m / 60)} h` : `há ${Math.round(m / 1440)} dias`; };
 const quando = iso => new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
@@ -144,7 +144,22 @@ const tituloDaRodada = n => {
   mostrar(); return caixa;
 };
 // a produção de conteúdo, do tema ao vídeo: um cartão por etapa, com o motor dela, quantas histórias já passaram e o que espera a pessoa
-const SITUACAO = { texto: { aprovado: 'aprovado', aprovar: 'espera você aprovar', falta: 'falta escrever' }, audio: { aprovado: 'aprovado', aprovar: 'espera você ouvir', narrar: 'pronto para narrar', antigo: 'narra o texto antigo', falta: 'espera o texto' }, video: { pronto: 'pronto', andamento: 'em produção', falta: 'na fila', espera: 'espera o áudio' } };
+// Um por vez: o Gerar põe o texto na pasta, o mp3 vem depois, e a aprovação é uma só, depois do áudio (a pessoa ouve e aprova na
+// página dos Roteiros virais). O painel conta o que está nas pastas: sem arquivo, não conta. (Os estados antigos são de cópia antiga.)
+const SITUACAO = { texto: { gerado: 'gerado', escrito: 'gerado', aprovado: 'gerado', aprovar: 'gerado' }, audio: { aprovado: 'ouvido e aprovado', aprovar: 'espera você ouvir e aprovar', narrar: 'falta o mp3', antigo: 'mp3 do texto antigo: narrar de novo', falta: '—' }, video: { pronto: 'pronto', andamento: 'em produção', falta: 'na fila', espera: '—' } };
+// "Gerar" o texto de um vídeo: no computador da série o Estúdio copia o roteiro para entregas/1-textos; na cópia, o pedido vai para o chat
+const textoRecado = el('p', { class: 'sutil' }, '');
+const gerarTexto = video => async ev => {
+  const s = serieVista, b = ev.currentTarget; if (!s?.ok) return;
+  b.disabled = true;
+  try {
+    if (s.fonte === 'copia') {
+      const pedido = `Gere o texto viral do ${video} da série do Flovatar (O Livro de Mórmon). No computador da série (pela ponte “Este computador”), rode node ${s.dir}/motor/video-flovatar/serie.mjs texto ${video} (ele põe o roteiro em ${s.dir}/entregas/1-textos) e depois sh ${s.dir}/motor/ferramentas/andamento.sh, e me mostre a saída. Se o roteiro ainda não foi escrito, escreva antes pelo motor dos Roteiros virais (roteirista e revisor).`;
+      window.open(`/__meu-bot/acao?acao=chat&texto=${encodeURIComponent(pedido)}`);
+      textoRecado.replaceChildren(`O texto do ${video} ainda não foi gerado. Envie este pedido no chat (se a caixa do chat ficou vazia, copie daqui): `, el('code', {}, pedido), ' Na página dos Roteiros virais, o botão Gerar faz isso na hora.');
+    } else { const r = await api('/api/texto/gerar', 'POST', { video }); textoRecado.textContent = `${r.video}: texto gerado em ${r.arquivo}.`; await atualizarSerie(true); }
+  } catch (e) { textoRecado.textContent = e.message; } finally { b.disabled = false; }
+};
 // "Abrir a pasta": no computador da série quem abre é o Estúdio; na cópia, é o app (/__meu-bot/acao), que não responde se abriu: o caminho fica à vista
 const PASTAS = { textos: 'entregas/1-textos', audios: 'entregas/2-audios', videos: 'entregas/3-videos' };
 const pastaRecado = el('p', { class: 'sutil' }, '');
@@ -159,7 +174,7 @@ const etapasDoConteudo = (c, itens, det) => {
   const nome = h => (h.slug ?? itens.find(i => i.video === h.video)?.slug ?? '').replace(/-/g, ' ');
   const qtd = (n, um, varios) => (n ? `${n} ${n === 1 ? um : varios}` : null);
   // a barra tem um quadrado por história, na cor da situação dela nesta etapa: feito, sua vez, andando, na fila, esperando
-  const COR = { texto: { aprovado: 'ok', aprovar: 'vez', falta: 'espera' }, audio: { aprovado: 'ok', aprovar: 'vez', narrar: 'azul', antigo: 'espera', falta: 'espera' }, video: { pronto: 'ok', andamento: 'azul', falta: 'fila', espera: 'espera' } };
+  const COR = { texto: { gerado: 'ok', escrito: 'ok', aprovado: 'ok', aprovar: 'ok' }, audio: { aprovado: 'ok', aprovar: 'vez' }, video: { pronto: 'ok', andamento: 'azul', falta: 'fila', espera: 'espera' } };
   const ORDEM = ['ok', 'vez', 'azul', 'fila', 'espera'], cores = k => (k ? c.historias.map(h => COR[k][h.etapas[k]] || 'espera') : c.historias.map(() => 'ok')).sort((x, y) => ORDEM.indexOf(x) - ORDEM.indexOf(y));
   const etapa = (n, nome, motor, oque, k, feitos, linhas, botao = null) => { const ls = linhas.filter(l => l[1]), vez = ls.some(l => l[0] === 'vez');
     return el('li', { class: `etapa-c${feitos === c.total ? ' feita' : vez ? ' vez' : ''}` },
@@ -168,14 +183,16 @@ const etapasDoConteudo = (c, itens, det) => {
       el('div', { class: `etapa-barra${c.total > 80 ? ' muitas' : ''}`, role: 'img', ariaLabel: `${nome}: ${feitos} de ${c.total}` }, cores(k).map(x => el('span', { class: `seg ${x}` }))),
       ls.length ? el('ul', { class: 'etapa-leg' }, ls.map(([cor, t]) => el('li', { class: cor }, cor === 'vez' ? `Sua vez: ${t}` : t))) : null,
       botao ? el('div', { class: 'etapa-pasta' }, botao) : null); };
-  const { texto: t, audio: a, video: v } = c;
+  const { texto: t, audio: a, video: v } = c, gerados = (t.gerado || 0) + (t.escrito || 0) + (t.aprovado || 0) + (t.aprovar || 0);
   return el('section', { class: 'conteudo' }, el('h3', {}, 'Do tema ao vídeo'), el('ol', { class: 'etapas-c' },
     etapa(1, 'Tema', 'quem escolhe: você', 'A história que vai ser contada.', null, c.total, []),
-    etapa(2, 'Texto viral', 'motor: Roteiros virais', 'O tema vira um título e um texto chamativo e divertido.', 'texto', t.aprovado || 0, [['vez', qtd(t.aprovar, 'texto para ler e aprovar', 'textos para ler e aprovar')], ['espera', qtd(t.falta, 'sem texto viral', 'sem texto viral')]], botaoPasta('textos', 'Abrir textos')),
-    etapa(3, 'Áudio', 'motor: pictory-mp3', 'O texto aprovado é narrado; você ouve e aprova.', 'audio', a.aprovado || 0, [['vez', qtd(a.aprovar, 'áudio para ouvir e aprovar', 'áudios para ouvir e aprovar')], ['azul', qtd(a.narrar, 'pronto para narrar', 'prontos para narrar')], ['espera', qtd((a.antigo || 0) + (a.falta || 0), 'espera o texto novo', 'esperam o texto novo')]], botaoPasta('audios', 'Abrir áudios')),
-    etapa(4, 'Vídeo animado', 'motor: Flovatar', 'O áudio aprovado vira animação.', 'video', v.pronto || 0, [['azul', qtd(v.andamento, 'em produção', 'em produção')], ['fila', qtd(v.falta, 'na fila', 'na fila')], ['espera', qtd(v.espera, 'espera o áudio', 'esperam o áudio')]], botaoPasta('videos', 'Abrir vídeos'))), pastaRecado,
-  det('conteudo', 'história por história', el('table', {}, el('tr', {}, ['história', 'texto', 'áudio', 'vídeo'].map(x => el('th', {}, x))),
-    c.historias.map(h => el('tr', {}, el('td', {}, el('b', {}, h.video), ` ${nome(h)}`), ['texto', 'audio', 'video'].map(k => el('td', { class: `sit-${h.etapas[k]}` }, SITUACAO[k][h.etapas[k]])))))));
+    etapa(2, 'Texto viral', 'motor: Roteiros virais', 'O tema vira título e texto. Gerar põe o texto na pasta.', 'texto', gerados, [['espera', qtd(c.total - gerados, 'para gerar', 'para gerar')]], botaoPasta('textos', 'Abrir textos')),
+    etapa(3, 'Áudio', 'motor: pictory-mp3', 'O texto gerado vira mp3; você ouve e aprova.', 'audio', a.aprovado || 0, [['vez', qtd(a.aprovar, 'mp3 para ouvir e aprovar', 'mp3 para ouvir e aprovar')], ['espera', qtd((a.narrar || 0) + (a.antigo || 0), 'texto gerado sem mp3', 'textos gerados sem mp3')]], botaoPasta('audios', 'Abrir áudios')),
+    etapa(4, 'Vídeo animado', 'motor: Flovatar', 'O áudio aprovado vira animação.', 'video', v.pronto || 0, [['azul', qtd(v.andamento, 'em produção', 'em produção')], ['fila', qtd(v.falta, 'na fila', 'na fila')]], botaoPasta('videos', 'Abrir vídeos'))), pastaRecado,
+  det('conteudo', 'história por história', textoRecado, el('table', {}, el('tr', {}, ['história', 'texto', 'áudio', 'vídeo'].map(x => el('th', {}, x))),
+    c.historias.map(h => el('tr', {}, el('td', {}, el('b', {}, h.video), ` ${nome(h)}`), ['texto', 'audio', 'video'].map(k => el('td', { class: `sit-${h.etapas[k]}` },
+      // o texto que ainda não está na pasta: o botão Gerar (um por vez)
+      k === 'texto' && !SITUACAO.texto[h.etapas.texto] ? el('button', { class: 'leve gerar', title: `Põe o texto do ${h.video} na pasta dos textos`, on: { click: gerarTexto(h.video) } }, 'Gerar') : SITUACAO[k][h.etapas[k]] ?? '—')))))));
 };
 async function atualizarSerie(agora = false) {
   const topo = (n = null) => el('div', { class: 'serie-topo' }, n ? tituloDaRodada(n) : el('h2', {}, 'Andamento da série'), serieBotao, serieHora);
@@ -192,10 +209,11 @@ async function atualizarSerie(agora = false) {
   const det = (k, resumo, ...corpo) => { const d = el('details', { open: aberto.has(k) }, el('summary', {}, resumo), ...corpo); d.dataset.k = k; return d; };
   const num = (n, rot, cls) => el('div', { class: `num ${cls}` }, el('b', {}, n), el('span', {}, rot));
   const quadros = itens => el('div', { class: 'grade' }, itens.map(i => el('span', { class: `vid ${i.estado}${i.youtube ? ` yt-${i.youtube.estado}` : ''}`, title: `${i.video} · áudio ${i.audio} ${i.slug} · ${ESTADOS[i.estado]}${i.titulo ? ` · ${i.titulo}` : ''}${i.historia ? ` · ${i.historia}` : ''}${i.youtube ? ` · YouTube: ${i.youtube.estado} ${quando(i.youtube.quando)}${i.youtube.historico?.length ? ` (antes: ${i.youtube.historico.map(h => `${h.estado} ${quando(h.quando)}`).join('; ')})` : ''}` : ''}` }, i.video.slice(1))));
-  // em produção (ou na fila) só com o mp3 do texto atual; sem ele, o vídeo aparece como "só roteiro pronto", mesmo que alguém já tenha marcado uma etapa
+  // em produção (ou na fila) só com o mp3 do texto atual; sem ele, o vídeo aparece como "texto gerado, sem mp3", mesmo que alguém já tenha marcado uma etapa;
+  // a história cujo texto ainda nem foi gerado não entra no quadro: sem arquivo na pasta, não há o que mostrar
   const semMp3 = new Set((s.conteudo?.historias || []).filter(h => ['narrar', 'antigo', 'falta'].includes(h.etapas.audio)).map(h => h.video));
   const itens = s.itens.map(i => semMp3.has(i.video) && (i.estado === 'andamento' || i.estado === 'fila') ? { ...i, estado: 'roteiro' } : i)
-    .concat((s.conteudo?.historias || []).filter(h => h.slug).map(h => ({ video: h.video, audio: Number(h.video.slice(1)), slug: h.slug, estado: 'roteiro' })));
+    .concat((s.conteudo?.historias || []).filter(h => h.slug && !['gerar', 'falta'].includes(h.etapas.texto)).map(h => ({ video: h.video, audio: Number(h.video.slice(1)), slug: h.slug, estado: 'roteiro' })));
   const quantos = e => itens.filter(i => i.estado === e).length;
   const grade = quadros(itens), vazia = r.total === 0, proxAudio = rd.proximoAudio ?? null;
   const semAntigos = rd.numero > 1 && r.comVideo === 0;   // "feito antes do registro" é coisa da rodada 1: nas seguintes só aparece se houver
@@ -214,12 +232,12 @@ async function atualizarSerie(agora = false) {
   const rt = r.ritmo || {}, prev = rt.diasParaAcabar ? ` · no ritmo de ${String(rt.porDia).replace('.', ',')} por dia (${rt.ultimos7} na última semana), faltam uns ${rt.diasParaAcabar} dias` : '';
   // replaceChildren escreveria "null" na tela: os pedaços que não se aplicam saem antes
   $('#serie').replaceChildren(...[h, s.conteudo?.total ? etapasDoConteudo(s.conteudo, s.itens, det) : null,
-    el('div', { class: 'nums' }, num(r.prontos, 'prontos', 'pronto'), num(quantos('andamento'), 'em produção', 'andamento'), semAntigos ? null : num(r.comVideo, 'feitos antes do registro', 'com-video'), num(quantos('fila'), s.conteudo ? 'mp3 pronto, na fila' : 'na fila', 'fila'), s.conteudo ? num(quantos('roteiro'), 'só roteiro pronto', 'roteiro') : num(r.total, 'áudios', '')),
+    el('div', { class: 'nums' }, num(r.prontos, 'prontos', 'pronto'), num(quantos('andamento'), 'em produção', 'andamento'), semAntigos ? null : num(r.comVideo, 'feitos antes do registro', 'com-video'), num(quantos('fila'), s.conteudo ? 'mp3 pronto, na fila' : 'na fila', 'fila'), s.conteudo ? num(quantos('roteiro'), 'texto gerado, sem mp3', 'roteiro') : num(r.total, 'áudios', '')),
     el('div', { class: 'progresso' }, el('b', {}, `${String(r.porcento ?? 0).replace('.', ',')}%`), ` · ${r.feitos ?? 0} de ${r.total} vídeos feitos`), barra,
     // rodada aberta e ainda sem vídeo em produção: o tempo fica parado no zero e só corre a partir da primeira etapa marcada
     el('p', { class: 'sutil' }, r.inicio ? el('span', { class: 'decorrido' }, '') : rd.numero > 1 ? `0 dias, 00h00min00s · a contagem começa quando o primeiro vídeo entrar em produção${rd.inicio ? ` (rodada aberta em ${dia(rd.inicio)})` : ''}` : null, prev),
     // rodada que acabou de começar: o painel está no zero, e a página diz por onde as narrações entram
-    vazia ? el('p', {}, el('b', {}, `A rodada ${rd.numero} ainda não tem narrações.`), proxAudio !== null ? ` Elas entram em motor/audio a partir do número ${String(proxAudio).padStart(3, '0')} (vídeo v${String(proxAudio).padStart(3, '0')}): a numeração continua de onde a rodada anterior parou.` : '') : null,
+    vazia ? el('p', {}, el('b', {}, `A rodada ${rd.numero} ainda não tem narrações.`), proxAudio !== null ? ` Elas entram em entregas/2-audios a partir do número ${String(proxAudio).padStart(3, '0')} (vídeo v${String(proxAudio).padStart(3, '0')}): a numeração continua de onde a rodada anterior parou.` : '') : null,
     r.youtube && !vazia ? el('p', {}, el('b', {}, `No YouTube: ${r.youtube.total} postados`), ` de ${r.feitos} feitos (${r.youtube.publicados} já publicados, ${r.youtube.programados} programados)`,
       r.youtube.proximo ? ` · o próximo a sair é o ${r.youtube.proximo.video}, em ${quando(r.youtube.proximo.quando)}` : '', r.youtube.ate ? ` · agenda até ${quando(r.youtube.ate)}` : '',
       r.youtube.publicados + r.youtube.programados + r.youtube.removidos.length === 0 ? el('span', { class: 'sutil' }, ' (o chat da agenda ainda não marcou nenhum)') : null) : null,

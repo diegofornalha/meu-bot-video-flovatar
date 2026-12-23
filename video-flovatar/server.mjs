@@ -10,7 +10,7 @@ import { criarEstudio, Cortado } from './estudio/estudio.mjs';
 import { argsDoAgente } from './estudio/prompts.mjs';
 import { catalogoCaminho } from './tools/comum.mjs';
 import { lista } from './tools/montar.mjs';
-import { SERIE_PADRAO, lerSerie, apagarRodada, PASTAS, novaRodada, urlDaCopia } from './serie.mjs';
+import { SERIE_PADRAO, lerSerie, apagarRodada, gerarTexto, PASTAS, novaRodada, urlDaCopia } from './serie.mjs';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url)), UI = path.join(AQUI, 'ui');
 const PORTA = Number(process.env.PORTA || 8884);
@@ -226,6 +226,8 @@ export const servidor = http.createServer(async (req, res) => {
     if (rota === '/api/saude') return json(res, 200, { ok: true, versao: VERSAO });
     if (rota === '/api/estado') return json(res, 200, estado());
     if (rota === '/api/serie') return json(res, 200, { ...await serie(u.searchParams.get('agora') === '1'), nomes: lerNomes() });
+    // Gerar o texto de um vídeo (só no computador da série; na cópia, a página manda o pedido para o chat)
+    if (rota === '/api/texto/gerar' && req.method === 'POST') { const b = await corpo(req); try { return json(res, 200, gerarTexto(String(opcao('SERIE_DIR', SERIE_PADRAO)), b?.video)); } catch (e) { return json(res, 409, { erro: e.message }); } }
     if (rota === '/api/pasta' && req.method === 'POST') { const b = await corpo(req); try { return json(res, 200, abrirPasta(b?.qual)); } catch (e) { return erroHttp(res, e); } }
     if (rota === '/api/rodada/nome' && req.method === 'POST') { const b = await corpo(req); if (!Number.isInteger(b?.numero) || b.numero < 1 || typeof b.nome !== 'string') return json(res, 400, { erro: 'diga o número da rodada e o nome dela' }); return json(res, 200, { nomes: gravarNome(b.numero, b.nome) }); }
     if (rota === '/api/rodada/apagar' && req.method === 'POST') { const b = await corpo(req); try { const r = rodadaApagar(b?.numero); serieCache = { em: 0, chave: null, valor: null }; return json(res, 200, r); } catch (e) { return erroHttp(res, e); } }

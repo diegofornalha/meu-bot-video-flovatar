@@ -26,7 +26,8 @@ programados no YouTube. Cada vídeo em produção mostra **quanto tempo passou e
 os minutos de produção por minuto de vídeo (cada `pronto.sh etapa` fica guardado em `serie/etapas-historico.jsonl`). Uma **rodada** é um lote de narrações; "Começar nova rodada" guarda o retrato da que fechou e
 zera a contagem (a numeração `vNNN` continua); o tempo da rodada nova fica parado no zero até o primeiro vídeo entrar
 em produção (a primeira `pronto.sh etapa vNNN …`). Ela lê a pasta da série (`SERIE_DIR`, padrão `~/Desktop/vídeos/flovatar`:
-o repositório em `motor/`, as narrações em `motor/audio/NNN_slug.mp3`, as entregas em `LDM/<livro>/cap-CC/`); numa
+o repositório em `motor/` e as entregas em `entregas/`: `1-textos` (os roteiros virais), `2-audios` (as narrações,
+`NNN_slug.mp3` com os tempos ao lado) e `3-videos/<livro>/cap-CC/`); numa
 máquina sem essa pasta, mostra a cópia publicada em [`serie/andamento.json`](serie/andamento.json).
 
 A skill se importa por outro link, o do repositório dela: `https://github.com/diegofornalha/skill-gerar-videos-flovatar`.

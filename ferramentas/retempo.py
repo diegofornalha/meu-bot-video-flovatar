@@ -9,14 +9,16 @@ tamanhos e índices como estão. Grava uma cópia do main.js em main.js.antes. D
 import difflib, json, os, re, shutil, subprocess, sys
 
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from pastas import audios
+A = audios(R)   # as narrações: <série>/entregas/2-audios (ou audio/ do motor)
 h = sys.argv[1]; antigo = sys.argv[2]
 js = f"{R}/historias/{h}/main.js"
 nome = json.load(open(f"{R}/historias/{h}/usa.json", encoding="utf-8"))["audio"]
 velho = json.load(open(antigo, encoding="utf-8"))["timestamps"]
-novo = json.load(open(f"{R}/audio/{nome}_timestamps.json", encoding="utf-8"))["timestamps"]
+novo = json.load(open(f"{A}/{nome}_timestamps.json", encoding="utf-8"))["timestamps"]
 dur_v = float(sys.argv[3]) if len(sys.argv) > 3 else velho[-1]["end"] + 0.9
 dur_n = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
-                              f"{R}/audio/{nome}.mp3"], capture_output=True, text=True).stdout.strip())
+                              f"{A}/{nome}.mp3"], capture_output=True, text=True).stdout.strip())
 
 # casa as duas letras palavra por palavra; se o roteiro foi retocado, as palavras trocadas saem pelos vizinhos
 pv = [w["word"] for w in velho]; pn = [w["word"] for w in novo]

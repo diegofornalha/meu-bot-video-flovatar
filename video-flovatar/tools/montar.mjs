@@ -9,11 +9,12 @@
 // e grava na pasta: pecas.json (só as peças usadas + as fichas resolvidas), flov.js, tempos.js, index.html e a fonte;
 // com "vale3d", também fundo3d.js, vendor/ (o three.js), vales/<nome>.js, ceus/ (as fotos de céu) e, se o mundo pedido
 // é feito com o kit de peças, pecas3d.js.
-// O tempos.json (o tempo de cada palavra) já fica na pasta da cena; num clone do repositório, "audio": "NNN_slug" busca em audio/.
+// O tempos.json (o tempo de cada palavra) já fica na pasta da cena; senão, "audio": "NNN_slug" busca nas narrações (as da série, ou audio/ do clone).
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { RAIZ, catalogoCaminho, FALTA_CATALOGO } from './comum.mjs';
+import { audiosDoMotor } from '../serie.mjs';
 
 export class SemCatalogo extends Error {}
 const ler = f => JSON.parse(fs.readFileSync(f, 'utf8'));
@@ -105,7 +106,7 @@ export function montar(H) {
     throw new Error(`o main.js usa o fundo3d.js (vale 3D), mas o usa.json não pede nenhum vale: ponha "vale3d": "<nome>" (há: ${existem.join(', ')})`);
 
   fs.writeFileSync(path.join(H, 'pecas.json'), JSON.stringify({ pecas, personagens }));
-  if (usa.audio && NOME.test(String(usa.audio))) { const t = path.join(RAIZ, '..', 'audio', usa.audio + '_timestamps.json'); if (fs.existsSync(t)) fs.copyFileSync(t, path.join(H, 'tempos.json')); }
+  if (usa.audio && NOME.test(String(usa.audio))) { const t = path.join(audiosDoMotor(path.resolve(RAIZ, '..')), usa.audio + '_timestamps.json'); if (fs.existsSync(t)) fs.copyFileSync(t, path.join(H, 'tempos.json')); }
   for (const f of ['flov.js', 'tempos.js', 'index.html']) fs.copyFileSync(path.join(RAIZ, 'lib', f), path.join(H, f));
   fs.copyFileSync(path.join(RAIZ, 'lib/fontes/Staatliches-Regular.ttf'), path.join(H, 'Staatliches-Regular.ttf'));
   if (v3.length) {     // o cenário 3D: o motor dele, o three.js e só os vales pedidos
