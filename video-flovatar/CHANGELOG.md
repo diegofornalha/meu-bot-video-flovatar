@@ -3,6 +3,11 @@
 Uma seção por versão, a mais nova em cima, em linguagem de quem usa. A versão de cima é a `versao` do módulo no
 `modulos.json` (o `ferramentas/checar.sh` confere).
 
+## 0.10.1
+
+- **A página mostra só a rodada atual**: saiu do Estúdio o bloco "Rodadas anteriores". O registro das rodadas fechadas
+  continua no repositório (`serie/rodadas/`) e em `node video-flovatar/serie.mjs rodada`.
+
 ## 0.10.0
 
 - **Dois mundos 3D novos, os de Leí (1 Néfi 1 e 2)**: `jerusalem` (a casa por dentro, o largo, o portão, a cidade vista de
