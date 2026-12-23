@@ -438,7 +438,7 @@ const faladasDe = mp3 => { const j = lerJson(mp3.replace(/\.mp3$/, '_timestamps.
 /**
  * As etapas de cada história da rodada:
  *   texto  gerado (o texto está em entregas/1-textos) · gerar (ainda não está: é o botão Gerar)
- *   audio  aprovado (a pessoa ouviu e aprovou este mp3, ou o vídeo já começou com ele) · aprovar (narrado, espera a pessoa ouvir) ·
+ *   audio  aprovado (a pessoa ouviu e aprovou este mp3, ou o vídeo dele já está feito) · aprovar (narrado, espera a pessoa ouvir) ·
  *          narrar (o texto foi gerado e ainda não há mp3) · antigo (o mp3 que existe narra o texto de antes: narrar de novo) · falta (sem texto gerado)
  *   video  pronto · andamento · falta (na fila) · espera (o áudio ainda não foi aprovado)
  * A aprovação é uma só e vem depois do áudio: a página dos Roteiros virais grava no estado.json o md5 do texto e o do mp3 ouvido
@@ -461,7 +461,8 @@ export function lerConteudo(dir, motor, rodada, itens) {
     const feito = i?.estado === 'pronto' || i?.estado === 'com-video' ? 'pronto' : i?.estado === 'andamento' && doTexto ? 'andamento' : null;   // sem o mp3 do texto atual, não está em produção
     const marca = audios[vDe(n)], naPagina = novo && e?.aprovado && e.audio && e.md5 === md5(novo.texto) ? e.audio : null;
     const ouvido = doTexto && (marca || naPagina) ? (h => marca?.md5 === h || naPagina === h)(md5(fs.readFileSync(mp3))) : false;
-    const audio = feito || ouvido ? 'aprovado' : doTexto ? 'aprovar' : i ? 'antigo' : novo ? 'narrar' : 'falta';
+    // verde só o mp3 ouvido e aprovado (ou o de um vídeo já feito): vídeo em produção não aprova o áudio sozinho
+    const audio = feito === 'pronto' || ouvido ? 'aprovado' : doTexto ? 'aprovar' : i ? 'antigo' : novo ? 'narrar' : 'falta';
     const video = feito || (audio === 'aprovado' ? 'falta' : 'espera');
     // o nome só vai aqui quando a história ainda não tem narração: nas outras ele já está em `itens`
     return { video: vDe(n), ...(i ? {} : { slug: novo?.slug ?? rascunhos.get(n)?.slug ?? atual.slug }), etapas: { texto, audio, video } };
