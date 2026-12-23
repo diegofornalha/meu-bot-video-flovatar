@@ -142,3 +142,28 @@ test('excluir uma rodada da visualização: some e volta, sem mexer no registro 
     });
   } finally { fs.rmSync(d, { recursive: true, force: true }); }
 });
+
+test('excluir por definitivo: apaga só o registro da rodada fechada e publica, pelo Estúdio e pelo terminal', { skip: !temGit }, async () => {
+  for (const jeito of ['estudio', 'terminal']) {
+    const { d, motor, g, noRemoto, lerJson } = serieComGit(3), audios = () => fs.readdirSync(path.join(motor, 'audio')).join();
+    try {
+      assert.equal(sh(motor, d, 'nova').status, 0); const antes = audios();
+      if (jeito === 'estudio') await comEstudio({ SERIE_DIR: d }, async pede => {
+        assert.match((await pede('/api/rodada/apagar', { numero: 2 }))[1].erro, /é a atual/);
+        assert.equal((await pede('/api/rodada/apagar', { numero: 7 }))[0], 400); assert.equal((await pede('/api/rodada/apagar', { numero: '../1' }))[0], 400);
+        const [st, r] = await pede('/api/rodada/apagar', { numero: 1 }); assert.equal(st, 200); assert.equal(r.publicado, true, r.aviso);
+        assert.deepEqual((await pede('/api/serie'))[1].anteriores, []);
+      });
+      else { assert.equal(sh(motor, d, 'apagar').status, 2); assert.notEqual(sh(motor, d, 'apagar', '2').status, 0); const r = sh(motor, d, 'apagar', '1'); assert.equal(r.status, 0, r.stdout + r.stderr); }
+      assert.equal(g('status', '--porcelain').trim(), ''); assert.equal(noRemoto('log', '-1', '--format=%s', 'main').trim(), 'rodada 1 da série: registro apagado');
+      assert.equal(noRemoto('ls-tree', '-r', '--name-only', 'main', 'serie/rodadas').trim(), ''); assert.deepEqual(lerJson('serie/andamento.json').anteriores, []);
+      assert.equal(lerJson('serie/rodada.json').numero, 2); assert.equal(audios(), antes);
+    } finally { fs.rmSync(d, { recursive: true, force: true }); }
+  }
+});
+
+test('excluir por definitivo numa máquina que só vê a cópia: o servidor recusa e diz onde', async () => {
+  await comEstudio({ SERIE_DIR: path.join(os.tmpdir(), 'nao-existe-serie-xyz'), SERIE_URL: 'http://127.0.0.1:9/x.json' }, async pede => {
+    const [st, e] = await pede('/api/rodada/apagar', { numero: 1 }); assert.equal(st, 409); assert.match(e.erro, /rodada\.sh apagar N/);
+  });
+});

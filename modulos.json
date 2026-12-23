@@ -5,7 +5,7 @@
       "id": "video-flovatar",
       "rotulo": "Vídeo Flovatar",
       "descricao": "O Livro de Mórmon em vídeo vertical (1080 × 1920) no traço do Flovatar: personagens montados com peças, legenda presa a cada palavra e cada evento da tela no segundo da narração. A série é feita em rodadas pela skill gerar-videos-flovatar (um construtor, um revisor independente, até o aprovado), e o Estúdio mostra o andamento: o que está pronto, o que está em produção e o que falta programar no YouTube.",
-      "versao": "0.11.0",
+      "versao": "0.12.0",
       "pasta": "video-flovatar",
       "instalar": "instalar.sh",
       "desinstalar": "desinstalar.sh",
@@ -61,7 +61,7 @@
           "Nada é publicado pelo módulo: o MP4 fica na pasta de entregas da série para você ver e decidir."
         ],
         "texto": [
-          "Abra o Estúdio para ver a rodada atual: a barra do que já está feito, cada vídeo em produção com a etapa e a porcentagem, e os números do YouTube (postados, prontos para programar e o que falta). Com a rodada completa, o botão Começar nova rodada guarda esta em Rodadas anteriores (cada uma tem um botão para excluir da visualização) e zera o painel para os próximos capítulos."
+          "Abra o Estúdio para ver a rodada atual: a barra do que já está feito, cada vídeo em produção com a etapa e a porcentagem, e os números do YouTube (postados, prontos para programar e o que falta). Com a rodada completa, o botão Começar nova rodada guarda esta em Rodadas anteriores (cada uma pode sair só da visualização ou ser excluída por definitivo) e zera o painel para os próximos capítulos."
         ]
       },
       "passos": [
