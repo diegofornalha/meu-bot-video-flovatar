@@ -6,7 +6,7 @@
    "audio": 1,
    "video": "v001",
    "slug": "lei-sai-de-jerusalem",
-   "mp4": true,
+   "mp4": false,
    "estado": "andamento",
    "producao": {
     "etapa": "render",
@@ -106,8 +106,25 @@
    "video": "v002",
    "slug": "mosias-01-o-rei-passa-o-reino",
    "mp4": false,
-   "estado": "fila",
-   "producao": null,
+   "estado": "andamento",
+   "producao": {
+    "etapa": "planos",
+    "porcento": 10,
+    "nota": "chat do app",
+    "em": "2026-12-23T04:27:10.864Z",
+    "marcada": true,
+    "tempos": {
+     "inicio": "2026-12-23T04:27:10.864Z",
+     "revisoes": 0,
+     "trechos": [
+      {
+       "etapa": "planos",
+       "de": "2026-12-23T04:27:10.864Z",
+       "ate": null
+      }
+     ]
+    }
+   },
    "titulo": null,
    "historia": null,
    "handoff": null,
@@ -453,9 +470,9 @@
  "resumo": {
   "total": 30,
   "prontos": 0,
-  "andamento": 1,
+  "andamento": 2,
   "comVideo": 0,
-  "fila": 29,
+  "fila": 28,
   "ultimoPronto": null,
   "buracos": [],
   "feitos": 0,
@@ -500,8 +517,8 @@
   "deAudio": 1,
   "proximoAudio": 31,
   "pendencias": [
-   "1 em andamento",
-   "29 na fila",
+   "2 em andamento",
+   "28 na fila",
    "30 sem data no YouTube"
   ]
  },
@@ -588,5 +605,5 @@
   }
  ],
  "fonte": "copia",
- "geradoEm": "2026-12-23T01:05:24.623Z"
+ "geradoEm": "2026-12-23T04:27:10.931Z"
 }
