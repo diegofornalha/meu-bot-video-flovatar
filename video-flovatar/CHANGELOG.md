@@ -3,6 +3,12 @@
 Uma seção por versão, a mais nova em cima, em linguagem de quem usa. A versão de cima é a `versao` do módulo no
 `modulos.json` (o `ferramentas/checar.sh` confere).
 
+## 0.11.0
+
+- **Você escolhe o que ver em "Rodadas anteriores"**: o bloco voltou, e cada rodada tem o botão **Excluir da
+  visualização**. Ela some da página, e **Mostrar de novo** a traz de volta. Nenhum vídeo, data do YouTube ou registro é
+  apagado.
+
 ## 0.10.1
 
 - **A página mostra só a rodada atual**: saiu do Estúdio o bloco "Rodadas anteriores". O registro das rodadas fechadas

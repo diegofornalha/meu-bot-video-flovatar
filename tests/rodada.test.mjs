@@ -124,3 +124,21 @@ test('Estúdio que só vê a cópia: o servidor não fecha rodada, e /__meu-bot/
     const [na, a] = await pede('/__meu-bot/acao?acao=chat&texto=oi'); assert.equal(na, 404); assert.match(a.erro, /dentro do app meu-bot/);
   });
 });
+
+test('excluir uma rodada da visualização: some e volta, sem mexer no registro da rodada', { skip: !temGit }, async () => {
+  const { d, motor } = serieComGit(3);
+  try {
+    await comEstudio({ SERIE_DIR: d }, async pede => {
+      await pede('/api/rodada/nova', { fecha: 1 });
+      const registro = () => fs.readdirSync(path.join(motor, 'serie', 'rodadas')).map(a => fs.readFileSync(path.join(motor, 'serie', 'rodadas', a), 'utf8')).join();
+      const antes = registro();
+      assert.deepEqual((await pede('/api/serie'))[1].ocultas, []);
+      assert.deepEqual(await pede('/api/rodada/ocultar', { numero: 1, oculta: true }), [200, { ocultas: [1] }]);
+      await pede('/api/rodada/ocultar', { numero: 1, oculta: true });
+      const [, s] = await pede('/api/serie'); assert.deepEqual(s.ocultas, [1]); assert.equal(s.anteriores.length, 1, 'os dados continuam lá');
+      assert.deepEqual((await pede('/api/rodada/ocultar', { numero: 1, oculta: false }))[1].ocultas, []);
+      for (const ruim of [{}, { numero: '1', oculta: true }, { numero: 0, oculta: true }, { numero: 1 }]) assert.equal((await pede('/api/rodada/ocultar', ruim))[0], 400);
+      assert.equal(registro(), antes);
+    });
+  } finally { fs.rmSync(d, { recursive: true, force: true }); }
+});

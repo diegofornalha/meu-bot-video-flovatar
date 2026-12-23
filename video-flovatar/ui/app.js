@@ -110,6 +110,9 @@ const rodadaBotao = el('button', { title: 'Guarda o registro da rodada atual e z
     }
   } catch (e) { rodadaRecado.textContent = e.message; } finally { rodadaBotao.disabled = false; }
 } } }, 'Começar nova rodada');
+const dia = iso => new Date(iso).toLocaleDateString('pt-BR');
+// excluir uma rodada anterior da visualização: só some desta página (o registro dela fica no repositório) e volta por “mostrar de novo”
+const ocultar = (numero, oculta) => async ev => { const b = ev.currentTarget; b.disabled = true; try { await api('/api/rodada/ocultar', 'POST', { numero, oculta }); await atualizarSerie(); } catch (e) { alert(e.message); } finally { b.disabled = false; } };
 async function atualizarSerie(agora = false) {
   const topo = (n = null) => el('div', { class: 'serie-topo' }, el('h2', {}, n ? `Andamento da série · rodada ${n}` : 'Andamento da série'), serieBotao, serieHora);
   let s; try { s = await api(agora === true ? '/api/serie?agora=1' : '/api/serie'); } catch (err) { serieAssin = ''; serieHora.textContent = ''; $('#serie').replaceChildren(topo(), el('p', { class: 'erro' }, err.message)); return; }
@@ -127,6 +130,13 @@ async function atualizarSerie(agora = false) {
   const grade = quadros(s.itens), vazia = r.total === 0, proxAudio = rd.proximoAudio ?? null;
   const semAntigos = rd.numero > 1 && r.comVideo === 0;   // "feito antes do registro" é coisa da rodada 1: nas seguintes só aparece se houver
   const legenda = (todos = !semAntigos) => el('div', { class: 'legenda sutil' }, Object.entries(ESTADOS).filter(([k]) => todos || k !== 'com-video').map(([k, v]) => el('span', {}, el('span', { class: `vid ${k}` }, ' '), ` ${v}  `)), el('span', {}, el('span', { class: 'vid yt-publicado' }, ' '), ' publicado no YouTube  '), el('span', {}, el('span', { class: 'vid yt-programado' }, ' '), ' programado no YouTube  '), el('span', {}, el('span', { class: 'vid yt-removido' }, ' '), ' removido (programar de novo)'));
+  const ocultas = s.ocultas || [], escondidas = (s.anteriores || []).map(x => x.numero).filter(n => ocultas.includes(n));
+  // as rodadas fechadas: o retrato guardado, com o YouTube de agora (a agenda delas continua saindo)
+  const anteriores = (s.anteriores || []).filter(x => !ocultas.includes(x.numero)).reverse().map(x => det(`rodada-${x.numero}`, `Rodada ${x.numero} · ${x.total} vídeos${x.inicio && x.fim ? ` · de ${dia(x.inicio)} a ${dia(x.fim)}` : ''} · no YouTube: ${x.youtube.publicados} publicados e ${x.youtube.programados} programados${x.youtube.ate ? `, agenda até ${quando(x.youtube.ate)}` : ''}`,
+    x.youtube.proximo ? el('p', {}, `O próximo a sair é o ${x.youtube.proximo.video}, em ${quando(x.youtube.proximo.quando)}.`) : null,
+    x.youtube.removidos.length ? el('p', { class: 'erro' }, `Removidos do canal, esperando data nova: ${x.youtube.removidos.join(', ')}`) : null,
+    quadros(x.itens), legenda(true),
+    el('button', { class: 'leve', title: 'Tira esta rodada da página. Nenhum vídeo nem data do YouTube é apagado', on: { click: ocultar(x.numero, true) } }, 'Excluir da visualização')));
   const andam = s.itens.filter(i => i.estado === 'andamento'), tp = r.tempos;
   // a barra: um SVG com um retângulo por estado (largura por atributo; a cor vem da classe no estilo.css)
   const NS = 'http://www.w3.org/2000/svg', barra = document.createElementNS(NS, 'svg'); let x = 0;
@@ -173,6 +183,8 @@ async function atualizarSerie(agora = false) {
     s.fila ? det('fila', 'ESTADO-FILA.md (a passagem de quem continua)', el('pre', { class: 'log' }, s.fila)) : null,
     // a rodada completa (tudo feito e com data no YouTube) pode dar lugar à próxima
     rd.pendencias.length === 0 ? el('div', { class: 'rodada-nova' }, el('p', {}, el('b', {}, `A rodada ${rd.numero} está completa.`), ` Os ${r.total} vídeos estão feitos e com data no YouTube. Para as próximas histórias, comece uma rodada nova: esta fica guardada e o painel volta ao zero.`), rodadaBotao, rodadaRecado) : null,
+    anteriores.length ? el('div', { class: 'rodadas' }, el('h3', {}, 'Rodadas anteriores'), anteriores) : null,
+    escondidas.length ? det('escondidas', `rodadas excluídas da visualização (${escondidas.length})`, escondidas.map(n => el('p', {}, `Rodada ${n} `, el('button', { class: 'leve', on: { click: ocultar(n, false) } }, 'Mostrar de novo')))) : null,
     el('p', { class: 'sutil' }, s.fonte === 'copia' ? `cópia publicada no repositório às ${new Date(s.geradoEm).toLocaleString('pt-BR')} (esta máquina não tem a pasta da série) · pronto = commit “vN:” no motor · atualiza a cada 30 s` : `lido de ${s.dir} · pronto = commit “vN:” no motor · atualiza a cada 30 s`)].filter(x => x !== null && x !== undefined && x !== false));
   serieInicio = r.inicio || null; decorrido();
 }
