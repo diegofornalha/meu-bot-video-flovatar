@@ -2,6 +2,7 @@
 // pelo terminal (ferramentas/rodada.sh nova) e pelo botão do Estúdio (POST /api/rodada/nova).
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
 import http from 'node:http';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -160,4 +161,27 @@ test('excluir por definitivo numa máquina que só vê a cópia: o servidor recu
   await comEstudio({ SERIE_DIR: path.join(os.tmpdir(), 'nao-existe-serie-xyz'), SERIE_URL: 'http://127.0.0.1:9/x.json' }, async pede => {
     const [st, e] = await pede('/api/rodada/apagar', { numero: 1 }); assert.equal(st, 409); assert.match(e.erro, /rodada\.sh apagar N/);
   });
+});
+
+test('do tema ao vídeo: a etapa de cada história sai dos arquivos, e a narração refeita volta a pedir aprovação', { skip: !temGit }, async () => {
+  const { d, motor } = serieComGit(1);   // 001 feito; 002 e 003 só narrados
+  try {
+    const { lerSerie, marcarAudio, exportar } = await import('../video-flovatar/serie.mjs');
+    const md5 = t => crypto.createHash('md5').update(t).digest('hex'), por = () => Object.fromEntries(lerSerie(d).conteudo.historias.map(h => [h.video, h.etapas]));
+    const rot = path.join(motor, 'roteiros'), vir = path.join(d, 'roteiros-virais'); fs.mkdirSync(rot); fs.mkdirSync(path.join(vir, 'mosias'), { recursive: true }); fs.mkdirSync(path.join(vir, 'notas'));
+    assert.deepEqual(por().v001, { texto: 'falta', audio: 'aprovado', video: 'pronto' });
+    fs.writeFileSync(path.join(rot, '002_hist2.txt'), 'igual  ao novo\n'); fs.writeFileSync(path.join(vir, 'mosias', '002_mosias-01.txt'), 'igual ao novo');
+    fs.writeFileSync(path.join(rot, '003_hist3.txt'), 'velho'); fs.writeFileSync(path.join(vir, 'mosias', '003_mosias-02.txt'), 'novo\ntexto\n'); fs.writeFileSync(path.join(vir, 'mosias', '004_mosias-03.txt'), 'tema sem narração');
+    assert.deepEqual(por().v002, { texto: 'aprovado', audio: 'aprovar', video: 'espera' });
+    assert.deepEqual(por().v003, { texto: 'aprovar', audio: 'antigo', video: 'espera' });
+    assert.deepEqual(por().v004, { texto: 'aprovar', audio: 'falta', video: 'espera' });
+    // aprovar o texto (como a página dos Roteiros virais grava) libera a narração; texto mudado depois derruba a aprovação
+    fs.writeFileSync(path.join(vir, 'estado.json'), JSON.stringify({ '003': { aprovado: '2026-01-01', md5: md5('novo texto') }, '004': { aprovado: '2026-01-01', md5: 'outro' } }));
+    assert.deepEqual(por().v003, { texto: 'aprovado', audio: 'narrar', video: 'espera' }); assert.equal(por().v004.texto, 'aprovar');
+    marcarAudio(motor, 'v002'); assert.deepEqual(por().v002, { texto: 'aprovado', audio: 'aprovado', video: 'falta' });
+    fs.writeFileSync(path.join(motor, 'audio', '002_hist2.mp3'), 'refeito'); assert.equal(por().v002.audio, 'aprovar');
+    marcarAudio(motor, 'v002'); marcarAudio(motor, 'v002', false); assert.equal(por().v002.audio, 'aprovar');
+    assert.throws(() => marcarAudio(motor, 'v009'), /não achei a narração/);
+    const c = exportar(d).conteudo; assert.equal(c.total, 4); assert.deepEqual(c.texto, { falta: 1, aprovado: 2, aprovar: 1 });
+  } finally { fs.rmSync(d, { recursive: true, force: true }); }
 });

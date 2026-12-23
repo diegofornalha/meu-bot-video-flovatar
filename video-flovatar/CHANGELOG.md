@@ -3,6 +3,14 @@
 Uma seção por versão, a mais nova em cima, em linguagem de quem usa. A versão de cima é a `versao` do módulo no
 `modulos.json` (o `ferramentas/checar.sh` confere).
 
+## 0.14.0
+
+- **Do tema ao vídeo**: logo abaixo do título, o Estúdio mostra as quatro etapas da produção e o motor de cada uma: tema
+  (você escolhe), texto viral (Roteiros virais), áudio (pictory-mp3) e vídeo animado (Flovatar). Cada etapa diz quantas
+  histórias já passaram por ela e o que espera a sua aprovação; "história por história" mostra uma a uma.
+- **Aprovação do áudio**: `node video-flovatar/serie.mjs audio vN aprovado` registra que você ouviu e aprovou a narração.
+  Se ela for refeita, volta a pedir aprovação.
+
 ## 0.13.0
 
 - **Dê um nome à rodada**: o botão **Renomear**, ao lado do título, troca "rodada 2" pelo nome que você quiser. Vale
