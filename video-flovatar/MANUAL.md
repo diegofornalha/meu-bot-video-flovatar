@@ -139,6 +139,8 @@ da cena só se anima. O que uma cena mexe volta ao normal no começo de cada qua
 | `zaraenla` | o vale de Zaraenla, com a praça, o templo e a torre | os gerais |
 | `palacio` | o salão do rei Lími na terra de Néfi (adobe, madeira e palha) e o pátio murado na frente | `salao`, `tochas`, `dia`, `tarde`, `noite` |
 | `ruinas` | a terra desolada de Mosias 8: colunas caídas, muros, armas velhas e as 24 placas de ouro | `tarde`, `dia`, `porDoSol`, `crepusculo` |
+| `jerusalem` | a Jerusalém de Leí: a casa, o largo, o portão, a cidade vista de fora e o monte da coluna de fogo | `dia`, `tarde`, `noite`, `sombrio`, `casa`, `lamparina` |
+| `deserto` | a trilha no deserto, a rocha onde Néfi ora e o acampamento no vale do rio | `aurora`, `dia`, `tarde`, `noite` |
 
 Os lugares de cada mundo ficam em `vale.lugares.<nome>` (`[x, y, z]`, em metros; os de pisar já vêm na altura do
 chão). As câmeras abaixo enquadram bem com gente de 1,7 m a uns 5 a 8 m; a lista completa está no alto de `lib/vales/<mundo>.js`.
@@ -176,6 +178,31 @@ z = -20. Lugares: `placas`, `altar`, `peDoAltar`, `chegada`, `colunas`, `portal`
 
 O facho que desce sobre as placas é `vale.fachoDasPlacas` (`.forca` de 0 a 1; nasce em 0,2) e o brilho dourado em
 volta delas, `vale.luzDasPlacas` (`.userData.forca`). Nada ali lembra violência: só metal velho, pedra e mato.
+
+**`jerusalem`** — Jerusalém, 600 a.C.: o largo em (0, 0, 0), a casa de Leí por dentro em (-24, 0, 2), o portão por fora
+em (0, -6, 34), o mirante em (0, -22, 162) e o monte da oração em (72,6; -22; 150,6). Lugares: `largo`, `beco`, `poco`,
+`rua`, `casa`, `cama`, `baus`, `lamparina`, `portaDaCasa`, `portao`, `adro`, `templo`, `topoDoTemplo`, `mirante`,
+`monte`, `rocha`. O chão não é todo em y = 0: use `vale.plano` e `c.pe`, que já contam com isso.
+
+| plano | `de` | `para` | fov | ambiente |
+|---|---|---|---|---|
+| a casa, geral | `[-24, 1.5, 5.3]` | `[-24, 1.25, -2]` | 48 | `casa` ou `lamparina` |
+| a cama de Leí | `[-24.9, 1.5, 2.6]` | `[-26.3, 0.75, -1.4]` | 44 | `casa` ou `lamparina` |
+| os baús | `[-23.6, 1.3, 2.4]` | `[-22.7, 0.6, -1.6]` | 40 | `casa` ou `lamparina` |
+| o largo, geral | `[0, 1.6, 8.6]` | `[0, 2.1, -5]` | 44 | `dia`, `tarde` ou `noite` |
+| o largo, o grupo | `[0, 1.16, 9.3]` | `[0, 1.78, 0]` | 40 | `dia`, `tarde` ou `noite` |
+| o largo, de lado | `[-6.4, 1.6, 5.6]` | `[4, 1.7, -3]` | 44 | `dia`, `tarde` ou `noite` |
+| o portão, por fora | `[0, -4.4, 50]` | `[0, -2.2, 32]` | 44 | `dia` ou `tarde` |
+| a cidade vista do mirante | `[0, -20.84, 172.5]` | `[0, -14.4, 72.5]` | 36 | `dia`, `tarde` ou `sombrio` |
+| o monte, a rocha | `[73.5, -20.7, 157.2]` | `[73.6, -19.5, 144.6]` | 44 | `tarde` ou `noite` |
+| o monte, a cidade ao fundo | `[75.8, -20.84, 157.4]` | `[33.6, -13.6, 66.6]` | 40 | `dia` ou `tarde` |
+
+A coluna de fogo é `vale.colunaDeFogo.forca` e a luz da visão, `vale.luzDaVisao.forca` (0 a 1; nascem em 0).
+
+**`deserto`** — a trilha em (0, 0, 0), a rocha da oração em (-34; 1,4; 26) e o acampamento do vale do rio em (230, 0, 0).
+Lugares: `trilha`, `trilhaEsquerda`, `trilhaDireita`, `ramal`, `rocha`, `altoDaRocha`, `acampamento`, `tendaDoPai`,
+`fogueira`, `margem`, `rio`, `mar`. As câmeras sugeridas estão no alto de `lib/vales/deserto.js`. A resposta de Deus é
+`vale.fachoDaResposta.forca` (0 a 1); o fogo do acampamento, `vale.fogueira`, acende sozinho na `noite`.
 
 ### 5.3 Um mundo novo, com o kit de peças
 

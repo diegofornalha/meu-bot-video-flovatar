@@ -220,6 +220,41 @@ test('pecas3d: o kit monta sem navegador; superfícies, formas e peças sem núm
   assert.ok(emendados > 30);
 });
 
+test('pecas3d: as peças do deserto e do acampamento (acácia, tenda listrada com estais, fogueira, trouxa, rolo, água) e a malha de chão com dois lugares finos', async () => {
+  const K = await import('../video-flovatar/lib/pecas3d.js'), { THREE } = await import('../video-flovatar/lib/fundo3d.js');
+  const caixaDe = g => { g.computeBoundingBox(); return [g.boundingBox.min, g.boundingBox.max].map(v => v.toArray().map(x => +x.toFixed(2))); };
+  const acacia = K.acaciaGeo(3, 4.5), lisa = K.tendaGeo(), listrada = K.tendaGeo({ listras: 2, cordas: true });
+  const formas = { tronco: acacia.tronco, copa: acacia.copa, tenda: lisa, listrada, fogueira: K.fogueiraGeo(1), trouxa: K.trouxaGeo(1), rolo: K.roloGeo() };
+  for (const [nome, g] of Object.entries(formas)) { const p = g.attributes.position; assert.ok(p.count > 20, nome); assert.ok(p.array.every(Number.isFinite), `${nome}: posição com número quebrado`); assert.ok(g.attributes.normal && g.attributes.uv && g.attributes.color, `${nome}: sem normal, uv ou cor`); }
+  assert.deepEqual(K.acaciaGeo(3, 4.5).copa.attributes.position.array, acacia.copa.attributes.position.array, 'a mesma semente dá a mesma árvore');
+  const [c0, c1] = caixaDe(acacia.copa), [t0, t1] = caixaDe(acacia.tronco);
+  assert.ok(c1[1] - c0[1] < 1.2 && c1[0] - c0[0] > 4.5 && c0[1] > 3.2 && c1[1] < 4.8, 'a copa da acácia é chata e larga, no alto');
+  assert.ok(t0[1] < 0 && t1[1] > 3.5 && t1[1] < c1[1], 'o tronco nasce abaixo do chão e os galhos entram na copa');
+  // a tenda sem opções é a de sempre; listrada tem duas cores de pano; os estais passam das pontas e as estacas entram no chão
+  assert.deepEqual(caixaDe(lisa), [[-1.66, -0, -1.8], [1.66, 2.35, 1.82]]); assert.equal(lisa.attributes.position.count, 489);
+  const [l0, l1] = caixaDe(listrada); assert.ok(l1[2] > 3.4 && l0[2] < -3.4 && l0[1] < 0 && l0[1] > -0.15 && l1[1] === 2.35);
+  const tons = g => new Set(Array.from({ length: g.attributes.color.count }, (_, i) => g.attributes.color.getX(i).toFixed(2)));
+  assert.ok(tons(K.tendaGeo({ listras: 2 })).size > tons(lisa).size, 'a faixa escura do pano listrado');
+  const [f0, f1] = caixaDe(formas.fogueira), [x0, x1] = caixaDe(formas.trouxa), [r0, r1] = caixaDe(formas.rolo);
+  assert.ok(f1[0] - f0[0] > 1.2 && f1[0] - f0[0] < 1.6 && f1[1] < 0.3, 'a fogueira apagada: uma roda baixa de 1,3 m');
+  assert.ok(x0[1] === 0 && x1[1] > 0.4 && x1[1] < 0.6 && x1[0] - x0[0] > 0.45 && x1[0] - x0[0] < 0.65, 'a trouxa assenta no chão');
+  assert.ok(Math.abs(r1[0] - r0[0] - 0.9) < 0.01 && r0[1] > -0.02 && r1[1] < 0.3, 'o rolo deitado ao longo de x');
+  // a água: plana, na altura pedida, e corre com o tempo do vídeo (o mesmo t, a mesma onda)
+  const g = new THREE.Group(), rio = K.agua(g, 10, -2, 5, { larg: 40, comp: 300, onda: 5 }); rio.updateMatrixWorld(true);
+  const cx = new THREE.Box3().setFromObject(rio); assert.deepEqual([cx.min.x, cx.max.x, cx.min.z, cx.max.z], [-10, 30, -145, 155]); assert.ok(Math.abs(cx.min.y + 2) < 1e-9 && Math.abs(cx.max.y + 2) < 1e-9);
+  assert.equal(rio.parent, g); assert.deepEqual(rio.material.normalMap.repeat.toArray(), [8, 60]);
+  rio.userData.corre(2); const a = rio.material.normalMap.offset.toArray(); rio.userData.corre(5); assert.notDeepEqual(rio.material.normalMap.offset.toArray(), a); rio.userData.corre(2); assert.deepEqual(rio.material.normalMap.offset.toArray(), a);
+  // as linhas: juntas nos trechos finos, afastadas longe deles, sempre crescentes e de ponta a ponta
+  const xs = K.linhas(-500, 600, [[-40, 20], [210, 260]], { passo: 0.7, largo: 14 }), passos = xs.slice(1).map((x, i) => x - xs[i]);
+  assert.equal(xs[0], -500); assert.equal(xs.at(-1), 600); assert.ok(passos.every(p => p > 0.34 && p < 21.01), 'crescentes, sem linha colada nem buraco');
+  const passoEm = x => { const i = xs.findIndex(v => v > x); return xs[i] - xs[i - 1]; };
+  assert.ok(passoEm(0) < 0.71 && passoEm(235) < 0.71 && passoEm(115) > 5 && passoEm(-400) > 13.9);
+  assert.deepEqual(K.linhas(0, 10, [], { passo: 2.5 }), [0, 2.5, 5, 7.5, 10]); assert.deepEqual(K.linhas(0, 8.5, [], { passo: 2.5 }), [0, 2.5, 5, 8.5], "a última linha não fica colada na ponta");
+  const chao = K.chao(g, { xs, zs: K.linhas(-30, 30, [[-5, 5]]), altura: (x, z) => x / 100, solo: (x, z, h) => ({ terra: 1, tom: [1, 1, 1] }) }), p = chao.geometry.attributes.position; chao.geometry.computeBoundingBox();
+  assert.equal(p.count, xs.length * K.linhas(-30, 30, [[-5, 5]]).length); assert.deepEqual([chao.geometry.boundingBox.min.x, chao.geometry.boundingBox.max.x, chao.geometry.boundingBox.min.z, chao.geometry.boundingBox.max.z], [-500, 600, -30, 30]);
+  assert.ok(Math.abs(chao.geometry.boundingBox.max.y - 6) < 1e-6 && chao.geometry.attributes.normal.getY(0) > 0.99, 'a malha segue a altura e olha para cima');
+});
+
 test('mundo palacio: monta sem navegador, sempre igual; o chão, os lugares, os cinco ambientes e as luzes', async () => {
   const { Mundo } = await import('../video-flovatar/lib/fundo3d.js');
   const { default: palacio, altura } = await import('../video-flovatar/lib/vales/palacio.js');
@@ -241,6 +276,19 @@ test('mundo palacio: monta sem navegador, sempre igual; o chão, os lugares, os 
   assert.ok(a.fachos.filter(f => f.raio).every(f => f.u.forca.value === 0) && a.fachos.some(f => !f.raio && f.u.forca.value > 0), 'somem os fachos do sol, entram os do luar');
   b.ambiente('tochas'); quadro(b, 2); assert.deepEqual(b.luzDeSombra.position.toArray(), noite); assert.equal(b.luzDeSombra.intensity, a.luzDeSombra.intensity);
 });
+
+for (const [nome, ambs, luzes, chao] of [['jerusalem', ['dia', 'tarde', 'noite', 'sombrio', 'casa', 'lamparina'], ['colunaDeFogo', 'luzDaVisao'], ['largo', 'casa', 'mirante', 'monte']], ['deserto', ['aurora', 'dia', 'tarde', 'noite'], ['fachoDaResposta'], ['trilha', 'rocha', 'acampamento']]])
+  test(`mundo ${nome}: monta sem navegador, sempre igual; os lugares no chão, os ambientes e a luz que a cena acende`, async () => {
+    const { Mundo } = await import('../video-flovatar/lib/fundo3d.js');
+    const { default: faz, altura } = await import(`../video-flovatar/lib/vales/${nome}.js`);
+    const a = new Mundo('a'), b = new Mundo('b'), la = faz(a), lb = faz(b);
+    assert.deepEqual(la, lb); assert.deepEqual(a.contagem, b.contagem); assert.deepEqual(Object.keys(a.ambientes), ambs);
+    for (const k of Object.keys(la)) assert.ok(la[k].length === 3 && la[k].every(Number.isFinite), `o lugar ${k}`);
+    for (const k of chao) assert.ok(Math.abs(la[k][1] - altura(la[k][0], la[k][2])) < 0.05, `o lugar ${k} fica no chão`);
+    for (const amb of ambs) { assert.match(a.ambiente(amb), /^#[0-9a-f]{6}$/); quadro(a, 1); }
+    const soma = () => a.luzes.reduce((n, l) => n + l.luz.intensity, 0); a.ambiente(ambs[1]); quadro(a, 1);
+    for (const l of luzes) { const antes = soma(); assert.equal(a[l].forca, 0, `${l} nasce apagada`); a[l].forca = 1; quadro(a, 1); assert.ok(soma() > antes, `${l} acende`); a[l].forca = 0; quadro(a, 1); }
+  });
 
 test('mundo ruinas: monta sem navegador, sempre igual; o altar, as 24 placas, as armas e os quatro ambientes', async () => {
   const { Mundo } = await import('../video-flovatar/lib/fundo3d.js');

@@ -3,6 +3,14 @@
 Uma seção por versão, a mais nova em cima, em linguagem de quem usa. A versão de cima é a `versao` do módulo no
 `modulos.json` (o `ferramentas/checar.sh` confere).
 
+## 0.10.0
+
+- **Dois mundos 3D novos, os de Leí (1 Néfi 1 e 2)**: `jerusalem` (a casa por dentro, o largo, o portão, a cidade vista de
+  fora e o monte, com a coluna de fogo que a cena acende) e `deserto` (a trilha, a rocha onde Néfi ora, com a luz da
+  resposta, e o acampamento no vale do rio).
+- **Peças novas no kit**: casa de teto plano, muralha, torre, portão, cama, baú, lamparina, acácia, tenda listrada,
+  fogueira, trouxa e água.
+
 ## 0.9.0
 
 - **Luz dramática nos momentos fortes**: `dramatico(preset)` faz a versão escura de qualquer ambiente, e a cena mistura

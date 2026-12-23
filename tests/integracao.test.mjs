@@ -83,7 +83,7 @@ const noMundo = (nome, a, b) => s => [
   ["vale.ambiente('manha', 'dia', ", `vale.ambiente('${b}', '${a}', `],
 ].reduce((x, [de, para]) => troca(de, para)(x), s);
 
-for (const [nome, a, b] of [['palacio', 'salao', 'tochas'], ['ruinas', 'tarde', 'crepusculo']])
+for (const [nome, a, b] of [['palacio', 'salao', 'tochas'], ['ruinas', 'tarde', 'crepusculo'], ['jerusalem', 'dia', 'noite'], ['deserto', 'dia', 'noite']])
   test(`mundo ${nome}: o modelo 3D pisando nele passa na auditoria e vira folha (o montar leva o kit de peças)`, opts, () => {
     const c = cena3d(`mundo-${nome}`, noMundo(nome, a, b), u => ({ ...u, vale3d: nome })), r = roda('audit.mjs', c, '--dur', '11');
     assert.equal(r.status, 0, r.stdout + r.stderr); assert.match(r.stdout, /^OK: 2 cenas/m);
