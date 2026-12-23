@@ -110,8 +110,8 @@
    "producao": {
     "etapa": "construindo",
     "porcento": 25,
-    "nota": "chat do app: construtor reaberto",
-    "em": "2026-12-23T04:56:27.095Z",
+    "nota": "chat do app: construtor retomado",
+    "em": "2026-12-23T05:11:38.774Z",
     "marcada": true,
     "tempos": {
      "inicio": "2026-12-23T04:27:10.864Z",
@@ -787,5 +787,5 @@
  },
  "anteriores": [],
  "fonte": "copia",
- "geradoEm": "2026-12-23T05:08:12.658Z"
+ "geradoEm": "2026-12-23T05:11:38.867Z"
 }
