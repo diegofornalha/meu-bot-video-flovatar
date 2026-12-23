@@ -3,6 +3,16 @@
 Uma seção por versão, a mais nova em cima, em linguagem de quem usa. A versão de cima é a `versao` do módulo no
 `modulos.json` (o `ferramentas/checar.sh` confere).
 
+## 0.9.0
+
+- **Luz dramática nos momentos fortes**: `dramatico(preset)` faz a versão escura de qualquer ambiente, e a cena mistura
+  uma na outra com o tempo (`mundo.ambiente('tarde', DRAMA, k)`).
+- **Destaque numa peça**: `mundo.destaque(x, y, z)` põe a luz e o facho em cima do objeto da frase, num controle só
+  (`.forca`, de 0 a 1).
+- **Número ou palavra no próprio cenário**: `mundo.marcador('24', x, y, z)`, gravado na pedra ou pintado na parede.
+- **Voo de câmera**: `trilha([...])` leva a câmera por vários pontos do mundo, sem quina.
+- O guia do construtor e do revisor passa a falar do mundo 3D. Cena que não usa as novidades sai igual à da 0.8.0.
+
 ## 0.8.0
 
 - **Mundo 3D de verdade atrás e em volta dos personagens.** A cena pode ter um mundo 3D como fundo (`await mundo3d(nome)`

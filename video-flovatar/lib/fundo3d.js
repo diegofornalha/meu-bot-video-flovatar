@@ -293,6 +293,40 @@ AMB.estrelada = { tom: '#ffffff', ceu: 1, sol: '#9db4f0', forca: 0.55, amb: 0.55
 const _a = new THREE.Color(), _b = new THREE.Color();
 /** Mistura duas cores #hex (k de 0 a 1) e devolve #hex. */
 export const misturaCor = (a, b, k) => '#' + _a.set(a).lerp(_b.set(b), clamp(k)).getHexString();
+/** A versão dramática de um ambiente (preset, não o nome): céu, sombras e fundo escuros; o sol baixa menos que eles. O rosto
+ *  dos personagens escurece pouco (`luz`). forca = quanto (0 = igual, 1 = tudo). Crie uma vez, antes das cenas, e misture:
+ *  vale.ambiente('tarde', DRAMA, k). O preset original não muda. */
+export function dramatico(preset, forca = 1) {
+  const k = clamp(forca), p = { ...preset }, escuro = (cor, alvo, q) => misturaCor(cor, alvo, q * k);
+  if (k) p.dens = lerp(p.dens ?? 0.0014, Math.max(0.011, p.dens ?? 0), k);      // a névoa escura engole o que está longe
+  return Object.assign(p, { ceu: p.ceu * (1 - 0.62 * k), amb: p.amb * (1 - 0.66 * k), forca: p.forca * (1 - 0.6 * k), fog: escuro(p.fog, '#171a2c', 0.8), tom: escuro(p.tom, '#7d84b4', 0.45),
+    top: escuro(p.top, '#0b0e20', 0.7), hor: escuro(p.hor, '#1d1c30', 0.7), luz: escuro(p.luz, '#8f8fb4', 0.4) });
+}
+/** Voo de câmera por vários pontos: trilha([{ t, de, para, fov }, …]) devolve t => { de, para, fov }. Passa por cada ponto no
+ *  tempo dele, sem quina, parte e chega devagar; antes do primeiro e depois do último fica parada. */
+export function trilha(chaves) {
+  if (!Array.isArray(chaves) || chaves.length < 2) throw new Error('trilha: são precisos 2 pontos ou mais');
+  const P = chaves.map(c => ({ t: c.t, v: [...c.de, ...c.para, c.fov ?? 40] })), n = P.length;
+  P.forEach((p, i) => { if (p.v.length !== 7 || ![p.t, ...p.v].every(Number.isFinite)) throw new Error(`trilha: o ponto ${i} precisa de t, de e para ([x, y, z])`); if (i && !(p.t > P[i - 1].t)) throw new Error(`trilha: o ponto ${i} tem de vir depois do anterior no tempo`); });
+  const vel = P.map((p, i) => p.v.map((_, j) => i === 0 || i === n - 1 ? 0 : (P[i + 1].v[j] - P[i - 1].v[j]) / (P[i + 1].t - P[i - 1].t)));
+  return t => {
+    let i = 0; while (i < n - 2 && t >= P[i + 1].t) i++;
+    const A = P[i], B = P[i + 1], h = B.t - A.t, u = clamp((t - A.t) / h), u2 = u * u, u3 = u2 * u;
+    const v = A.v.map((a, j) => (2 * u3 - 3 * u2 + 1) * a + (u3 - 2 * u2 + u) * h * vel[i][j] + (3 * u2 - 2 * u3) * B.v[j] + (u3 - u2) * h * vel[i + 1][j]);
+    return { de: v.slice(0, 3), para: v.slice(3, 6), fov: v[6] };
+  };
+}
+/** A textura de um marcador: letra Staatliches (o carregar() do flov.js já a trouxe). No Node, sem página, sai vazia. */
+function texMarcador(texto, estilo, cor) {
+  if (typeof document === 'undefined') return { map: tex(new Uint8Array(4), 1, 1, true, false), prop: Math.max(0.5, texto.length * 0.45) };
+  const cv = document.createElement('canvas'), g = cv.getContext('2d'), F = 360, fonte = `${F}px Staatliches`; g.font = fonte;
+  cv.width = Math.ceil(g.measureText(texto).width) + 40; cv.height = 400; g.font = fonte; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  const x = cv.width / 2, y = 330, letra = (c, dx, dy) => { g.fillStyle = c; g.fillText(texto, x + dx, y + dy); };
+  if (estilo === 'gravado') { letra('rgba(255,244,220,.75)', 5, 7); letra(cor, 0, 0); }
+  else letra(cor, 0, 0);
+  const map = new THREE.CanvasTexture(cv); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8;
+  return { map, prop: cv.width / cv.height };
+}
 /** O tremor do fogo no tempo t (de -1 a 1), sempre o mesmo para o mesmo t e a mesma fase. */
 export const tremeluz = (t, fase = 0) => 0.5 * Math.sin(t * 9.1 + fase * 2) + 0.32 * Math.sin(t * 14.7 + fase * 5) + 0.18 * Math.sin(t * 23.3 + fase * 11);
 
@@ -629,6 +663,22 @@ export class Mundo {
     const malha = new THREE.Mesh(new THREE.CylinderGeometry(larg0 / 2, larg / 2, L, 40, 1, true), matFacho(u));
     malha.position.copy(A).add(B).multiplyScalar(0.5); malha.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), A.clone().sub(B).normalize());
     malha.forca = forca; malha.renderOrder = 4; malha.frustumCulled = false; pai.add(malha); this.fachos.push({ malha, u, raio }); this._ganchoDasLuzes(); return malha;
+  }
+  /** Destaque numa peça em (x, y, z): uma luz perto dela e um facho que desce do alto, os dois num controle só: d.forca, de 0
+   *  (apagado, como nasce) a 1. Para a peça saltar, escureça o resto com vale.ambiente(a, dramatico(preset), k). Crie antes
+   *  das cenas: gasta uma luz do mundo. luz = a força da luz; larg = a largura do facho na peça; de = de onde ele desce. */
+  destaque(x, y, z, { cor = '#ffe8c0', luz = 5, alcance = 6, larg = 1.6, facho = 0.8, de = [x - 3, y + 14, z + 1] } = {}) {
+    const l = this.luz(x + 0.3, y + 1.1, z + 0.9, { cor, forca: 0, alcance, fogo: false }), f = this.facho3d(de, [x, y, z], { larg, cor, forca: 0, raio: false }); let forca = 0;
+    return { luz: l, facho: f, get forca() { return forca; }, set forca(k) { forca = clamp(k); l.userData.forca = luz * forca; f.forca = facho * forca; } };
+  }
+  /** Um número ou uma palavra curta no próprio mundo: marcador('24', x, y, z, { alt, giro, estilo }). (x, y, z) = o centro, na
+   *  face da pedra ou da parede; alt = a altura da letra em metros; giro = para onde ela olha (radianos; 0 = para +z). Estilo
+   *  'gravado' (pedra) ou 'pintado' (parede, madeira). Recebe luz e sombra; m.material.opacity o faz surgir. Devolve a malha. */
+  marcador(texto, x, y, z, { alt = 0.5, giro = 0, estilo = 'gravado', cor = estilo === 'gravado' ? '#2a2018' : '#7a2418' } = {}) {
+    if (!['gravado', 'pintado'].includes(estilo)) throw new Error(`marcador: estilo "${estilo}" não existe (há: gravado, pintado)`);
+    const { map, prop } = texMarcador(String(texto), estilo, cor), h = alt / 0.65;      // a letra ocupa 65% da altura da textura
+    const o = new THREE.Mesh(new THREE.PlaneGeometry(h * prop, h), new THREE.MeshStandardMaterial({ map, transparent: true, depthWrite: false, roughness: 0.95, metalness: 0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+    o.position.set(x, y, z).add(new THREE.Vector3(0, 0, 0.004).applyAxisAngle(new THREE.Vector3(0, 1, 0), giro)); o.rotation.y = giro; o.receiveShadow = true; o.renderOrder = 2; this.scene.add(o); return o;
   }
   /** O foco do filme: distância em metros (null = no personagem mais perto) e quanto o fundo desfoca (0 = nada, 0,3 = o de sempre). */
   foco(distancia = null, desfoque = 0.3) { this.focoFixo = distancia; this.desfoque = desfoque; return this; }

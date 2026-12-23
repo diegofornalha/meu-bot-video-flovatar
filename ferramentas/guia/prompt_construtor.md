@@ -20,6 +20,8 @@ FAÇA:
    tela) e o evento de cada palavra-chave.
 2. Escolha o elenco e as peças (`node video-flovatar/tools/montar.mjs --lista`). Personagem ou cor nova só desta
    história vai em `fichas` e `derivadas` do `usa.json`; peça nova é um arquivo novo em `video-flovatar/pecas/`.
+   Se o capítulo tem mundo 3D pronto, ele é o fundo (`modelo/main-3d.js`; brief, "Mundo 3D"): escolha os 2 ou 3
+   momentos de luz dramática e destaque, e diga no relatório quais são.
 3. Escreva o `main.js`. Gancho no quadro zero (gente em tamanho cheio e legenda), respiro em plano parado, cartão
    final com "A SEGUIR: <o capítulo seguinte>".
 4. Rode a conferência do brief, na ordem: auditoria até `OK:`, `conferir.py` até "tudo certo", a folha de fotos com
