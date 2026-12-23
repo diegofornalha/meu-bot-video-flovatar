@@ -3,6 +3,13 @@
 Uma seção por versão, a mais nova em cima, em linguagem de quem usa. A versão de cima é a `versao` do módulo no
 `modulos.json` (o `ferramentas/checar.sh` confere).
 
+## 0.18.1
+
+- **O painel acompanha as pastas sozinho**: `node ferramentas/vigia.mjs` fica olhando a série e publica o andamento quando
+  algo muda (um texto gerado, um mp3 novo, um vídeo entregue, uma aprovação). Pasta vazia, painel vazio.
+- **Áudio verde só depois de ouvido**: vídeo em produção não conta mais o áudio como aprovado; ele espera você ouvir e
+  aprovar como os outros.
+
 ## 0.18.0
 
 - **Um por vez, com o botão Gerar**: em "história por história", o texto que ainda não está na pasta tem o botão **Gerar**. Ele

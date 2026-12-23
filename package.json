@@ -7,7 +7,7 @@
   "type": "module",
   "engines": { "node": ">=20" },
   "scripts": {
-    "test": "node --test tests/lib.test.mjs tests/tools.test.mjs tests/modulos.test.mjs tests/estudio.test.mjs tests/serie.test.mjs tests/rodada.test.mjs tests/serie-agora.test.mjs tests/tema.test.mjs ferramentas/olhar.test.mjs ferramentas/veredito.test.mjs ferramentas/medida.test.mjs ferramentas/maestro.test.mjs",
+    "test": "node --test tests/lib.test.mjs tests/tools.test.mjs tests/modulos.test.mjs tests/estudio.test.mjs tests/serie.test.mjs tests/rodada.test.mjs tests/serie-agora.test.mjs tests/tema.test.mjs ferramentas/olhar.test.mjs ferramentas/veredito.test.mjs ferramentas/medida.test.mjs ferramentas/maestro.test.mjs ferramentas/vigia.test.mjs",
     "test:integracao": "node --test tests/integracao.test.mjs",
     "checar": "sh ferramentas/checar.sh",
     "estudio": "node video-flovatar/server.mjs"
