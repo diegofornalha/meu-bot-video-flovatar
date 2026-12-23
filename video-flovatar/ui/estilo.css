@@ -36,7 +36,7 @@ h3 { margin: 12px 0 4px; font-size: 15px; } [hidden] { display: none; }
 .barra { display: block; width: 100%; height: 14px; border-radius: 7px; overflow: hidden; background: var(--leve); border: 1px solid var(--linha); margin: 4px 0 6px; }
 .barra .pronto { fill: var(--ok); } .barra .com-video { fill: var(--borda-campo); } .barra .andamento { fill: var(--ouro); }
 .vid.yt-publicado { box-shadow: inset 0 -4px 0 var(--link); } .vid.yt-programado { box-shadow: inset 0 -4px 0 var(--aviso); } .vid.yt-removido { box-shadow: inset 0 -4px 0 var(--erro); }
-.rodada-nova, .rodadas { border-top: 1px solid var(--linha); margin-top: 12px; padding-top: 4px; } .rodada-nova p { margin: 8px 0 4px; }
+.rodada-nova { border-top: 1px solid var(--linha); margin-top: 12px; padding-top: 4px; } .rodada-nova p { margin: 8px 0 4px; }
 .prod { border-top: 1px solid var(--linha); padding: 8px 0; } .prod-linha { font-size: 14px; }
 .prod progress { width: 100%; height: 12px; accent-color: var(--ok); margin: 4px 0 2px; }
 .caminho { margin-top: 2px; } .caminho b { color: var(--tinta); }
