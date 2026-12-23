@@ -3,6 +3,12 @@
 Uma seção por versão, a mais nova em cima, em linguagem de quem usa. A versão de cima é a `versao` do módulo no
 `modulos.json` (o `ferramentas/checar.sh` confere).
 
+## 0.15.0
+
+- **"Em produção" só com o mp3 pronto**: no quadro, um vídeo só recebe esse marcador (ou "mp3 pronto, na fila") quando
+  existe a narração do texto que vale agora. Sem ela, ele aparece como **"só roteiro pronto"**, mesmo que uma etapa já tenha
+  sido marcada ou que exista o mp3 de um texto antigo.
+
 ## 0.14.1
 
 - **Os dados das etapas chegam às outras máquinas**: a trava de privacidade confundia um título ("a passagem secreta") com

@@ -396,9 +396,9 @@ export function lerConteudo(dir, motor, rodada, itens) {
   const historias = [...new Set([...porAudio.keys(), ...emUso.keys(), ...novos.keys()])].sort((a, b) => a - b).map(n => {
     const i = porAudio.get(n), novo = novos.get(n), atual = emUso.get(n), e = estado[String(n).padStart(3, '0')], adotado = !!novo && novo.texto === atual?.texto;
     const texto = !novo ? 'falta' : adotado || (e?.aprovado && e.md5 === md5(novo.texto)) ? 'aprovado' : 'aprovar';
-    const feito = i?.estado === 'pronto' || i?.estado === 'com-video' ? 'pronto' : i?.estado === 'andamento' ? 'andamento' : null;
-    const marca = audios[vDe(n)], mp3 = i && marca ? audioDe(motor, n) : null;
     const doTexto = !!i && (!novo || adotado);   // a narração que existe é a do texto que vale agora
+    const feito = i?.estado === 'pronto' || i?.estado === 'com-video' ? 'pronto' : i?.estado === 'andamento' && doTexto ? 'andamento' : null;   // sem o mp3 do texto atual, não está em produção
+    const marca = audios[vDe(n)], mp3 = i && marca ? audioDe(motor, n) : null;
     const audio = feito || (doTexto && mp3 && marca.md5 === md5(fs.readFileSync(mp3))) ? 'aprovado' : doTexto ? 'aprovar' : texto === 'aprovado' ? 'narrar' : i ? 'antigo' : 'falta';
     const video = feito || (audio === 'aprovado' ? 'falta' : 'espera');
     // o nome só vai aqui quando a história ainda não tem narração: nas outras ele já está em `itens`

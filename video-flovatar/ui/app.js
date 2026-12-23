@@ -77,7 +77,7 @@ $('#criar').addEventListener('click', async () => {
 });
 
 // ——— o andamento da série (a cada 30 s; só o botão "Começar nova rodada" muda alguma coisa) ———
-const ESTADOS = { pronto: 'pronto', andamento: 'em andamento', 'com-video': 'feito antes do registro', fila: 'na fila' };
+const ESTADOS = { pronto: 'pronto', andamento: 'em produção', 'com-video': 'feito antes do registro', fila: 'mp3 pronto, na fila', roteiro: 'só roteiro pronto' };
 const ETAPAS_P = { planos: 'planos', construindo: 'construindo', auditoria: 'auditoria', render: 'render', conferencias: 'conferências', correcao: 'correção', revisao: 'revisão', aprovado: 'aprovado' };
 const haQuanto = iso => { const m = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 60000)); return m < 60 ? `há ${m} min` : m < 2880 ? `há ${Math.round(m / 60)} h` : `há ${Math.round(m / 1440)} dias`; };
 const quando = iso => new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
@@ -176,24 +176,29 @@ async function atualizarSerie(agora = false) {
   const det = (k, resumo, ...corpo) => { const d = el('details', { open: aberto.has(k) }, el('summary', {}, resumo), ...corpo); d.dataset.k = k; return d; };
   const num = (n, rot, cls) => el('div', { class: `num ${cls}` }, el('b', {}, n), el('span', {}, rot));
   const quadros = itens => el('div', { class: 'grade' }, itens.map(i => el('span', { class: `vid ${i.estado}${i.youtube ? ` yt-${i.youtube.estado}` : ''}`, title: `${i.video} · áudio ${i.audio} ${i.slug} · ${ESTADOS[i.estado]}${i.titulo ? ` · ${i.titulo}` : ''}${i.historia ? ` · ${i.historia}` : ''}${i.youtube ? ` · YouTube: ${i.youtube.estado} ${quando(i.youtube.quando)}${i.youtube.historico?.length ? ` (antes: ${i.youtube.historico.map(h => `${h.estado} ${quando(h.quando)}`).join('; ')})` : ''}` : ''}` }, i.video.slice(1))));
-  const grade = quadros(s.itens), vazia = r.total === 0, proxAudio = rd.proximoAudio ?? null;
+  // em produção (ou na fila) só com o mp3 do texto atual; sem ele, o vídeo aparece como "só roteiro pronto", mesmo que alguém já tenha marcado uma etapa
+  const semMp3 = new Set((s.conteudo?.historias || []).filter(h => ['narrar', 'antigo', 'falta'].includes(h.etapas.audio)).map(h => h.video));
+  const itens = s.itens.map(i => semMp3.has(i.video) && (i.estado === 'andamento' || i.estado === 'fila') ? { ...i, estado: 'roteiro' } : i)
+    .concat((s.conteudo?.historias || []).filter(h => h.slug).map(h => ({ video: h.video, audio: Number(h.video.slice(1)), slug: h.slug, estado: 'roteiro' })));
+  const quantos = e => itens.filter(i => i.estado === e).length;
+  const grade = quadros(itens), vazia = r.total === 0, proxAudio = rd.proximoAudio ?? null;
   const semAntigos = rd.numero > 1 && r.comVideo === 0;   // "feito antes do registro" é coisa da rodada 1: nas seguintes só aparece se houver
-  const legenda = (todos = !semAntigos) => el('div', { class: 'legenda sutil' }, Object.entries(ESTADOS).filter(([k]) => todos || k !== 'com-video').map(([k, v]) => el('span', {}, el('span', { class: `vid ${k}` }, ' '), ` ${v}  `)), el('span', {}, el('span', { class: 'vid yt-publicado' }, ' '), ' publicado no YouTube  '), el('span', {}, el('span', { class: 'vid yt-programado' }, ' '), ' programado no YouTube  '), el('span', {}, el('span', { class: 'vid yt-removido' }, ' '), ' removido (programar de novo)'));
+  const legenda = (todos = !semAntigos, fechada = false) => el('div', { class: 'legenda sutil' }, Object.entries(ESTADOS).filter(([k]) => (todos || k !== 'com-video') && (k !== 'roteiro' || (s.conteudo && !fechada))).map(([k, v]) => el('span', {}, el('span', { class: `vid ${k}` }, ' '), ` ${v}  `)), el('span', {}, el('span', { class: 'vid yt-publicado' }, ' '), ' publicado no YouTube  '), el('span', {}, el('span', { class: 'vid yt-programado' }, ' '), ' programado no YouTube  '), el('span', {}, el('span', { class: 'vid yt-removido' }, ' '), ' removido (programar de novo)'));
   // as rodadas fechadas: o retrato guardado, com o YouTube de agora (a agenda delas continua saindo)
   const anteriores = (s.anteriores || []).slice().reverse().map(x => det(`rodada-${x.numero}`, `${s.nomes?.[x.numero] || `Rodada ${x.numero}`} · ${x.total} vídeos${x.inicio && x.fim ? ` · de ${dia(x.inicio)} a ${dia(x.fim)}` : ''} · no YouTube: ${x.youtube.publicados} publicados e ${x.youtube.programados} programados${x.youtube.ate ? `, agenda até ${quando(x.youtube.ate)}` : ''}`,
     x.youtube.proximo ? el('p', {}, `O próximo a sair é o ${x.youtube.proximo.video}, em ${quando(x.youtube.proximo.quando)}.`) : null,
     x.youtube.removidos.length ? el('p', { class: 'erro' }, `Removidos do canal, esperando data nova: ${x.youtube.removidos.join(', ')}`) : null,
-    quadros(x.itens), legenda(true),
+    quadros(x.itens), legenda(true, true),
     botaoApagar(x.numero)));
-  const andam = s.itens.filter(i => i.estado === 'andamento'), tp = r.tempos;
+  const andam = itens.filter(i => i.estado === 'andamento'), tp = r.tempos;
   // a barra: um SVG com um retângulo por estado (largura por atributo; a cor vem da classe no estilo.css)
   const NS = 'http://www.w3.org/2000/svg', barra = document.createElementNS(NS, 'svg'); let x = 0;
   barra.setAttribute('class', 'barra'); barra.setAttribute('viewBox', '0 0 1000 10'); barra.setAttribute('preserveAspectRatio', 'none'); barra.setAttribute('role', 'img'); barra.setAttribute('aria-label', `${r.feitos} de ${r.total} feitos`);
-  for (const [k, n] of [['pronto', r.prontos], ['com-video', r.comVideo], ['andamento', r.andamento]]) { const w = r.total ? (n / r.total) * 1000 : 0, q = document.createElementNS(NS, 'rect'); q.setAttribute('class', `parte ${k}`); q.setAttribute('x', x); q.setAttribute('y', 0); q.setAttribute('width', w); q.setAttribute('height', 10); barra.append(q); x += w; }
+  for (const [k, n] of [['pronto', r.prontos], ['com-video', r.comVideo], ['andamento', quantos('andamento')]]) { const w = r.total ? (n / r.total) * 1000 : 0, q = document.createElementNS(NS, 'rect'); q.setAttribute('class', `parte ${k}`); q.setAttribute('x', x); q.setAttribute('y', 0); q.setAttribute('width', w); q.setAttribute('height', 10); barra.append(q); x += w; }
   const rt = r.ritmo || {}, prev = rt.diasParaAcabar ? ` · no ritmo de ${String(rt.porDia).replace('.', ',')} por dia (${rt.ultimos7} na última semana), faltam uns ${rt.diasParaAcabar} dias` : '';
   // replaceChildren escreveria "null" na tela: os pedaços que não se aplicam saem antes
   $('#serie').replaceChildren(...[h, s.conteudo?.total ? etapasDoConteudo(s.conteudo, s.itens, det) : null,
-    el('div', { class: 'nums' }, num(r.prontos, 'prontos', 'pronto'), num(r.andamento, 'em andamento', 'andamento'), semAntigos ? null : num(r.comVideo, 'feitos antes do registro', 'com-video'), num(r.fila, 'na fila', 'fila'), num(r.total, 'áudios', '')),
+    el('div', { class: 'nums' }, num(r.prontos, 'prontos', 'pronto'), num(quantos('andamento'), 'em produção', 'andamento'), semAntigos ? null : num(r.comVideo, 'feitos antes do registro', 'com-video'), num(quantos('fila'), s.conteudo ? 'mp3 pronto, na fila' : 'na fila', 'fila'), s.conteudo ? num(quantos('roteiro'), 'só roteiro pronto', 'roteiro') : num(r.total, 'áudios', '')),
     el('div', { class: 'progresso' }, el('b', {}, `${String(r.porcento ?? 0).replace('.', ',')}%`), ` · ${r.feitos ?? 0} de ${r.total} vídeos feitos`), barra,
     // rodada aberta e ainda sem vídeo em produção: o tempo fica parado no zero e só corre a partir da primeira etapa marcada
     el('p', { class: 'sutil' }, r.inicio ? el('span', { class: 'decorrido' }, '') : rd.numero > 1 ? `0 dias, 00h00min00s · a contagem começa quando o primeiro vídeo entrar em produção${rd.inicio ? ` (rodada aberta em ${dia(rd.inicio)})` : ''}` : null, prev),
@@ -206,7 +211,7 @@ async function atualizarSerie(agora = false) {
     r.youtube && r.youtube.faltam !== undefined && !vazia ? el('div', { class: 'nums' }, num(r.youtube.total, 'postados no YouTube', 'pronto'), num(r.youtube.aProgramar.length, 'prontos para programar', 'andamento'), num(r.youtube.faltam, 'faltam programar ao todo', '')) : null,
     r.youtube && r.youtube.faltam !== undefined && !vazia ? el('p', {}, el('b', {}, r.youtube.faltam === 0 ? 'Não falta programar nenhum vídeo.' : `Faltam programar ${r.youtube.faltam} de ${r.total}`),
       r.youtube.faltam === 0 ? '' : r.youtube.aProgramar.length ? ` · já prontos, é só programar (${r.youtube.aProgramar.length}): ${r.youtube.aProgramar.join(', ')}` : ' · nenhum pronto esperando',
-      r.youtube.faltam > r.youtube.aProgramar.length ? ` · ainda em produção ou na fila: ${r.youtube.faltam - r.youtube.aProgramar.length}` : '') : null,
+      r.youtube.faltam > r.youtube.aProgramar.length ? ` · vídeos ainda por fazer: ${r.youtube.faltam - r.youtube.aProgramar.length}` : '') : null,
     r.youtube?.removidos.length ? el('p', { class: 'erro' }, `Removidos do canal, esperando data nova: ${r.youtube.removidos.join(', ')}. Próximos horários livres: ${r.youtube.livres.slice(0, r.youtube.removidos.length).map(quando).join(' · ')}`) : null,
     vazia ? null : el('p', {}, el('b', {}, `Último pronto: ${r.ultimoPronto || '—'}`), r.buracos.length ? ` · ainda faltam abaixo dele: ${r.buracos.join(', ')}` : ' · sem buracos abaixo dele'),
     vazia ? null : grade,
