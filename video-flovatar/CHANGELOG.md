@@ -3,6 +3,19 @@
 Uma seção por versão, a mais nova em cima, em linguagem de quem usa. A versão de cima é a `versao` do módulo no
 `modulos.json` (o `ferramentas/checar.sh` confere).
 
+## 0.22.0
+
+- **O Estúdio por perfil**: as etapas da página (os cartões, as colunas da tabela, os rótulos dos botões e os pedidos que
+  eles levam ao chat) saíram do código e viraram o `perfil.json`. Para os vídeos curtos nada muda na tela: as cinco
+  etapas, os botões e os pedidos são os mesmos.
+- **Pronto para os vídeos longos**: um repositório que usa este motor traz o perfil dele (só o que é diferente) e ganha a
+  mesma página. O motor já sabe ler a série dos longos: o capítulo dividido em **blocos de versículos** (todo versículo
+  em exatamente um bloco, em ordem; a divisão espera a sua aprovação), cada bloco como uma **parte** com texto, áudio e
+  vídeo, e duas etapas que são do capítulo: **juntar** as partes num vídeo só (`entregas/4-completos`) e **publicar** o
+  vídeo completo (a data no YouTube é dele, não de cada parte).
+- Pelo terminal: `serie.mjs blocos` mostra as divisões e o que está errado nelas; `serie.mjs blocos <capítulo> aprovado`
+  registra a sua aprovação; `serie.mjs postado <capítulo> "AAAA-MM-DD HH:MM"` marca a data do vídeo completo.
+
 ## 0.21.0
 
 - **O motor faz dois formatos de tela**: o vertical de sempre (1080 × 1920, o dos vídeos curtos) e o **horizontal**

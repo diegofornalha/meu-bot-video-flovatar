@@ -1,0 +1,115 @@
+{
+  "id": "curtos",
+  "titulo": "Estúdio Flovatar",
+  "marca": "· Curtos (vertical)",
+  "formato": "vertical",
+  "serie": "~/Desktop/vídeos/flovatar",
+  "nomeDaSerie": "da série do Flovatar (O Livro de Mórmon)",
+  "caminho": "Do tema ao vídeo",
+  "contagem": "vídeos feitos",
+  "completa": "Os {n} vídeos estão feitos e com data no YouTube.",
+  "youtube": "item",
+  "comandos": {
+    "serie": "node {dir}/motor/video-flovatar/serie.mjs",
+    "andamento": "sh {dir}/motor/ferramentas/andamento.sh",
+    "audioExterno": "python3 {dir}/motor/ferramentas/audio-externo.py",
+    "roteiros": "{dir}/motor/roteiros"
+  },
+  "etapas": [
+    {
+      "k": "tema",
+      "nome": "Tema",
+      "rotulo": "tema",
+      "motor": "fonte: o texto do capítulo",
+      "oque": "O capítulo vira o tema da história. Quem escolhe é você.",
+      "acoes": {
+        "criar": {
+          "botao": "Criar",
+          "title": "Leva ao chat o pedido de criar o tema do {video}, do texto completo do capítulo",
+          "frase": "O tema do {video} ainda não foi criado.",
+          "dica": "Ele sai do texto completo do capítulo: a conversa propõe três temas e você escolhe.",
+          "dobra": "Ver o pedido que foi para o chat",
+          "pedido": "Crie o tema do {video} {serie}: {nome}. O tema sai do texto completo do capítulo[[: {fonte}]]. Use a skill gerar-roteiros-virais para achar o motor dos Roteiros virais. No computador da série (pela ponte “Este computador”), rode node <motor dos Roteiros virais>/pedido.mjs {dir}/roteiros-virais {nnn} tema e entregue esse pedido a um ajudante: ele lê o capítulo inteiro e propõe três temas (título, forma, gancho e fecho). Me mostre os três e espere eu escolher. Grave as quatro linhas do tema escolhido em {dir}/roteiros-virais/notas/{nnn}.md e rode {cmd.andamento}. Não escreva o roteiro agora: o texto é o passo seguinte (o botão Gerar) e parte deste tema e do texto do capítulo."
+        },
+        "trocar": {
+          "botao": "trocar",
+          "title": "Leva ao chat o pedido de trocar o tema do {video}",
+          "frase": "O tema do {video} continua o mesmo até você escolher outro.",
+          "dica": "Ele sai do texto completo do capítulo: a conversa propõe três temas e você escolhe.",
+          "dobra": "Ver o pedido que foi para o chat",
+          "pedido": "Troque o tema do {video} {serie}: {nome}. O tema sai do texto completo do capítulo[[: {fonte}]].[[ O tema de agora é “{tema}”: proponha outros.]] Use a skill gerar-roteiros-virais para achar o motor dos Roteiros virais. No computador da série (pela ponte “Este computador”), rode node <motor dos Roteiros virais>/pedido.mjs {dir}/roteiros-virais {nnn} tema e entregue esse pedido a um ajudante: ele lê o capítulo inteiro e propõe três temas (título, forma, gancho e fecho). Me mostre os três e espere eu escolher. Grave as quatro linhas do tema escolhido em {dir}/roteiros-virais/notas/{nnn}.md e rode {cmd.andamento}. Não escreva o roteiro agora: o texto é o passo seguinte (o botão Gerar) e parte deste tema e do texto do capítulo. Se o texto deste vídeo já foi gerado, me avise que ele ficou com o tema antigo."
+        }
+      }
+    },
+    {
+      "k": "texto",
+      "nome": "Texto viral",
+      "rotulo": "texto",
+      "motor": "motor: Roteiros virais",
+      "oque": "O tema e o capítulo viram o texto. Gerar põe o texto na pasta.",
+      "pasta": "textos",
+      "abrir": "Abrir textos",
+      "acoes": {
+        "gerar": {
+          "botao": "Gerar",
+          "title": "Põe o texto do {video} na pasta dos textos",
+          "frase": "O texto do {video} ainda não foi gerado.",
+          "dica": "Na página dos Roteiros virais, o botão Gerar faz isso na hora.",
+          "dobra": "Ou envie o pedido no chat",
+          "pedido": "Gere o texto viral do {video} {serie}. Use a skill gerar-roteiros-virais (se estiver instalada). No computador da série (pela ponte “Este computador”), rode {cmd.serie} texto {video} (ele põe o roteiro em {pasta.textos}) e depois {cmd.andamento}, e me mostre a saída. Se o roteiro ainda não foi escrito, escreva antes pelo motor dos Roteiros virais (roteirista e revisor): ele parte do tema escolhido (a nota {dir}/roteiros-virais/notas/{nnn}.md) e do texto completo do capítulo[[ ({fonte})]]."
+        }
+      }
+    },
+    {
+      "k": "audio",
+      "nome": "Áudio",
+      "rotulo": "áudio",
+      "motor": "motor: pictory-mp3",
+      "oque": "O texto gerado vira mp3; você ouve e aprova.",
+      "pasta": "audios",
+      "abrir": "Abrir áudios",
+      "acoes": {
+        "gerar": {
+          "botao": "Gerar",
+          "title": "Leva ao chat o pedido de narrar o {video}",
+          "frase": "O mp3 do {video} ainda não foi gerado.",
+          "dica": "Quem narra é uma conversa do chat, com a skill da narração. Narrar gasta créditos do Pictory (uns 6 por história).",
+          "dobra": "Ver o pedido que foi para o chat",
+          "pedido": "Gere o mp3 (a narração) do {video} {serie}. Use a skill livro-de-mormon, da parte “Cortar em partes” em diante; ela segue a skill pictory-mp3 (voz Gustavo Barros, uma parte por vez, sem gerar vídeo no Pictory). No computador da série (pela ponte “Este computador”): o texto a narrar é o que foi gerado, {pasta.textos}/{nnn}_*.txt. Copie esse texto para o roteiro de mesmo número em {cmd.roteiros}/ antes de cortar e de montar. O mp3 final e os tempos saem em {pasta.audios}, por {cmd.audioExterno} {n} com as partes baixadas. Antes de começar, me diga quantos créditos do Pictory restam, e pare se não der para a história inteira. Não escreva texto novo e não comece o vídeo. No fim, rode {cmd.andamento} e me avise: eu ouço e aprovo o mp3 na página dos Roteiros virais."
+        },
+        "deNovo": {
+          "herda": "gerar",
+          "botao": "Gerar de novo",
+          "title": "O mp3 que existe é do texto antigo: leva ao chat o pedido de narrar o texto gerado do {video}",
+          "frase": "O mp3 do {video} é de um texto antigo: falta narrar o texto gerado."
+        }
+      }
+    },
+    {
+      "k": "video",
+      "nome": "Vídeo animado",
+      "rotulo": "vídeo",
+      "motor": "motor: Flovatar",
+      "oque": "O áudio aprovado vira animação.",
+      "pasta": "videos",
+      "abrir": "Abrir vídeos"
+    },
+    {
+      "k": "short",
+      "nome": "Short",
+      "rotulo": "short",
+      "motor": "motor: agendar-shorts",
+      "oque": "O vídeo pronto ganha data no YouTube.",
+      "acoes": {
+        "agendar": {
+          "botao": "Agendar",
+          "title": "Leva ao chat o pedido de agendar o Short do {video}",
+          "frase": "O Short do {video} ainda não tem data no YouTube.",
+          "dica": "Quem agenda é uma conversa do chat, com a skill agendar-shorts.",
+          "dobra": "Ver o pedido que foi para o chat",
+          "pedido": "Agende no YouTube o Short do {video} {serie}. Use a skill agendar-shorts. No computador da série (pela ponte “Este computador”): o mp4 está em {pasta.videos}; o próximo horário livre sai de {cmd.serie} postados. Antes de programar, me mostre o título, a descrição e a data. Depois da confirmação do YouTube Studio, marque com {cmd.serie} postado {video} \"AAAA-MM-DD HH:MM\" e rode {cmd.andamento}. Só este vídeo."
+        }
+      }
+    }
+  ]
+}

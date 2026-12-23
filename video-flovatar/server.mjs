@@ -10,7 +10,8 @@ import { criarEstudio, Cortado } from './estudio/estudio.mjs';
 import { argsDoAgente } from './estudio/prompts.mjs';
 import { catalogoCaminho } from './tools/comum.mjs';
 import { lista } from './tools/montar.mjs';
-import { SERIE_PADRAO, lerSerie, apagarRodada, gerarTexto, PASTAS, novaRodada, urlDaCopia } from './serie.mjs';
+import { lerSerie, apagarRodada, gerarTexto, PASTAS, novaRodada, urlDaCopia } from './serie.mjs';
+import { lerPerfil } from './perfil.mjs';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url)), UI = path.join(AQUI, 'ui');
 const PORTA = Number(process.env.PORTA || 8884);
@@ -124,9 +125,14 @@ const estado = () => ({ versao: VERSAO, dados: DADOS, entregas: E.ENTREGAS, cata
 // (serie/andamento.json, opção SERIE_URL ou a URL tirada do origem.json do módulo). Relido no máximo a cada 10 s (cópia: 30 s).
 // `agora` (o botão "Atualizar" da página) busca a cópia na hora, com um endereço novo para não cair na cópia guardada pelo caminho; no máximo 1 vez a cada 5 s.
 let serieCache = { em: 0, chave: null, valor: null };
-const origemRepo = () => { try { return JSON.parse(fs.readFileSync(path.join(AQUI, '..', 'origem.json'), 'utf8')).url; } catch { return null; } };
+// o origem.json é do módulo instalado (MODULO_DIR). O módulo dos vídeos longos roda este servidor de fora da pasta dele: por isso a pasta vem do ambiente
+const origemRepo = () => { try { return JSON.parse(fs.readFileSync(path.join(process.env.MODULO_DIR || path.join(AQUI, '..'), 'origem.json'), 'utf8')).url; } catch { return null; } };
+// O perfil (perfil.mjs) diz de que série esta página cuida: a dos vídeos curtos (a base) ou a de outro módulo (o perfil.json dele).
+// A página recebe o perfil junto com o andamento, com as pastas das entregas (as do motor: PASTAS).
+const pastaDaSerie = () => String(opcao('SERIE_DIR', lerPerfil().serie));
+const perfilDaPagina = () => { const { serie, ...p } = lerPerfil(); return { ...p, pastas: Object.fromEntries(Object.entries(PASTAS).map(([k, v]) => [k, v[0]])) }; };
 async function serie(agora = false) {
-  const dir = String(opcao('SERIE_DIR', SERIE_PADRAO)), url = String(opcao('SERIE_URL', '') || urlDaCopia(origemRepo()) || ''), chave = `${dir}|${url}`;
+  const dir = pastaDaSerie(), url = String(opcao('SERIE_URL', '') || urlDaCopia(origemRepo()) || ''), chave = `${dir}|${url}`;
   const local = lerSerie(dir);
   if (local.ok || !url) return local.ok ? local : { ...local, erro: `${local.erro}, e não sei a URL da cópia (opção SERIE_URL)` };
   if (serieCache.valor && serieCache.chave === chave && Date.now() - serieCache.em < (agora ? 5000 : 30000)) return serieCache.valor;
@@ -148,8 +154,8 @@ function publicarAndamento(dir, msg, feito) {
 }
 // O botão "Abrir a pasta" no computador da série: só as três pastas de PASTAS. Numa máquina que só vê a cópia, quem abre é o app.
 function abrirPasta(qual) {
-  if (!Object.hasOwn(PASTAS, String(qual))) throw Object.assign(new Error('diga qual pasta: textos, audios ou videos'), { status: 400 });
-  const d = PASTAS[qual].map(p => path.join(casa(String(opcao('SERIE_DIR', SERIE_PADRAO))), p)).find(p => fs.existsSync(p));
+  if (!Object.hasOwn(PASTAS, String(qual))) throw Object.assign(new Error(`diga qual pasta: ${Object.keys(PASTAS).join(', ')}`), { status: 400 });
+  const d = PASTAS[qual].map(p => path.join(casa(pastaDaSerie()), p)).find(p => fs.existsSync(p));
   if (!d) throw Object.assign(new Error('essa pasta não existe nesta máquina'), { status: 404 });
   const p = spawnSync(process.env.ABRIR_PASTA || (process.platform === 'darwin' ? 'open' : 'xdg-open'), [d], { timeout: 8000 });
   if (p.status !== 0) throw Object.assign(new Error('não consegui abrir a pasta nesta máquina'), { status: 500 });
@@ -157,7 +163,7 @@ function abrirPasta(qual) {
 }
 // Excluir por definitivo o registro de uma rodada fechada: como a rodada nova, só na máquina que tem a pasta da série.
 function rodadaApagar(numero) {
-  const dir = String(opcao('SERIE_DIR', SERIE_PADRAO));
+  const dir = pastaDaSerie();
   if (!lerSerie(dir).ok) throw Object.assign(new Error('Esta máquina só vê a cópia do andamento. A rodada se apaga no computador da série: sh ferramentas/rodada.sh apagar N'), { status: 409 });
   let r; try { r = apagarRodada(dir, numero); } catch (e) { throw Object.assign(e, { status: 400 }); }
   log(`rodada ${numero}: registro apagado`);
@@ -168,7 +174,7 @@ function rodadaApagar(numero) {
 // a cópia pelo ferramentas/andamento.sh do motor da série, se ele existe. Numa máquina que só vê a cópia, a página manda
 // o pedido para a caixa do chat do app (/__meu-bot/acao), e quem fecha é o computador da série.
 function rodadaNova(fecha) {
-  const dir = String(opcao('SERIE_DIR', SERIE_PADRAO));
+  const dir = pastaDaSerie();
   if (!lerSerie(dir).ok) throw Object.assign(new Error('Esta máquina só vê a cópia do andamento. A rodada nova começa no computador da série: sh ferramentas/rodada.sh nova'), { status: 409 });
   if (!Number.isInteger(fecha)) throw Object.assign(new Error('diga qual rodada fechar (fecha: o número da rodada atual)'), { status: 400 });
   const r = novaRodada(dir, { fecha }), { publicado, aviso } = publicarAndamento(dir, `rodada ${r.rodada.numero} da série: começa (a ${r.fechada.numero} fechou com ${r.fechada.total} vídeos)`, 'a rodada começou neste computador');
@@ -225,9 +231,9 @@ export const servidor = http.createServer(async (req, res) => {
   try {
     if (rota === '/api/saude') return json(res, 200, { ok: true, versao: VERSAO });
     if (rota === '/api/estado') return json(res, 200, estado());
-    if (rota === '/api/serie') return json(res, 200, { ...await serie(u.searchParams.get('agora') === '1'), nomes: lerNomes() });
+    if (rota === '/api/serie') return json(res, 200, { ...await serie(u.searchParams.get('agora') === '1'), nomes: lerNomes(), perfil: perfilDaPagina() });
     // Gerar o texto de um vídeo (só no computador da série; na cópia, a página manda o pedido para o chat)
-    if (rota === '/api/texto/gerar' && req.method === 'POST') { const b = await corpo(req); try { return json(res, 200, gerarTexto(String(opcao('SERIE_DIR', SERIE_PADRAO)), b?.video)); } catch (e) { return json(res, 409, { erro: e.message }); } }
+    if (rota === '/api/texto/gerar' && req.method === 'POST') { const b = await corpo(req); try { return json(res, 200, gerarTexto(pastaDaSerie(), b?.video)); } catch (e) { return json(res, 409, { erro: e.message }); } }
     if (rota === '/api/pasta' && req.method === 'POST') { const b = await corpo(req); try { return json(res, 200, abrirPasta(b?.qual)); } catch (e) { return erroHttp(res, e); } }
     if (rota === '/api/rodada/nome' && req.method === 'POST') { const b = await corpo(req); if (!Number.isInteger(b?.numero) || b.numero < 1 || typeof b.nome !== 'string') return json(res, 400, { erro: 'diga o número da rodada e o nome dela' }); return json(res, 200, { nomes: gravarNome(b.numero, b.nome) }); }
     if (rota === '/api/rodada/apagar' && req.method === 'POST') { const b = await corpo(req); try { const r = rodadaApagar(b?.numero); serieCache = { em: 0, chave: null, valor: null }; return json(res, 200, r); } catch (e) { return erroHttp(res, e); } }

@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { copiarLeitor } from '../tests/ajuda.mjs';
 import { CABECALHO, aprovadoPara, lerPedido, linhaCsv, pastaDaRodada } from './veredito.mjs';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
@@ -84,7 +85,7 @@ test('pronto.sh commit: recusa sem APROVADO do mp4 da pasta e escreve a rodada d
     // `open` de mentira: o teste não abre nada na tela de quem roda.
     fs.writeFileSync(path.join(bin, 'open'), '#!/bin/sh\nexit 0\n', { mode: 0o755 });
     for (const f of ['pronto.sh', 'veredito.mjs', 'olhar.mjs', 'olhar-core.mjs', 'onde.mjs']) fs.copyFileSync(path.join(AQUI, f), path.join(motor, 'ferramentas', f));
-    fs.copyFileSync(path.join(AQUI, '..', 'video-flovatar', 'serie.mjs'), path.join(motor, 'video-flovatar', 'serie.mjs'));
+    copiarLeitor(path.join(motor, 'video-flovatar'));
     const mp4 = path.join(videos, 'LDM', 'mosias', 'cap-30', 'mosias-30-teste.mp4');
     fs.writeFileSync(mp4, 'versão um');
     const env = { ...process.env, SERIE_DIR: videos, SERIE_CACHE: cache, PATH: `${bin}:${process.env.PATH}`, GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_SYSTEM: '/dev/null' };
