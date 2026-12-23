@@ -114,7 +114,7 @@ export default function palacio(m) {
   // —— o fundo do salão: o estrado, o trono, o pano liso atrás dele, os braseiros ——
   estrado(predio, 0, 0, -6.6, { larg: 4.6, prof: 2.8, alt: 0.4, degrau: 0.45 });
   trono(predio, 0, 0.43, -6.9); sombra(0, -6.85, 0.9, 0.8, 0.43);
-  pano(predio, 0, 4.05, -7.84, { larg: 3.0, alt: 3.1, cor: '#7c3a2a', dobras: 6 });
+  pano(predio, 0, 4.05, -7.84, { larg: 3.0, alt: 3.1, cor: '#6b5642', dobras: 6 });   // tecido cru, em tom de terra: fundo calmo para o rosto do rei, sem ler como estandarte
   for (const sx of [-1, 1]) pano(predio, sx * 4.5, 3.9, -7.84, { larg: 1.5, alt: 2.9, cor: '#b89a5c', dobras: 3, sem: 2 + sx });
   esteira(predio, 0, 0.43, -5.75, { larg: 1.7, comp: 0.95 });
   for (const sx of [-1, 1]) { m.braseiro(sx * 3.0, 0, -4.2, { pai: predio, forca: 13, alcance: 14 }); sombra(sx * 3.0, -4.2, 0.7); }
