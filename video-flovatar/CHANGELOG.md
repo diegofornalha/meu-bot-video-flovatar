@@ -3,6 +3,12 @@
 Uma seção por versão, a mais nova em cima, em linguagem de quem usa. A versão de cima é a `versao` do módulo no
 `modulos.json` (o `ferramentas/checar.sh` confere).
 
+## 0.22.1
+
+- Os scripts do módulo (ligar, desligar, testar) aceitam o nome e a porta de outro módulo que use este motor
+  (`MODULO_ID`, `MODULO_PORTA`): é assim que o módulo dos vídeos longos liga a página dele sem copiar nada daqui.
+- O teste do módulo diz o nome da página pelo perfil.
+
 ## 0.22.0
 
 - **O Estúdio por perfil**: as etapas da página (os cartões, as colunas da tabela, os rótulos dos botões e os pedidos que

@@ -2,6 +2,10 @@
 # Num fork, troque os dois aqui E no modulos.json.
 ID=video-flovatar
 PORTA=${PORTA_DE_TESTE:-8884}
+# Outro módulo que usa este motor (o dos vídeos longos) roda estes mesmos scripts com o nome e a porta dele: MODULO_ID e
+# MODULO_PORTA (e MODULO_DADOS, logo abaixo). O perfil dele fica em $MODULO_DIR/perfil.json, ao lado da pasta app/.
+if [ -n "${MODULO_ID:-}" ]; then ID=$MODULO_ID; fi
+if [ -n "${MODULO_PORTA:-}" ] && [ -z "${PORTA_DE_TESTE:-}" ]; then PORTA=$MODULO_PORTA; fi
 PRODUTO=${MODULO_PRODUTO:-meu-bot-video-flovatar}
 # Os dados (projetos, entregas, as regras aprendidas) ficam fora da pasta do módulo: desligar ou atualizar nunca apaga.
 DADOS=${MODULO_DADOS:-${MEU_BOT_VIDEO_DADOS:+$MEU_BOT_VIDEO_DADOS/flovatar}}
