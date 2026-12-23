@@ -518,26 +518,25 @@
  "conteudo": {
   "total": 30,
   "texto": {
-   "falta": 1,
-   "aprovado": 2,
-   "aprovar": 27
+   "aprovar": 28,
+   "aprovado": 2
   },
   "audio": {
-   "aprovado": 2,
-   "narrar": 1,
-   "antigo": 27
+   "antigo": 28,
+   "aprovado": 1,
+   "narrar": 1
   },
   "video": {
-   "andamento": 2,
-   "espera": 28
+   "espera": 29,
+   "andamento": 1
   },
   "historias": [
    {
     "video": "v001",
     "etapas": {
-     "texto": "falta",
-     "audio": "aprovado",
-     "video": "andamento"
+     "texto": "aprovar",
+     "audio": "antigo",
+     "video": "espera"
     }
    },
    {
@@ -788,5 +787,5 @@
  },
  "anteriores": [],
  "fonte": "copia",
- "geradoEm": "2026-12-23T04:48:50.090Z"
+ "geradoEm": "2026-12-23T04:55:16.669Z"
 }
