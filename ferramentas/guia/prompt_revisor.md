@@ -31,6 +31,7 @@ FAÇA, com execuções suas:
    tiras que ele listar (no chat do app, `mcp__imagem__ver_imagem` com até 6 caminhos por chamada; no terminal, Read).
    Passe a lista "O que se procura olhando" do brief plano a plano. Na dúvida sobre um instante, corte o quadro com
    o ffmpeg e olhe.
+   Com mundo 3D, olhe também a tira de cada voo de câmera e de cada momento de luz dramática (item 10 da lista).
 3. Fidelidade: os nomes próprios da legenda e das etiquetas batem com o capítulo? A cena mostra o que a frase diz,
    sem inventar o que o capítulo não tem? O cartão final anuncia o capítulo seguinte certo?
 4. Legenda e voz: em pelo menos cinco pontos espalhados (o começo, cada emenda de frase longa, o fim), a palavra

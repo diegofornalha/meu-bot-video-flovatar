@@ -115,6 +115,23 @@ Cada mundo traz a luz dele: os ambientes, o sol, as tochas. A cena escolhe o amb
 - **Mexer numa luz depois:** `luz.userData.forca`, `tocha.chama.userData.forca` (0 apaga a chama) e `facho.forca`.
 - Atrás de um rosto, o fundo mais calmo e mais escuro: no salão, o pano liso atrás do trono existe para isso.
 
+### 5.1.1 Os momentos fortes: luz dramática, destaque, marcador e voo
+
+`import { mundo3d, dramatico, trilha } from './fundo3d.js'`. Tudo o que segue é criado uma vez, ANTES das cenas; dentro
+da cena só se anima. O que uma cena mexe volta ao normal no começo de cada quadro (o mesmo `t` dá o mesmo quadro).
+
+- **Luz dramática:** `const DRAMA = dramatico(vale.ambientes.tarde)` (ou `AMB.tarde`, nos ambientes gerais) e, na cena,
+  `luz(vale.ambiente('tarde', DRAMA, k), 0.45)`. No máximo 2 ou 3 momentos por vídeo (gancho, virada, revelação): é o
+  contraste com o resto claro que dá o impacto.
+- **Destaque:** `const d = vale.destaque(x, y, z, { cor, luz, alcance, larg, facho, de })` e, na palavra, `d.forca = k`
+  (0 a 1; nasce em 0). Gasta uma das luzes do mundo.
+- **Marcador:** `const n = vale.marcador('24', x, y, z, { alt: 0.38, giro, estilo })`, com (x, y, z) na face da pedra ou
+  da parede; `estilo` `gravado` ou `pintado`; `n.material.opacity = k` o faz surgir. Um por cena, um número ou uma
+  palavra, acima da legenda, sem repetir uma etiqueta.
+- **Voo:** `const T = trilha([{ t, de, para, fov }, ...])` e `const p = T(t); vale.camera(p.de, p.para, p.fov)`. De 1 a
+  2 s, sem personagem em quadro ou com ele longe. Olhe a tira do voo: a câmera não atravessa parede, chão nem árvore.
+- **Número e peça no mesmo plano:** comece no marcador e feche na peça na palavra dela; sem isso o número rouba a cena.
+
 ### 5.2 Os mundos prontos
 
 | mundo (`"vale3d"`) | o que é | ambientes dele |

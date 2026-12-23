@@ -172,6 +172,22 @@ test('fundo3d: luz, tocha, braseiro, holofote e facho são função do tempo e d
   assert.ok(Math.abs(m.fachos[0].u.forca.value - 0.45) < 1e-9, 'a cena anima facho.forca; o preset entra por cima'); assert.ok(Math.abs(tocha.luz.intensity - 1.5 * (1 + 0.12 * tremeluz(0, m.luzes[1].fase))) < 1e-9);
 });
 
+test('fundo3d: dramatico escurece sem mexer no preset; destaque nasce apagado; trilha passa pelos pontos; marcador monta sem DOM', async () => {
+  const { Mundo, AMB, dramatico, trilha } = await import('../video-flovatar/lib/fundo3d.js');
+  const antes = JSON.stringify(AMB.tarde), d = dramatico(AMB.tarde);
+  assert.equal(JSON.stringify(AMB.tarde), antes); assert.ok(d.amb < AMB.tarde.amb && d.ceu < AMB.tarde.ceu); assert.equal(dramatico(AMB.tarde, 0).amb, AMB.tarde.amb);
+  const m = new Mundo('drama'); m.ambiente('tarde', d, 0.5);
+  const q = m.destaque(0, 1, -7); quadro(m, 1); assert.equal(q.luz.intensity, 0); assert.equal(m.fachos[0].u.forca.value, 0);
+  q.forca = 2; quadro(m, 1); assert.equal(q.forca, 1); assert.equal(q.luz.intensity, 5); assert.equal(m.fachos[0].u.forca.value, 0.8); quadro(m, 1); assert.equal(q.luz.intensity, 5, 'o mesmo t repete o quadro');
+  const ks = [{ t: 0, de: [0, 9, -30], para: [0, 1, 0], fov: 50 }, { t: 0.7, de: [0, 2, -20], para: [0, 1, 0] }, { t: 2, de: [3, 1.6, -9], para: [0, 1, -5], fov: 36 }], T = trilha(ks);
+  for (const k of ks) assert.deepEqual(T(k.t).de.map(v => +v.toFixed(6)), k.de);
+  assert.deepEqual(T(-1), T(0)); assert.deepEqual(T(9), T(2));
+  let velho = T(0).de; for (let t = 1 / 60; t < 2; t += 1 / 60) { const de = T(t).de; assert.ok(Math.hypot(...de.map((v, i) => v - velho[i])) < 0.6, 'sem salto'); velho = de; }
+  assert.throws(() => trilha([ks[0]]), /2 pontos/); assert.throws(() => trilha([ks[1], ks[0]]), /depois/);
+  const n = m.marcador('24', 0, 1, -6.5, { giro: Math.PI / 2 }); assert.ok(n.receiveShadow && n.material.transparent); assert.ok(Math.abs(n.position.x - 0.004) < 1e-9);
+  assert.throws(() => m.marcador('24', 0, 0, 0, { estilo: 'neon' }), /neon/);
+});
+
 test('pecas3d: o kit monta sem navegador; superfícies, formas e peças sem número quebrado', async () => {
   const K = await import('../video-flovatar/lib/pecas3d.js'), { THREE } = await import('../video-flovatar/lib/fundo3d.js');
   assert.deepEqual(Object.keys(K.superficiesDoKit()), ['reboco', 'cantaria', 'laje', 'palha', 'esteira', 'ferrugem', 'azinhavre', 'ouro']);

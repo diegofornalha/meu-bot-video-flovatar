@@ -28,9 +28,16 @@ traço do Flovatar sobre um palco SVG, com a legenda presa a cada palavra da nar
 - Sem sangue nem golpe à mostra. Batalha, prisão e morte se contam por sugestão: o antes, o depois, poeira, silhueta.
 - Nome próprio na tela igual ao texto oficial em português (`texto` do `onde.mjs`): Helorum, Zaraenla, Helamã.
 - Quem a frase cita está em cena, e o que a frase diz aparece: cada palavra-chave ganha um evento na tela.
-- O único texto na tela é a legenda, a etiqueta de nome e o cartão final ("O LIVRO DE MÓRMON", "<Livro> <capítulo>",
-  "A SEGUIR: <o capítulo seguinte>").
+- O único texto na tela é a legenda, a etiqueta de nome, o cartão final ("O LIVRO DE MÓRMON", "<Livro> <capítulo>",
+  "A SEGUIR: <o capítulo seguinte>") e, em cena com mundo 3D, um marcador (um número ou uma palavra no cenário).
 - Figurino e cenário de época, simples (pedra, madeira, palha): nada de castelo medieval, óculos, roupão.
+
+## Mundo 3D (cena com `"vale3d"` no `usa.json`; o jeito inteiro está no `MANUAL.md`, parte 5)
+- O capítulo tem mundo pronto (`node video-flovatar/tools/montar.mjs --lista`)? Use-o como fundo, a partir de
+  `video-flovatar/modelo/main-3d.js`. Não tem? Avise o orquestrador: mundo novo é trabalho do motor, não do vídeo.
+- Luz dramática e destaque só em 2 ou 3 momentos (gancho, virada, revelação), presos à palavra; o resto fica claro.
+- Um marcador por cena, no máximo, acima da legenda e sem repetir etiqueta. Só número ou nome que está no capítulo.
+- Voo de câmera de 1 a 2 s, sem atravessar parede, chão ou árvore.
 
 ## Peças e personagens
 - Personagem novo só desta história: `fichas` no `usa.json`. Cor trocada de uma peça do catálogo: `derivadas` no
@@ -87,6 +94,8 @@ Medição não vê o que qualquer pessoa vê. Ninguém pede revisão nem dá ver
    estranho no corte.
 8. A cena não mostra o que a frase diz; quem a frase cita não está na tela; expressão que não combina com a fala.
 9. Deus, anjo ou visão como personagem; marca de terceiros; algo anacrônico; cartão final errado ou faltando.
+10. No mundo 3D: câmera atravessando parede, chão ou folhagem; rosto que não se lê na luz dramática; vídeo escuro do
+    começo ao fim; marcador embaixo da legenda ou chamando mais atenção que a peça da frase.
 
 ## As rodadas de revisão (o que fecha um vídeo em duas)
 - **Antes da rodada 1,** o construtor já olhou o vídeo inteiro e corrigiu tudo da lista acima que notou. O revisor não
