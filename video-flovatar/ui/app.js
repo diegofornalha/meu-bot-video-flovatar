@@ -111,8 +111,6 @@ const rodadaBotao = el('button', { title: 'Guarda o registro da rodada atual e z
   } catch (e) { rodadaRecado.textContent = e.message; } finally { rodadaBotao.disabled = false; }
 } } }, 'Começar nova rodada');
 const dia = iso => new Date(iso).toLocaleDateString('pt-BR');
-// excluir uma rodada anterior da visualização: só some desta página (o registro dela fica no repositório) e volta por “mostrar de novo”
-const ocultar = (numero, oculta) => async ev => { const b = ev.currentTarget; b.disabled = true; try { await api('/api/rodada/ocultar', 'POST', { numero, oculta }); await atualizarSerie(); } catch (e) { alert(e.message); } finally { b.disabled = false; } };
 // excluir por definitivo: apaga o registro da rodada no computador da série. Numa máquina que só vê a cópia, o pedido vai para a caixa do chat
 const apagarRecado = el('p', { class: 'sutil' }, '');
 const apagar = numero => async ev => {
@@ -121,15 +119,34 @@ const apagar = numero => async ev => {
   b.disabled = true;
   try {
     if (s.fonte === 'copia') {
-      window.open(`/__meu-bot/acao?acao=chat&texto=${encodeURIComponent(`Exclua por definitivo o registro da rodada ${numero} da série do Flovatar (O Livro de Mórmon). No computador da série (pela ponte “Este computador”), rode sh ${s.dir}/motor/ferramentas/rodada.sh apagar ${numero} e me mostre a saída. Não apague vídeos nem narrações.`)}`);
-      apagarRecado.textContent = 'O pedido foi para a caixa do chat: envie para excluir. A rodada some daqui quando o andamento for publicado.';
+      const pedido = `Exclua por definitivo o registro da rodada ${numero} da série do Flovatar (O Livro de Mórmon). No computador da série (pela ponte “Este computador”), rode sh ${s.dir}/motor/ferramentas/rodada.sh apagar ${numero} e me mostre a saída. Não apague vídeos nem narrações.`;
+      window.open(`/__meu-bot/acao?acao=chat&texto=${encodeURIComponent(pedido)}`);
+      // a página não tem como saber se o app recebeu: versões até a 1.16.0-staging.5 barram o pedido, então o texto fica à mão
+      apagarRecado.replaceChildren('A rodada ainda não foi excluída. Envie este pedido no chat (se a caixa do chat ficou vazia, copie daqui): ', el('code', {}, pedido));
     } else { const r = await api('/api/rodada/apagar', 'POST', { numero }); apagarRecado.textContent = `Rodada ${numero} excluída.${r.aviso ? ` Atenção: ${r.aviso}.` : ''}`; await atualizarSerie(true); }
   } catch (e) { apagarRecado.textContent = e.message; } finally { b.disabled = false; }
 };
 const botaoApagar = n => el('button', { class: 'perigo', title: 'Apaga o registro desta rodada. Nenhum vídeo é apagado', on: { click: apagar(n) } }, 'Excluir por definitivo');
+// o nome da rodada: a pessoa troca "rodada 2" pelo que quiser; vale nesta máquina, e vazio volta ao número. Enquanto ela digita, o painel não se redesenha
+let nomeandoRodada = false;
+const nomeDaRodada = (s, n) => s?.nomes?.[n] || `rodada ${n}`;
+const tituloDaRodada = n => {
+  const h = el('h2', {}, `Andamento da série · ${nomeDaRodada(serieVista, n)}`), caixa = el('div', { class: 'rodada-nome' });
+  const mostrar = () => { nomeandoRodada = false; caixa.replaceChildren(h, el('button', { class: 'leve', title: 'Dá um nome a esta rodada', on: { click: editar } }, 'Renomear')); };
+  const editar = () => {
+    nomeandoRodada = true;
+    const t = el('input', { value: serieVista?.nomes?.[n] || '', placeholder: `rodada ${n}`, maxLength: 60, ariaLabel: `Nome da rodada ${n}` }), erro = el('span', { class: 'erro' }, '');
+    const cancelar = () => { mostrar(); serieAssin = ''; atualizarSerie(); };
+    const salvar = async ev => { ev.preventDefault(); try { await api('/api/rodada/nome', 'POST', { numero: n, nome: t.value }); nomeandoRodada = false; serieAssin = ''; await atualizarSerie(); } catch (e) { erro.textContent = e.message; } };
+    t.addEventListener('keydown', ev => { if (ev.key === 'Escape') cancelar(); });
+    caixa.replaceChildren(el('form', { on: { submit: salvar } }, t, el('button', { type: 'submit' }, 'Salvar'), el('button', { type: 'button', class: 'leve', on: { click: cancelar } }, 'Cancelar'), erro)); t.focus(); t.select();
+  };
+  mostrar(); return caixa;
+};
 async function atualizarSerie(agora = false) {
-  const topo = (n = null) => el('div', { class: 'serie-topo' }, el('h2', {}, n ? `Andamento da série · rodada ${n}` : 'Andamento da série'), serieBotao, serieHora);
+  const topo = (n = null) => el('div', { class: 'serie-topo' }, n ? tituloDaRodada(n) : el('h2', {}, 'Andamento da série'), serieBotao, serieHora);
   let s; try { s = await api(agora === true ? '/api/serie?agora=1' : '/api/serie'); } catch (err) { serieAssin = ''; serieHora.textContent = ''; $('#serie').replaceChildren(topo(), el('p', { class: 'erro' }, err.message)); return; }
+  if (nomeandoRodada) return;
   serieHora.textContent = s.ok ? `${s.fonte === 'copia' && s.geradoEm ? `dados das ${hora(s.geradoEm)} · ` : ''}conferido às ${hora(Date.now())}` : '';
   serieVista = s;
   const a = JSON.stringify(s); if (a === serieAssin) return; serieAssin = a;
@@ -144,13 +161,12 @@ async function atualizarSerie(agora = false) {
   const grade = quadros(s.itens), vazia = r.total === 0, proxAudio = rd.proximoAudio ?? null;
   const semAntigos = rd.numero > 1 && r.comVideo === 0;   // "feito antes do registro" é coisa da rodada 1: nas seguintes só aparece se houver
   const legenda = (todos = !semAntigos) => el('div', { class: 'legenda sutil' }, Object.entries(ESTADOS).filter(([k]) => todos || k !== 'com-video').map(([k, v]) => el('span', {}, el('span', { class: `vid ${k}` }, ' '), ` ${v}  `)), el('span', {}, el('span', { class: 'vid yt-publicado' }, ' '), ' publicado no YouTube  '), el('span', {}, el('span', { class: 'vid yt-programado' }, ' '), ' programado no YouTube  '), el('span', {}, el('span', { class: 'vid yt-removido' }, ' '), ' removido (programar de novo)'));
-  const ocultas = s.ocultas || [], escondidas = (s.anteriores || []).map(x => x.numero).filter(n => ocultas.includes(n));
   // as rodadas fechadas: o retrato guardado, com o YouTube de agora (a agenda delas continua saindo)
-  const anteriores = (s.anteriores || []).filter(x => !ocultas.includes(x.numero)).reverse().map(x => det(`rodada-${x.numero}`, `Rodada ${x.numero} · ${x.total} vídeos${x.inicio && x.fim ? ` · de ${dia(x.inicio)} a ${dia(x.fim)}` : ''} · no YouTube: ${x.youtube.publicados} publicados e ${x.youtube.programados} programados${x.youtube.ate ? `, agenda até ${quando(x.youtube.ate)}` : ''}`,
+  const anteriores = (s.anteriores || []).slice().reverse().map(x => det(`rodada-${x.numero}`, `${s.nomes?.[x.numero] || `Rodada ${x.numero}`} · ${x.total} vídeos${x.inicio && x.fim ? ` · de ${dia(x.inicio)} a ${dia(x.fim)}` : ''} · no YouTube: ${x.youtube.publicados} publicados e ${x.youtube.programados} programados${x.youtube.ate ? `, agenda até ${quando(x.youtube.ate)}` : ''}`,
     x.youtube.proximo ? el('p', {}, `O próximo a sair é o ${x.youtube.proximo.video}, em ${quando(x.youtube.proximo.quando)}.`) : null,
     x.youtube.removidos.length ? el('p', { class: 'erro' }, `Removidos do canal, esperando data nova: ${x.youtube.removidos.join(', ')}`) : null,
     quadros(x.itens), legenda(true),
-    el('button', { class: 'leve', title: 'Tira esta rodada da página. Nenhum vídeo nem data do YouTube é apagado', on: { click: ocultar(x.numero, true) } }, 'Excluir da visualização'), botaoApagar(x.numero)));
+    botaoApagar(x.numero)));
   const andam = s.itens.filter(i => i.estado === 'andamento'), tp = r.tempos;
   // a barra: um SVG com um retângulo por estado (largura por atributo; a cor vem da classe no estilo.css)
   const NS = 'http://www.w3.org/2000/svg', barra = document.createElementNS(NS, 'svg'); let x = 0;
@@ -198,7 +214,6 @@ async function atualizarSerie(agora = false) {
     // a rodada completa (tudo feito e com data no YouTube) pode dar lugar à próxima
     rd.pendencias.length === 0 ? el('div', { class: 'rodada-nova' }, el('p', {}, el('b', {}, `A rodada ${rd.numero} está completa.`), ` Os ${r.total} vídeos estão feitos e com data no YouTube. Para as próximas histórias, comece uma rodada nova: esta fica guardada e o painel volta ao zero.`), rodadaBotao, rodadaRecado) : null,
     anteriores.length ? el('div', { class: 'rodadas' }, el('h3', {}, 'Rodadas anteriores'), anteriores) : null,
-    escondidas.length ? det('escondidas', `rodadas excluídas da visualização (${escondidas.length})`, escondidas.map(n => el('p', {}, `Rodada ${n} `, el('button', { class: 'leve', on: { click: ocultar(n, false) } }, 'Mostrar de novo'), botaoApagar(n)))) : null,
     apagarRecado,
     el('p', { class: 'sutil' }, s.fonte === 'copia' ? `cópia publicada no repositório às ${new Date(s.geradoEm).toLocaleString('pt-BR')} (esta máquina não tem a pasta da série) · pronto = commit “vN:” no motor · atualiza a cada 30 s` : `lido de ${s.dir} · pronto = commit “vN:” no motor · atualiza a cada 30 s`)].filter(x => x !== null && x !== undefined && x !== false));
   serieInicio = r.inicio || null; decorrido();

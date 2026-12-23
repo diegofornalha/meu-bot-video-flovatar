@@ -3,6 +3,15 @@
 Uma seção por versão, a mais nova em cima, em linguagem de quem usa. A versão de cima é a `versao` do módulo no
 `modulos.json` (o `ferramentas/checar.sh` confere).
 
+## 0.13.0
+
+- **Dê um nome à rodada**: o botão **Renomear**, ao lado do título, troca "rodada 2" pelo nome que você quiser. Vale
+  nesta máquina e continua valendo quando a rodada vai para "Rodadas anteriores"; deixe vazio para voltar ao número.
+- **Só um jeito de excluir uma rodada**: saiu o botão "Excluir da visualização" (e o "Mostrar de novo"). Fica o
+  **Excluir por definitivo**. Rodada que estava escondida volta a aparecer.
+- **Excluir por definitivo dentro do app**: o recado agora diz que a rodada ainda não foi excluída e mostra o pedido para
+  copiar, caso ele não chegue à caixa do chat.
+
 ## 0.12.0
 
 - **Excluir uma rodada por definitivo**: ao lado de "Excluir da visualização", o botão apaga o registro da rodada fechada,

@@ -24,7 +24,7 @@ table { border-collapse: collapse; width: 100%; font-size: 13px; margin: 8px 0; 
 img.folha { max-width: 100%; border: 1px solid var(--linha); border-radius: 6px; margin: 6px 0; } video { max-height: 560px; border-radius: 8px; background: var(--palco); }
 ul.problemas { margin: 4px 0 8px 18px; font-size: 13px; } details { margin: 6px 0; } summary { cursor: pointer; color: var(--sutil); font-size: 13px; }
 h3 { margin: 12px 0 4px; font-size: 15px; } [hidden] { display: none; }
-.serie-topo { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0 0 8px; } .serie-topo h2 { margin: 0; } .serie-topo button { margin: 0; padding: 4px 12px; }
+.serie-topo { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0 0 8px; } .serie-topo h2 { margin: 0; } .rodada-nome, .rodada-nome form { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; } .rodada-nome input:not([type=file]) { width: 220px; max-width: 100%; padding: 4px 8px; } .serie-topo button { margin: 0; padding: 4px 12px; }
 .nums { display: flex; flex-wrap: wrap; gap: 10px; margin: 6px 0 10px; } .num { border: 1px solid var(--linha); border-radius: 10px; padding: 6px 12px; min-width: 90px; }
 .num b { display: block; font-size: 22px; } .num span { font-size: 12px; color: var(--sutil); } .num.pronto b { color: var(--ok); } .num.andamento b { color: var(--aviso); }
 .grade { display: flex; flex-wrap: wrap; gap: 3px; margin: 8px 0; }
