@@ -146,7 +146,7 @@ const tituloDaRodada = n => {
 // a produção de conteúdo, do tema ao vídeo: um cartão por etapa, com o motor dela, quantas histórias já passaram e o que espera a pessoa
 // Um por vez: o Gerar põe o texto na pasta, o mp3 vem depois, e a aprovação é uma só, depois do áudio (a pessoa ouve e aprova na
 // página dos Roteiros virais). O painel conta o que está nas pastas: sem arquivo, não conta. (Os estados antigos são de cópia antiga.)
-const SITUACAO = { texto: { gerado: 'gerado', escrito: 'gerado', aprovado: 'gerado', aprovar: 'gerado' }, audio: { aprovado: 'ouvido e aprovado', aprovar: 'espera você ouvir e aprovar', falta: '—' }, video: { pronto: 'pronto', andamento: 'em produção', falta: 'na fila', espera: '—' }, short: { publicado: 'publicado', programado: 'programado', espera: '—' } };
+const SITUACAO = { tema: { definido: 'definido' }, texto: { gerado: 'gerado', escrito: 'gerado', aprovado: 'gerado', aprovar: 'gerado' }, audio: { aprovado: 'ouvido e aprovado', aprovar: 'espera você ouvir e aprovar', falta: '—' }, video: { pronto: 'pronto', andamento: 'em produção', falta: 'na fila', espera: '—' }, short: { publicado: 'publicado', programado: 'programado', espera: '—' } };
 // O nome de uma história, do nome do arquivo dela: "mosias-01-o-rei-passa-o-reino" → "Mosias 01: O rei passa o reino"; "1nefi-01" → "1 Néfi 01"
 const LIVROS = { mosias: 'Mosias', '1nefi': '1 Néfi', '1-nefi': '1 Néfi', '2nefi': '2 Néfi', '2-nefi': '2 Néfi', jaco: 'Jacó', enos: 'Enos', jarom: 'Jarom', omni: 'Ômni', alma: 'Alma', helama: 'Helamã', '3nefi': '3 Néfi', '3-nefi': '3 Néfi', '4nefi': '4 Néfi', '4-nefi': '4 Néfi', mormon: 'Mórmon', eter: 'Éter', moroni: 'Morôni' };
 const maiuscula = t => t.charAt(0).toUpperCase() + t.slice(1);
@@ -162,15 +162,19 @@ const pedir = (frase, dica, dobra, pedido) => { const naCopia = serieVista?.font
   if (naCopia) window.open(`/__meu-bot/acao?acao=chat&texto=${encodeURIComponent(pedido)}`);
   const d = el('details', {}, el('summary', {}, naCopia ? dobra : 'O pedido para o chat'), el('p', { class: 'sutil' }, naCopia ? 'O pedido já foi para a caixa do chat: é só enviar. Se a caixa ficou vazia, copie daqui:' : 'Copie e envie numa conversa do Claude neste computador:'), el('code', {}, pedido)); d.open = !naCopia;
   avisar(textoRecado, el('b', {}, frase), dica ? ` ${dica}` : null, d); };
-const gerarTexto = video => async ev => {
+const gerarTexto = (video, fonte) => async ev => {
   const s = serieVista, b = ev.currentTarget; if (!s?.ok) return;
   b.disabled = true;
   try {
     if (s.fonte === 'copia') pedir(`O texto do ${video} ainda não foi gerado.`, 'Na página dos Roteiros virais, o botão Gerar faz isso na hora.', 'Ou envie o pedido no chat',
-      `Gere o texto viral do ${video} da série do Flovatar (O Livro de Mórmon). Use a skill gerar-roteiros-virais (se estiver instalada). No computador da série (pela ponte “Este computador”), rode node ${s.dir}/motor/video-flovatar/serie.mjs texto ${video} (ele põe o roteiro em ${s.dir}/entregas/1-textos) e depois sh ${s.dir}/motor/ferramentas/andamento.sh, e me mostre a saída. Se o roteiro ainda não foi escrito, escreva antes pelo motor dos Roteiros virais (roteirista e revisor).`);
+      `Gere o texto viral do ${video} da série do Flovatar (O Livro de Mórmon). Use a skill gerar-roteiros-virais (se estiver instalada). No computador da série (pela ponte “Este computador”), rode node ${s.dir}/motor/video-flovatar/serie.mjs texto ${video} (ele põe o roteiro em ${s.dir}/entregas/1-textos) e depois sh ${s.dir}/motor/ferramentas/andamento.sh, e me mostre a saída. Se o roteiro ainda não foi escrito, escreva antes pelo motor dos Roteiros virais (roteirista e revisor): ele parte do tema escolhido (a nota ${s.dir}/roteiros-virais/notas/${video.slice(1)}.md) e do texto completo do capítulo${fonte ? ` (${fonte})` : ''}.`);
     else { const r = await api('/api/texto/gerar', 'POST', { video }); avisar(textoRecado, el('b', {}, `O texto do ${r.video} foi gerado.`), ' Ele está em ', el('code', { class: 'chip' }, r.arquivo), '.'); await atualizarSerie(true); }
   } catch (e) { avisar(textoRecado, el('b', {}, e.message)); } finally { b.disabled = false; }
 };
+// "Criar" (ou "Trocar") o tema: ele sai do texto completo do capítulo. Uma conversa propõe três e a pessoa escolhe; o botão só leva o pedido ao chat
+const criarTema = (h, nome, trocar) => () => { const s = serieVista; if (!s?.ok) return; const nnn = h.video.slice(1), notas = `${s.dir}/roteiros-virais/notas/${nnn}.md`;
+  pedir(trocar ? `O tema do ${h.video} continua o mesmo até você escolher outro.` : `O tema do ${h.video} ainda não foi criado.`, 'Ele sai do texto completo do capítulo: a conversa propõe três temas e você escolhe.', 'Ver o pedido que foi para o chat',
+    `${trocar ? 'Troque' : 'Crie'} o tema do ${h.video} da série do Flovatar (O Livro de Mórmon): ${nome}. O tema sai do texto completo do capítulo${h.fonte ? `: ${h.fonte}` : ''}.${trocar && h.tema ? ` O tema de agora é “${h.tema}”: proponha outros.` : ''} Use a skill gerar-roteiros-virais para achar o motor dos Roteiros virais. No computador da série (pela ponte “Este computador”), rode node <motor dos Roteiros virais>/pedido.mjs ${s.dir}/roteiros-virais ${nnn} tema e entregue esse pedido a um ajudante: ele lê o capítulo inteiro e propõe três temas (título, forma, gancho e fecho). Me mostre os três e espere eu escolher. Grave as quatro linhas do tema escolhido em ${notas} e rode sh ${s.dir}/motor/ferramentas/andamento.sh. Não escreva o roteiro agora: o texto é o passo seguinte (o botão Gerar) e parte deste tema e do texto do capítulo.${trocar ? ' Se o texto deste vídeo já foi gerado, me avise que ele ficou com o tema antigo.' : ''}`); };
 // "Gerar" o mp3: quem narra é uma conversa, pela skill da narração (o Pictory é no navegador e gasta créditos). O botão só leva o pedido ao chat
 const gerarAudio = (video, deNovo) => () => { const s = serieVista; if (!s?.ok) return; const nnn = video.slice(1);
   pedir(deNovo ? `O mp3 do ${video} é de um texto antigo: falta narrar o texto gerado.` : `O mp3 do ${video} ainda não foi gerado.`, 'Quem narra é uma conversa do chat, com a skill da narração. Narrar gasta créditos do Pictory (uns 6 por história).', 'Ver o pedido que foi para o chat',
@@ -191,10 +195,10 @@ const botaoPasta = (qual, rotulo) => el('button', { class: 'leve', title: 'Abre 
 } } }, rotulo);
 const etapasDoConteudo = (c, itens, det) => {
   const nome = h => tituloDe(h.slug ?? itens.find(i => i.video === h.video)?.slug ?? '');
-  const ROTULO = { texto: 'texto', audio: 'áudio', video: 'vídeo', short: 'short' };
+  const ROTULO = { tema: 'tema', texto: 'texto', audio: 'áudio', video: 'vídeo', short: 'short' };
   const qtd = (n, um, varios) => (n ? `${n} ${n === 1 ? um : varios}` : null);
   // a barra tem um quadrado por história, na cor da situação dela nesta etapa: feito, sua vez, andando, na fila, esperando
-  const COR = { texto: { gerado: 'ok', escrito: 'ok', aprovado: 'ok', aprovar: 'ok' }, audio: { aprovado: 'ok', aprovar: 'vez' }, video: { pronto: 'ok', andamento: 'azul', falta: 'fila', espera: 'espera' }, short: { publicado: 'ok', programado: 'ok', agendar: 'vez' } };
+  const COR = { tema: { definido: 'ok' }, texto: { gerado: 'ok', escrito: 'ok', aprovado: 'ok', aprovar: 'ok' }, audio: { aprovado: 'ok', aprovar: 'vez' }, video: { pronto: 'ok', andamento: 'azul', falta: 'fila', espera: 'espera' }, short: { publicado: 'ok', programado: 'ok', agendar: 'vez' } };
   const ORDEM = ['ok', 'vez', 'azul', 'fila', 'espera'], cores = k => (k ? c.historias.map(h => COR[k][h.etapas[k]] || 'espera') : c.historias.map(() => 'ok')).sort((x, y) => ORDEM.indexOf(x) - ORDEM.indexOf(y));
   const etapa = (n, nome, motor, oque, k, feitos, linhas, botao = null) => { const ls = linhas.filter(l => l[1]), vez = ls.some(l => l[0] === 'vez');
     return el('li', { class: `etapa-c${feitos === c.total ? ' feita' : vez ? ' vez' : ''}` },
@@ -203,18 +207,20 @@ const etapasDoConteudo = (c, itens, det) => {
       el('div', { class: `etapa-barra${c.total > 80 ? ' muitas' : ''}`, role: 'img', ariaLabel: `${nome}: ${feitos} de ${c.total}` }, cores(k).map(x => el('span', { class: `seg ${x}` }))),
       ls.length ? el('ul', { class: 'etapa-leg' }, ls.map(([cor, t]) => el('li', { class: cor }, cor === 'vez' ? `Sua vez: ${t}` : t))) : null,
       botao ? el('div', { class: 'etapa-pasta' }, botao) : null); };
-  const { texto: t, audio: a, video: v, short: y = {} } = c, comData = (y.publicado || 0) + (y.programado || 0), gerados = (t.gerado || 0) + (t.escrito || 0) + (t.aprovado || 0) + (t.aprovar || 0);
+  const { texto: t, audio: a, video: v, short: y = {} } = c, temas = c.tema ? c.tema.definido || 0 : c.total, comData = (y.publicado || 0) + (y.programado || 0), gerados = (t.gerado || 0) + (t.escrito || 0) + (t.aprovado || 0) + (t.aprovar || 0);
   return el('section', { class: 'conteudo' }, el('h3', {}, 'Do tema ao vídeo'), el('ol', { class: 'etapas-c' },
-    etapa(1, 'Tema', 'quem escolhe: você', 'A história que vai ser contada.', null, c.total, []),
-    etapa(2, 'Texto viral', 'motor: Roteiros virais', 'O tema vira título e texto. Gerar põe o texto na pasta.', 'texto', gerados, [['espera', qtd(c.total - gerados, 'para gerar', 'para gerar')]], botaoPasta('textos', 'Abrir textos')),
+    etapa(1, 'Tema', 'fonte: o texto do capítulo', 'O capítulo vira o tema da história. Quem escolhe é você.', c.tema ? 'tema' : null, temas, [['espera', qtd(c.total - temas, 'para criar', 'para criar')]]),
+    etapa(2, 'Texto viral', 'motor: Roteiros virais', 'O tema e o capítulo viram o texto. Gerar põe o texto na pasta.', 'texto', gerados, [['espera', qtd(c.total - gerados, 'para gerar', 'para gerar')]], botaoPasta('textos', 'Abrir textos')),
     etapa(3, 'Áudio', 'motor: pictory-mp3', 'O texto gerado vira mp3; você ouve e aprova.', 'audio', a.aprovado || 0, [['vez', qtd(a.aprovar, 'mp3 para ouvir e aprovar', 'mp3 para ouvir e aprovar')], ['espera', qtd((a.narrar || 0) + (a.antigo || 0), 'texto gerado sem mp3', 'textos gerados sem mp3')]], botaoPasta('audios', 'Abrir áudios')),
     etapa(4, 'Vídeo animado', 'motor: Flovatar', 'O áudio aprovado vira animação.', 'video', v.pronto || 0, [['azul', qtd(v.andamento, 'em produção', 'em produção')], ['fila', qtd(v.falta, 'na fila', 'na fila')]], botaoPasta('videos', 'Abrir vídeos')),
     etapa(5, 'Short', 'motor: agendar-shorts', 'O vídeo pronto ganha data no YouTube.', 'short', comData, [['vez', qtd(y.agendar, 'vídeo pronto para agendar', 'vídeos prontos para agendar')]])), pastaRecado,
   det('conteudo', 'história por história', textoRecado, el('table', { class: 'historias' }, el('tr', {}, ['história', ...Object.values(ROTULO)].map(x => el('th', {}, x))),
-    c.historias.map(h => el('tr', {}, el('td', {}, el('span', { class: 'hist-v' }, h.video), nome(h)), ['texto', 'audio', 'video', 'short'].map(k => { const e = h.etapas[k], t = SITUACAO[k][e];
-      const botao = (rotulo, title, click) => el('button', { class: 'gerar', title, on: { click } }, rotulo), td = (...x) => el('td', {}, el('span', { class: 'hist-rot' }, ROTULO[k]), ...x);
+    c.historias.map(h => el('tr', {}, el('td', {}, el('span', { class: 'hist-v' }, h.video), nome(h), h.fonte ? el('a', { class: 'hist-fonte', href: h.fonte, target: '_blank', rel: 'noopener', title: 'Abre o texto completo do capítulo, de onde sai o tema' }, 'texto completo ↗') : null), Object.keys(ROTULO).map(k => { const e = h.etapas[k], t = SITUACAO[k][e];
+      const botao = (rotulo, title, click) => el('button', { class: 'gerar', title, on: { click } }, rotulo), td = (...x) => el('td', { class: `c-${k}` }, el('span', { class: 'hist-rot' }, ROTULO[k]), ...x);
       // o que espera um clique vira botão (um por vez): o texto que não está na pasta, o mp3 que falta, o Short sem data. Etapa que ainda não chegou: um traço
-      if (k === 'texto' && !t) return td(botao('Gerar', `Põe o texto do ${h.video} na pasta dos textos`, gerarTexto(h.video)));
+      if (k === 'tema' && e === 'criar') return td(botao('Criar', `Leva ao chat o pedido de criar o tema do ${h.video}, do texto completo do capítulo`, criarTema(h, nome(h), false)));
+      if (k === 'tema' && e === 'definido') return td(el('span', { class: 'sit sit-definido' }, h.tema || t), el('button', { class: 'trocar', title: `Leva ao chat o pedido de trocar o tema do ${h.video}`, on: { click: criarTema(h, nome(h), true) } }, 'trocar'));
+      if (k === 'texto' && !t) return td(botao('Gerar', `Põe o texto do ${h.video} na pasta dos textos`, gerarTexto(h.video, h.fonte)));
       if (k === 'audio' && (e === 'narrar' || e === 'antigo')) return td(botao(e === 'antigo' ? 'Gerar de novo' : 'Gerar', e === 'antigo' ? `O mp3 que existe é do texto antigo: leva ao chat o pedido de narrar o texto gerado do ${h.video}` : `Leva ao chat o pedido de narrar o ${h.video}`, gerarAudio(h.video, e === 'antigo')));
       if (k === 'short' && e === 'agendar') return td(botao('Agendar', `Leva ao chat o pedido de agendar o Short do ${h.video}`, agendarShort(h.video)));
       const data = k === 'short' && e === 'programado' ? itens.find(i => i.video === h.video)?.youtube?.quando : null;
