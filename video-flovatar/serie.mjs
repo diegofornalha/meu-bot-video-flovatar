@@ -473,7 +473,7 @@ const faladasDe = mp3 => { const j = lerJson(mp3.replace(/\.mp3$/, '_timestamps.
 //   { "versiculos": 18, "blocos": [{ "parte": 1, "audio": 1, "de": 1, "ate": 8, "slug": "mosias-01-p1-o-rei-ensina-os-filhos", "titulo": "O rei ensina os filhos" }, ...] }
 // A pessoa aprova a divisão (serie.mjs blocos <capítulo> aprovado): a aprovação vale para aquela divisão; mudou um bloco, pede de novo.
 const pastaDosBlocos = dir => path.join(dir, PASTA_DE_TRABALHO, 'blocos');
-const marcaDosBlocos = j => md5(JSON.stringify([j.versiculos, (j.blocos || []).map(b => [b.parte, b.audio, b.de, b.ate, b.slug])]));
+const marcaDosBlocos = j => md5(JSON.stringify([j.versiculos, (j.blocos || []).map(b => [b.parte, b.audio, b.de, b.ate, b.slug]), ...(j.recapitulacao ? [[j.recapitulacao.audio, j.recapitulacao.slug, j.recapitulacao.fonte]] : [])]));
 /** O que está errado numa divisão (lista vazia = certa): todo versículo do capítulo em exatamente um bloco, em ordem, e cada parte com a sua narração e o seu nome. */
 export function conferirBlocos(id, j) {
   const erros = [], n = j?.versiculos, bs = Array.isArray(j?.blocos) ? j.blocos : [];
@@ -496,6 +496,18 @@ export function conferirBlocos(id, j) {
   });
   if (!erros.length && proximo - 1 < n) erros.push(proximo === n ? `falta o versículo ${n}` : `faltam os versículos ${proximo} a ${n}`);
   if (!erros.length && proximo - 1 > n) erros.push(`os blocos vão até o versículo ${proximo - 1}, mas o capítulo tem ${n}`);
+  // a recapitulação (opcional): a parte 0, que resume o capítulo de onde a história vem ("fonte") e abre o vídeo, antes da abertura
+  const r = j?.recapitulacao;
+  if (r !== undefined) {
+    const pd = typeof r?.slug === 'string' && /^[a-z0-9-]{1,80}$/.test(r.slug) ? parteDe(r.slug) : null;
+    if (!r || typeof r !== 'object' || Array.isArray(r)) erros.push('recapitulação: tem de ser um objeto (audio, slug, titulo, fonte)');
+    else {
+      if (!Number.isInteger(r.audio) || r.audio < 1 || audios.has(r.audio)) erros.push('recapitulação: "audio" tem de ser o número da narração dela, sem repetir o de nenhuma parte');
+      if (!pd || pd.capitulo !== id || pd.parte !== 0) erros.push(`recapitulação: "slug" tem de começar com ${id}-p0`);
+      if (typeof r.titulo !== 'string' || !r.titulo.trim() || r.titulo.length > 70) erros.push('recapitulação: falta o "titulo" (até 70 caracteres)');
+      if (!CAPITULO_RE.test(String(r.fonte)) || r.fonte === id) erros.push('recapitulação: "fonte" é o capítulo resumido (livro-CC, outro que não este)');
+    }
+  }
   return erros;
 }
 /** As divisões da série: Map capítulo → { id, versiculos, aprovado (a data, ou null), blocos, erros }. Divisão errada vem sem blocos, com os erros. */
@@ -505,7 +517,9 @@ export function lerBlocos(dir) {
     const x = /^([a-z0-9-]+)\.json$/.exec(f); if (!x) continue;
     const j = lerJson(path.join(d, f)), erros = conferirBlocos(x[1], j);
     m.set(x[1], { id: x[1], versiculos: Number.isInteger(j.versiculos) ? j.versiculos : null, aprovado: !erros.length && typeof j.aprovado === 'string' && j.md5 === marcaDosBlocos(j) ? j.aprovado : null, erros: erros.map(limpar),
-      blocos: erros.length ? [] : j.blocos.map(b => ({ parte: b.parte, audio: b.audio, de: b.de, ate: b.ate, slug: b.slug, titulo: typeof b.titulo === 'string' ? limpar(b.titulo).trim().slice(0, 120) : '' })) });
+      // a recapitulação vem na frente, como a parte 0: tem texto, áudio e vídeo como as outras, e nenhum versículo (de e ate nulos)
+      blocos: erros.length ? [] : [...(j.recapitulacao ? [{ parte: 0, audio: j.recapitulacao.audio, de: null, ate: null, slug: j.recapitulacao.slug, titulo: limpar(j.recapitulacao.titulo).trim().slice(0, 120), recap: true, fonte: j.recapitulacao.fonte }] : []),
+        ...j.blocos.map(b => ({ parte: b.parte, audio: b.audio, de: b.de, ate: b.ate, slug: b.slug, titulo: typeof b.titulo === 'string' ? limpar(b.titulo).trim().slice(0, 120) : '' }))] });
   }
   return m;
 }
@@ -572,7 +586,7 @@ export function lerConteudo(dir, motor, rodada, itens, { perfil = lerPerfil(), p
     // o nome só vai aqui quando a história ainda não tem narração: nas outras ele já está em `itens`
     const todas = { tema, versiculos, texto, audio, video, short };
     return { video: vDe(n), ...(i ? {} : { slug: novo?.slug ?? rascunhos.get(n)?.slug ?? atual?.slug ?? pb.b.slug }), ...(titulo ? { tema: titulo } : {}), ...(fonte ? { fonte } : {}),
-      ...(pb ? { capitulo: pb.cap.id, parte: pb.b.parte, versos: [pb.b.de, pb.b.ate], ...(pb.b.titulo ? { titulo: pb.b.titulo } : {}) } : {}), etapas: Object.fromEntries(daParte.map(k => [k, todas[k]])) };
+      ...(pb ? { capitulo: pb.cap.id, parte: pb.b.parte, ...(pb.b.recap ? { recap: true, resume: pb.b.fonte } : { versos: [pb.b.de, pb.b.ate] }), ...(pb.b.titulo ? { titulo: pb.b.titulo } : {}) } : {}), etapas: Object.fromEntries(daParte.map(k => [k, todas[k]])) };
   });
   const conta = (k, de = historias) => de.reduce((o, h) => { o[h.etapas[k]] = (o[h.etapas[k]] || 0) + 1; return o; }, {});
   const partes = { total: historias.length, ...Object.fromEntries(daParte.map(k => [k, conta(k)])), historias };
@@ -587,7 +601,7 @@ export function lerConteudo(dir, motor, rodada, itens, { perfil = lerPerfil(), p
     const prontas = hs.length > 0 && hs.every(h => h?.etapas.video === 'pronto'), completo = mp4s(pastaDoCompleto(dir, id)), dasPartes = Math.max(0, ...bs.flatMap(b => mp4s(pastaDoVideo(dir, b.slug))));
     const juntar = !prontas || versiculos !== 'definido' ? 'espera' : !completo.length ? 'juntar' : Math.max(...completo) >= dasPartes ? 'pronto' : 'antigo';
     const y = noYoutube(postados.get(id), agora), yt = y && y.estado !== 'removido' ? y : null, publicar = yt ? yt.estado : juntar === 'pronto' ? 'agendar' : 'espera', fonte = fonteDe(id);
-    return { id, versiculos: c?.versiculos ?? null, partes: bs.map(b => vDe(b.audio)), primeira: bs[0]?.audio ?? Infinity, ...(c?.erros.length ? { erro: c.erros[0] } : {}), ...(fonte ? { fonte } : {}), ...(yt ? { youtube: { quando: yt.quando, estado: yt.estado } } : {}),
+    return { id, versiculos: c?.versiculos ?? null, partes: bs.map(b => vDe(b.audio)), primeira: bs.length ? Math.min(...bs.map(b => b.audio)) : Infinity, ...(c?.erros.length ? { erro: c.erros[0] } : {}), ...(fonte ? { fonte } : {}), ...(yt ? { youtube: { quando: yt.quando, estado: yt.estado } } : {}),
       etapas: { versiculos, ...Object.fromEntries(doCapitulo.map(k => [k, { juntar, publicar }[k]])) } };
   }).filter(Boolean).sort((a, b) => a.primeira - b.primeira).map(({ primeira, ...c }) => c);
   return { ...partes, capitulos, ...Object.fromEntries(doCapitulo.map(k => [k, conta(k, capitulos)])) };
@@ -780,7 +794,7 @@ if (naLinha && process.argv[2] === 'blocos') {
       for (const c of ver) {
         console.log(`${c.id}: ${c.versiculos ?? '?'} versículos · ${c.erros.length ? 'ERRADA' : `${c.blocos.length} partes · ${c.aprovado ? 'aprovada' : 'espera a aprovação'}`}`);
         for (const e of c.erros) console.log(`  ✗ ${e}`);
-        for (const b of c.blocos) console.log(`  parte ${b.parte}  ${vDe(b.audio)}  versículos ${b.de}${b.ate > b.de ? ` a ${b.ate}` : ''}  ${b.titulo || b.slug}`);
+        for (const b of c.blocos) console.log(b.recap ? `  recapitulação  ${vDe(b.audio)}  resume ${b.fonte}  ${b.titulo || b.slug}` : `  parte ${b.parte}  ${vDe(b.audio)}  versículos ${b.de}${b.ate > b.de ? ` a ${b.ate}` : ''}  ${b.titulo || b.slug}`);
       }
       if (ver.some(c => c.erros.length)) process.exit(1);
     }

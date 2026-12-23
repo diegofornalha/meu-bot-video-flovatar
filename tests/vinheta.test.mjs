@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { PERFIL_BASE, conferirPerfil, juntarPerfil } from '../video-flovatar/perfil.mjs';
 import { problemasDaVinheta, sondar, vinhetaDe, vinhetaPronta } from '../video-flovatar/tools/vinheta.mjs';
 import { problemasDoVideo } from '../video-flovatar/tools/med.mjs';
@@ -98,4 +99,11 @@ test('montar de verdade: animação + fala viram a vinheta da série, e o que n�
   const v2 = montarVinheta('fecho', anim, o);
   assert.equal(v2.anterior, path.join(serie, 'vinhetas/fecho.antes.mp4')); assert.ok(fs.existsSync(v2.anterior)); assert.equal(v2.lufs, null);
   assert.ok(sondar(v2.arquivo).audio, 'sem fala, ainda tem faixa de som');
+  // com uma trilha pronta (os efeitos): entra do começo, só com o pico levado a −5 dBFS; fala e trilha juntas não
+  const trilha = path.join(d, 'efeitos.wav'), py = spawnSync('python3', ['-I', fileURLToPath(new URL('../ferramentas/efeitos.py', import.meta.url)), '/dev/stdin', '3', trilha], { input: JSON.stringify([{ t: 0.2, tipo: 'sopro', g: 1 }, { t: 1, tipo: 'brilho', g: 1 }, { t: 2, tipo: 'pop', g: 1 }, { t: 2.3, tipo: 'tique' }, { t: 2.5, tipo: 'baque' }]), encoding: 'utf8' });
+  assert.equal(py.status, 0, py.stderr); assert.match(py.stdout, /5 efeitos, pico/);
+  assert.throws(() => montarVinheta('fecho', anim, { ...o, voz: fala, som: trilha }), /não os dois/);
+  const v3 = montarVinheta('fecho', anim, { ...o, som: trilha });
+  assert.equal(v3.lufs, null); assert.ok(Math.abs(v3.pico + 5) <= 1.5, `pico da trilha ${v3.pico}`);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(serie, 'vinhetas/fecho.json'), 'utf8')).som, 'efeitos.wav');
 });

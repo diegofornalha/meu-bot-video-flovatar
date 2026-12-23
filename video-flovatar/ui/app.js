@@ -207,7 +207,7 @@ const CONTA = {
 };
 const etapasDoConteudo = (c, itens, det, P) => {
   const caps = c.capitulos || [], nomeDoCapitulo = id => tituloDe(id);
-  const nome = h => (h.parte ? `Parte ${h.parte}${h.titulo ? `: ${h.titulo}` : ''}` : tituloDe(h.slug ?? itens.find(i => i.video === h.video)?.slug ?? ''));
+  const nome = h => (h.recap ? `Recapitulação${h.titulo ? `: ${h.titulo}` : ''}` : h.parte ? `Parte ${h.parte}${h.titulo ? `: ${h.titulo}` : ''}` : tituloDe(h.slug ?? itens.find(i => i.video === h.video)?.slug ?? ''));
   const dasPartes = P.etapas.filter(e => !DO_CAPITULO.includes(e.k)), doCapitulo = P.etapas.filter(e => DO_CAPITULO.includes(e.k));
   // a barra tem um quadrado por história (ou por capítulo, nas etapas dele), na cor da situação nesta etapa
   const ORDEM = ['ok', 'vez', 'azul', 'fila', 'espera'], cores = (k, de) => de.map(x => COR[k][x.etapas[k]] || 'espera').sort((x, y) => ORDEM.indexOf(x) - ORDEM.indexOf(y));
@@ -221,13 +221,13 @@ const etapasDoConteudo = (c, itens, det, P) => {
   // uma célula: o que espera um clique vira botão (um por vez); etapa que ainda não chegou, um traço
   const celula = (e, x, valores, itemYt) => { const k = e.k, st = x.etapas[k], t = SITUACAO[k]?.[st], td = (...f) => el('td', { class: `c-${k}` }, el('span', { class: 'hist-rot' }, e.rotulo), ...f);
     // os versículos de uma parte: o bloco dela (verde depois da divisão aprovada); quem divide e aprova é a linha do capítulo
-    if (k === 'versiculos') return td(x.versos ? el('span', { class: `sit sit-${st === 'definido' ? 'definido' : 'aprovar'}`, title: st === 'definido' ? 'A divisão do capítulo foi aprovada' : 'A divisão do capítulo espera a sua aprovação' }, x.versos[0] === x.versos[1] ? `versículo ${x.versos[0]}` : `versículos ${x.versos[0]} a ${x.versos[1]}`) : el('span', { class: 'sit-nada' }, '—'));
+    if (k === 'versiculos') return td(x.versos ? el('span', { class: `sit sit-${st === 'definido' ? 'definido' : 'aprovar'}`, title: st === 'definido' ? 'A divisão do capítulo foi aprovada' : 'A divisão do capítulo espera a sua aprovação' }, x.versos[0] === x.versos[1] ? `versículo ${x.versos[0]}` : `versículos ${x.versos[0]} a ${x.versos[1]}`) : x.recap ? el('span', { class: `sit sit-${st === 'definido' ? 'definido' : 'aprovar'}`, title: 'A recapitulação resume o capítulo de onde a história vem e abre o vídeo, antes da abertura' }, 'recapitulação') : el('span', { class: 'sit-nada' }, '—'));
     const b = ACAO[k]?.[st] ? botaoDaAcao(e, ACAO[k][st], valores) : null; if (b) return td(b);
     if (k === 'tema' && st === 'definido') return td(el('span', { class: 'sit sit-definido' }, x.tema || t), botaoDaAcao(e, 'trocar', valores, 'trocar'));
     const data = st === 'programado' ? itemYt?.quando : null;
     return td(t && t !== '—' ? el('span', { class: `sit sit-${st}` }, data ? `${t} · ${quando(data)}` : t) : el('span', { class: 'sit-nada' }, '—')); };
   const linhaDaHistoria = h => { const nnn = h.video.slice(1), cap = h.capitulo ? caps.find(x => x.id === h.capitulo) : null;
-    const valores = { video: h.video, nnn, n: Number(nnn), nome: nome(h), fonte: h.fonte || '', tema: h.tema || '', id: h.capitulo || '', capitulo: h.capitulo ? nomeDoCapitulo(h.capitulo) : '', parte: h.parte || '', versos: h.versos ? (h.versos[0] === h.versos[1] ? `${h.versos[0]}` : `${h.versos[0]} a ${h.versos[1]}`) : '', versiculos: cap?.versiculos || '' };
+    const valores = { video: h.video, nnn, n: Number(nnn), nome: nome(h), fonte: h.fonte || '', tema: h.tema || '', id: h.capitulo || '', capitulo: h.capitulo ? nomeDoCapitulo(h.capitulo) : '', parte: h.parte || '', versos: h.versos ? (h.versos[0] === h.versos[1] ? `${h.versos[0]}` : `${h.versos[0]} a ${h.versos[1]}`) : h.recap ? 'nenhum: é a recapitulação' : '', versiculos: cap?.versiculos || '' };
     return el('tr', {}, el('td', {}, el('span', { class: 'hist-v' }, h.video), nome(h), h.fonte && !h.capitulo ? el('a', { class: 'hist-fonte', href: h.fonte, target: '_blank', rel: 'noopener', title: 'Abre o texto completo do capítulo, de onde sai o tema' }, 'texto completo ↗') : null),
       dasPartes.map(e => celula(e, h, valores, itens.find(i => i.video === h.video)?.youtube))); };
   // no vídeo longo as partes vêm debaixo do capítulo delas; a linha do capítulo traz a divisão em versículos e as etapas que são só dele (juntar e publicar)
@@ -286,11 +286,11 @@ async function atualizarSerie(agora = false) {
   // replaceChildren escreveria "null" na tela: os pedaços que não se aplicam saem antes
   $('#serie').replaceChildren(...[h, s.conteudo?.total || s.conteudo?.capitulos?.length ? etapasDoConteudo(s.conteudo, s.itens, det, s.perfil) : null,
     el('div', { class: 'nums' }, num(r.prontos, 'prontos', 'pronto'), num(quantos('andamento'), 'em produção', 'andamento'), semAntigos ? null : num(r.comVideo, 'feitos antes do registro', 'com-video'), num(quantos('fila'), s.conteudo ? 'mp3 pronto, na fila' : 'na fila', 'fila'), s.conteudo ? num(quantos('roteiro'), 'texto gerado, sem mp3', 'roteiro') : num(r.total, 'áudios', '')),
-    el('div', { class: 'progresso' }, el('b', {}, `${String(r.porcento ?? 0).replace('.', ',')}%`), ` · ${r.feitos ?? 0} de ${r.total} ${s.perfil.contagem}`), barra,
+    el('div', { class: 'progresso' }, el('b', {}, `${String(r.porcento ?? 0).replace('.', ',')}%`), r.total ? ` · ${r.feitos ?? 0} de ${r.total} ${s.perfil.contagem}` : ' · ainda sem narrações'), barra,
     // rodada aberta e ainda sem vídeo em produção: o tempo fica parado no zero e só corre a partir da primeira etapa marcada
     el('p', { class: 'sutil' }, r.inicio ? el('span', { class: 'decorrido' }, '') : rd.numero > 1 ? `0 dias, 00h00min00s · a contagem começa quando o primeiro vídeo entrar em produção${rd.inicio ? ` (rodada aberta em ${dia(rd.inicio)})` : ''}` : null, prev),
     // rodada que acabou de começar: o painel está no zero, e a página diz por onde as narrações entram
-    vazia ? el('p', {}, el('b', {}, `A rodada ${rd.numero} ainda não tem narrações.`), proxAudio !== null ? ` Elas entram em entregas/2-audios a partir do número ${String(proxAudio).padStart(3, '0')} (vídeo v${String(proxAudio).padStart(3, '0')}): a numeração continua de onde a rodada anterior parou.` : '') : null,
+    vazia ? el('p', {}, el('b', {}, `A rodada ${rd.numero} ainda não tem narrações.`), proxAudio !== null ? ` Elas entram em entregas/2-audios a partir do número ${String(Math.max(1, proxAudio)).padStart(3, '0')} (vídeo v${String(Math.max(1, proxAudio)).padStart(3, '0')})${rd.numero > 1 ? ': a numeração continua de onde a rodada anterior parou' : ''}.` : '') : null,
     r.youtube && !vazia ? el('p', {}, el('b', {}, `No YouTube: ${r.youtube.total} postados`), ` de ${r.youtube.feitos ?? r.feitos} feitos (${r.youtube.publicados} já publicados, ${r.youtube.programados} programados)`,
       r.youtube.proximo ? ` · o próximo a sair é o ${r.youtube.proximo.video}, em ${quando(r.youtube.proximo.quando)}` : '', r.youtube.ate ? ` · agenda até ${quando(r.youtube.ate)}` : '',
       r.youtube.publicados + r.youtube.programados + r.youtube.removidos.length === 0 ? el('span', { class: 'sutil' }, ' (o chat da agenda ainda não marcou nenhum)') : null) : null,

@@ -3,6 +3,19 @@
 Uma seção por versão, a mais nova em cima, em linguagem de quem usa. A versão de cima é a `versao` do módulo no
 `modulos.json` (o `ferramentas/checar.sh` confere).
 
+## 0.24.0
+
+- **Recapitulação no vídeo longo.** A divisão de um capítulo pode ter uma `recapitulacao` (a parte 0): um trecho curto
+  que resume o capítulo de onde a história vem e abre o vídeo, antes da abertura. Ela tem texto, áudio e vídeo como as
+  outras partes, aparece na tabela como "Recapitulação" e entra na aprovação da divisão. Divisão sem ela continua
+  como estava, com a aprovação que já tinha.
+- **Som na vinheta.** `node ferramentas/vinheta.mjs abertura <animação.mp4> --som <efeitos.wav>` põe uma trilha pronta
+  na vinheta (do começo, com o pico em −5 dBFS). A trilha de efeitos (pop, tique, baque, sopro, brilho) sai de
+  `python3 ferramentas/efeitos.py <deixas.json> <segundos> <saida.wav>`, a partir de uma lista de deixas com o segundo
+  de cada efeito.
+- Série nova: a página não diz mais "a partir do número 000 (vídeo v000)" nem "0 de 0 partes feitas".
+- O vigia do andamento passa a publicar também quando muda algo do capítulo (a divisão aprovada, o vídeo juntado).
+
 ## 0.23.0
 
 - **Vinheta da série: o mesmo fim em todo vídeo.** A série pode ter um vídeo pronto que entra no fim de cada vídeo
