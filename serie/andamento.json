@@ -93,7 +93,7 @@
   },
   "audio": {
    "falta": 29,
-   "aprovado": 1
+   "aprovar": 1
   },
   "video": {
    "espera": 29,
@@ -102,7 +102,7 @@
   "historias": [
    {
     "video": "v001",
-    "slug": "lei-sai-de-jerusalem",
+    "slug": "1nefi-01",
     "etapas": {
      "texto": "gerar",
      "audio": "falta",
@@ -113,7 +113,7 @@
     "video": "v002",
     "etapas": {
      "texto": "gerado",
-     "audio": "aprovado",
+     "audio": "aprovar",
      "video": "andamento"
     }
    },
@@ -384,5 +384,5 @@
  },
  "anteriores": [],
  "fonte": "copia",
- "geradoEm": "2026-12-23T05:37:36.690Z"
+ "geradoEm": "2026-12-23T05:42:01.281Z"
 }
