@@ -191,6 +191,9 @@
  },
  "conteudo": {
   "total": 30,
+  "tema": {
+   "definido": 30
+  },
   "texto": {
    "gerado": 2,
    "gerar": 28
@@ -209,7 +212,10 @@
   "historias": [
    {
     "video": "v001",
+    "tema": "Por que ele deixou a casa e todo o ouro pra trás",
+    "fonte": "https://www.churchofjesuschrist.org/study/scriptures/bofm/1-ne/1?lang=por",
     "etapas": {
+     "tema": "definido",
      "texto": "gerado",
      "audio": "aprovar",
      "video": "andamento",
@@ -218,7 +224,10 @@
    },
    {
     "video": "v002",
+    "tema": "A esfera que guiava conforme a atenção que recebia",
+    "fonte": "https://www.churchofjesuschrist.org/study/scriptures/bofm/mosiah/1?lang=por",
     "etapas": {
+     "tema": "definido",
      "texto": "gerado",
      "audio": "aprovar",
      "video": "andamento",
@@ -228,7 +237,10 @@
    {
     "video": "v003",
     "slug": "mosias-02",
+    "tema": "O rei que subiu numa torre e disse que não era melhor que ninguém",
+    "fonte": "https://www.churchofjesuschrist.org/study/scriptures/bofm/mosiah/2?lang=por",
     "etapas": {
+     "tema": "definido",
      "texto": "gerar",
      "audio": "falta",
      "video": "espera",
@@ -238,7 +250,10 @@
    {
     "video": "v004",
     "slug": "mosias-03",
+    "tema": "Por que um anjo acordou o rei Benjamim",
+    "fonte": "https://www.churchofjesuschrist.org/study/scriptures/bofm/mosiah/3?lang=por",
     "etapas": {
+     "tema": "definido",
      "texto": "gerar",
      "audio": "falta",
      "video": "espera",
@@ -248,7 +263,10 @@
    {
     "video": "v005",
     "slug": "mosias-04",
+    "tema": "Por que o rei chamou todo mundo de mendigo",
+    "fonte": "https://www.churchofjesuschrist.org/study/scriptures/bofm/mosiah/4?lang=por",
     "etapas": {
+     "tema": "definido",
      "texto": "gerar",
      "audio": "falta",
      "video": "espera",
@@ -258,7 +276,10 @@
    {
     "video": "v006",
     "slug": "mosias-05",
+    "tema": "Por que o povo inteiro ganhou o mesmo nome",
+    "fonte": "https://www.churchofjesuschrist.org/study/scriptures/bofm/mosiah/5?lang=por",
     "etapas": {
+     "tema": "definido",
      "texto": "gerar",
      "audio": "falta",
      "video": "espera",
@@ -268,7 +289,10 @@
    {
     "video": "v007",
     "slug": "mosias-06",
+    "tema": "O rei que foi cultivar a terra pra não pesar no povo",
+    "fonte": "https://www.churchofjesuschrist.org/study/scriptures/bofm/mosiah/6?lang=por",
     "etapas": {
+     "tema": "definido",
      "texto": "gerar",
      "audio": "falta",
      "video": "espera",
@@ -278,7 +302,10 @@
    {
     "video": "v008",
     "slug": "mosias-07",
+    "tema": "Presos pelo povo que tinham ido procurar",
+    "fonte": "https://www.churchofjesuschrist.org/study/scriptures/bofm/mosiah/7?lang=por",
     "etapas": {
+     "tema": "definido",
      "texto": "gerar",
      "audio": "falta",
      "video": "espera",
@@ -288,7 +315,10 @@
    {
     "video": "v009",
     "slug": "mosias-08",
+    "tema": "As 24 placas de ouro que ninguém conseguia ler",
+    "fonte": "https://www.churchofjesuschrist.org/study/scriptures/bofm/mosiah/8?lang=por",
     "etapas": {
+     "tema": "definido",
      "texto": "gerar",
      "audio": "falta",
      "video": "espera",
@@ -298,7 +328,10 @@
    {
     "video": "v010",
     "slug": "mosias-09",
+    "tema": "O espião que não quis atacar",
+    "fonte": "https://www.churchofjesuschrist.org/study/scriptures/bofm/mosiah/9?lang=por",
     "etapas": {
+     "tema": "definido",
      "texto": "gerar",
      "audio": "falta",
      "video": "espera",
@@ -308,7 +341,10 @@
    {
     "video": "v011",
     "slug": "mosias-10",
+    "tema": "Por que eles ensinavam os filhos a odiar",
+    "fonte": "https://www.churchofjesuschrist.org/study/scriptures/bofm/mosiah/10?lang=por",
     "etapas": {
+     "tema": "definido",
      "texto": "gerar",
      "audio": "falta",
      "video": "espera",
@@ -318,7 +354,10 @@
    {
     "video": "v012",
     "slug": "mosias-11",
+    "tema": "O imposto de um quinto que bancava o luxo do rei",
+    "fonte": "https://www.churchofjesuschrist.org/study/scriptures/bofm/mosiah/11?lang=por",
     "etapas": {
+     "tema": "definido",
      "texto": "gerar",
      "audio": "falta",
      "video": "espera",
@@ -328,7 +367,10 @@
    {
     "video": "v013",
     "slug": "mosias-12",
+    "tema": "Foram interrogar o preso… e saíram interrogados",
+    "fonte": "https://www.churchofjesuschrist.org/study/scriptures/bofm/mosiah/12?lang=por",
     "etapas": {
+     "tema": "definido",
      "texto": "gerar",
      "audio": "falta",
      "video": "espera",
@@ -338,7 +380,10 @@
    {
     "video": "v014",
     "slug": "mosias-13",
+    "tema": "Por que ninguém teve coragem de tocar nele",
+    "fonte": "https://www.churchofjesuschrist.org/study/scriptures/bofm/mosiah/13?lang=por",
     "etapas": {
+     "tema": "definido",
      "texto": "gerar",
      "audio": "falta",
      "video": "espera",
@@ -348,7 +393,10 @@
    {
     "video": "v015",
     "slug": "mosias-14",
+    "tema": "O desprezado que carregava a dor de todo mundo",
+    "fonte": "https://www.churchofjesuschrist.org/study/scriptures/bofm/mosiah/14?lang=por",
     "etapas": {
+     "tema": "definido",
      "texto": "gerar",
      "audio": "falta",
      "video": "espera",
@@ -358,7 +406,10 @@
    {
     "video": "v016",
     "slug": "mosias-15",
+    "tema": "O Deus que ia descer e ser rejeitado pelo próprio povo",
+    "fonte": "https://www.churchofjesuschrist.org/study/scriptures/bofm/mosiah/15?lang=por",
     "etapas": {
+     "tema": "definido",
      "texto": "gerar",
      "audio": "falta",
      "video": "espera",
@@ -368,7 +419,10 @@
    {
     "video": "v017",
     "slug": "mosias-16",
+    "tema": "Por que a morte perdeu o ferrão",
+    "fonte": "https://www.churchofjesuschrist.org/study/scriptures/bofm/mosiah/16?lang=por",
     "etapas": {
+     "tema": "definido",
      "texto": "gerar",
      "audio": "falta",
      "video": "espera",
@@ -378,7 +432,10 @@
    {
     "video": "v018",
     "slug": "mosias-17",
+    "tema": "Por que ele não voltou atrás nem pra salvar a vida",
+    "fonte": "https://www.churchofjesuschrist.org/study/scriptures/bofm/mosiah/17?lang=por",
     "etapas": {
+     "tema": "definido",
      "texto": "gerar",
      "audio": "falta",
      "video": "espera",
@@ -388,7 +445,10 @@
    {
     "video": "v019",
     "slug": "mosias-18",
+    "tema": "O fugitivo do rei que fundou uma igreja escondido",
+    "fonte": "https://www.churchofjesuschrist.org/study/scriptures/bofm/mosiah/18?lang=por",
     "etapas": {
+     "tema": "definido",
      "texto": "gerar",
      "audio": "falta",
      "video": "espera",
@@ -398,7 +458,10 @@
    {
     "video": "v020",
     "slug": "mosias-19",
+    "tema": "O rei mandou abandonar as famílias… e muitos ficaram",
+    "fonte": "https://www.churchofjesuschrist.org/study/scriptures/bofm/mosiah/19?lang=por",
     "etapas": {
+     "tema": "definido",
      "texto": "gerar",
      "audio": "falta",
      "video": "espera",
@@ -408,7 +471,10 @@
    {
     "video": "v021",
     "slug": "mosias-20",
+    "tema": "O rei que atacou o povo errado… e acabou pedindo por ele",
+    "fonte": "https://www.churchofjesuschrist.org/study/scriptures/bofm/mosiah/20?lang=por",
     "etapas": {
+     "tema": "definido",
      "texto": "gerar",
      "audio": "falta",
      "video": "espera",
@@ -418,7 +484,10 @@
    {
     "video": "v022",
     "slug": "mosias-21",
+    "tema": "Perderam três guerras… e o alívio veio de outro jeito",
+    "fonte": "https://www.churchofjesuschrist.org/study/scriptures/bofm/mosiah/21?lang=por",
     "etapas": {
+     "tema": "definido",
      "texto": "gerar",
      "audio": "falta",
      "video": "espera",
@@ -428,7 +497,10 @@
    {
     "video": "v023",
     "slug": "mosias-22",
+    "tema": "Os guardas beberam… e o povo inteiro fugiu",
+    "fonte": "https://www.churchofjesuschrist.org/study/scriptures/bofm/mosiah/22?lang=por",
     "etapas": {
+     "tema": "definido",
      "texto": "gerar",
      "audio": "falta",
      "video": "espera",
@@ -438,7 +510,10 @@
    {
     "video": "v024",
     "slug": "mosias-23",
+    "tema": "Alma recusou ser rei… e a terra ganhou um rei mesmo assim",
+    "fonte": "https://www.churchofjesuschrist.org/study/scriptures/bofm/mosiah/23?lang=por",
     "etapas": {
+     "tema": "definido",
      "texto": "gerar",
      "audio": "falta",
      "video": "espera",
@@ -448,7 +523,10 @@
    {
     "video": "v025",
     "slug": "mosias-24",
+    "tema": "Proibidos de orar… e oraram mesmo assim",
+    "fonte": "https://www.churchofjesuschrist.org/study/scriptures/bofm/mosiah/24?lang=por",
     "etapas": {
+     "tema": "definido",
      "texto": "gerar",
      "audio": "falta",
      "video": "espera",
@@ -458,7 +536,10 @@
    {
     "video": "v026",
     "slug": "mosias-25",
+    "tema": "As sete igrejas que eram uma só",
+    "fonte": "https://www.churchofjesuschrist.org/study/scriptures/bofm/mosiah/25?lang=por",
     "etapas": {
+     "tema": "definido",
      "texto": "gerar",
      "audio": "falta",
      "video": "espera",
@@ -468,7 +549,10 @@
    {
     "video": "v027",
     "slug": "mosias-26",
+    "tema": "O rei que não quis julgar",
+    "fonte": "https://www.churchofjesuschrist.org/study/scriptures/bofm/mosiah/26?lang=por",
     "etapas": {
+     "tema": "definido",
      "texto": "gerar",
      "audio": "falta",
      "video": "espera",
@@ -478,7 +562,10 @@
    {
     "video": "v028",
     "slug": "mosias-27",
+    "tema": "Por que o pai se alegrou ao ver o filho mudo",
+    "fonte": "https://www.churchofjesuschrist.org/study/scriptures/bofm/mosiah/27?lang=por",
     "etapas": {
+     "tema": "definido",
      "texto": "gerar",
      "audio": "falta",
      "video": "espera",
@@ -488,7 +575,10 @@
    {
     "video": "v029",
     "slug": "mosias-28",
+    "tema": "O trono que nenhum filho quis",
+    "fonte": "https://www.churchofjesuschrist.org/study/scriptures/bofm/mosiah/28?lang=por",
     "etapas": {
+     "tema": "definido",
      "texto": "gerar",
      "audio": "falta",
      "video": "espera",
@@ -498,7 +588,10 @@
    {
     "video": "v030",
     "slug": "mosias-29",
+    "tema": "O rei que acabou com os reis",
+    "fonte": "https://www.churchofjesuschrist.org/study/scriptures/bofm/mosiah/29?lang=por",
     "etapas": {
+     "tema": "definido",
      "texto": "gerar",
      "audio": "falta",
      "video": "espera",
@@ -520,5 +613,5 @@
  },
  "anteriores": [],
  "fonte": "copia",
- "geradoEm": "2026-12-23T06:05:56.796Z"
+ "geradoEm": "2026-12-23T06:10:47.675Z"
 }
