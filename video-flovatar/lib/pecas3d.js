@@ -95,12 +95,21 @@ export const matBarro = (cor = '#ffffff') => liso(cor, { roughness: 0.62, side: 
 export const matOuro = (extra = {}) => { const s = superficieDoKit('ouro'); return new THREE.MeshStandardMaterial({ color: '#ffc85a', map: s.map, normalMap: s.normalMap, normalScale: new THREE.Vector2(1.4, 1.4), metalness: 1, roughness: 0.3, emissive: '#8a5a10', emissiveIntensity: 0.3, ...extra }); };
 
 // —— o lugar: chão, sombra de contato, abrigo ——
+/** As linhas de uma malha de chão com mais de um lugar fino (para o `xs` e o `zs` do chao()): vão de `de` até `ate`
+ *  (metros), uma a cada `passo` dentro de cada trecho de `finos` ([[a, b], …]) e cada vez mais afastadas para longe
+ *  deles (`cresce` metros a mais por metro de distância, até `largo`). */
+export function linhas(de, ate, finos = [], { passo = 0.7, cresce = 0.12, largo = 14 } = {}) {
+  const dist = x => finos.length ? Math.min(...finos.map(([a, b]) => x < a ? a - x : x > b ? x - b : 0)) : 0, xs = [de]; let x = de;
+  for (;;) { const p = Math.min(largo, passo + cresce * dist(x)); if (x + p * 1.5 >= ate) break; x += p; xs.push(x); }
+  xs.push(ate); return xs;
+}
 /** O terreno de um mundo: uma malha de `tam` metros de lado em volta de `centro` [x, z], fina no meio e larga ao longe.
- *  altura(x, z) → y; solo(x, z, h) → { terra (0 = capim, 1 = terra batida), tom [r, g, b] que multiplica a textura }. */
-export function chao(pai, { tam = 900, n = 300, centro = [0, 0], altura = () => 0, solo = () => ({ terra: 0, tom: [1, 1, 1] }) } = {}) {
-  const geo = new THREE.PlaneGeometry(2, 2, n, n).rotateX(-Math.PI / 2), esp = u => Math.sign(u) * (0.2 * Math.abs(u) + 0.8 * Math.abs(u) ** 3) * tam / 2;
+ *  altura(x, z) → y; solo(x, z, h) → { terra (0 = capim, 1 = terra batida), tom [r, g, b] que multiplica a textura }.
+ *  Mundo com dois lugares afastados: em vez de `tam`, `n` e `centro`, dê as linhas da malha, `xs` e `zs` (de linhas()). */
+export function chao(pai, { tam = 900, n = 300, centro = [0, 0], altura = () => 0, solo = () => ({ terra: 0, tom: [1, 1, 1] }), xs = null, zs = null } = {}) {
+  const nx = xs ? xs.length - 1 : n, nz = zs ? zs.length - 1 : n, geo = new THREE.PlaneGeometry(2, 2, nx, nz).rotateX(-Math.PI / 2), esp = u => Math.sign(u) * (0.2 * Math.abs(u) + 0.8 * Math.abs(u) ** 3) * tam / 2;
   const p = geo.attributes.position, cores = new Float32Array(p.count * 3), terras = new Float32Array(p.count);
-  for (let i = 0; i < p.count; i++) { const x = esp(p.getX(i)) + centro[0], z = esp(p.getZ(i)) + centro[1], h = altura(x, z), s = solo(x, z, h); p.setXYZ(i, x, h, z); cores.set(s.tom, i * 3); terras[i] = s.terra; }
+  for (let i = 0; i < p.count; i++) { const x = xs ? xs[i % (nx + 1)] : esp(p.getX(i)) + centro[0], z = zs ? zs[Math.floor(i / (nx + 1))] : esp(p.getZ(i)) + centro[1], h = altura(x, z), s = solo(x, z, h); p.setXYZ(i, x, h, z); cores.set(s.tom, i * 3); terras[i] = s.terra; }
   geo.setAttribute('color', new THREE.BufferAttribute(cores, 3)); geo.setAttribute('terra', new THREE.BufferAttribute(terras, 1)); geo.computeVertexNormals();
   return add(pai, new THREE.Mesh(geo, matChao()), 0, 0, 0, false, true);
 }
@@ -244,20 +253,57 @@ export function arvoreSecaGeo(sem, alt = 4.5) {
   galho(new THREE.Vector3(0, -0.2, 0), new THREE.Vector3(0.12, 1, 0.05).normalize(), alt * 0.42, alt * 0.045, 0, sem);
   return juntar(gs);
 }
+/** Uma acácia do deserto de `alt` metros, de copa chata em guarda-sol: o tronco curto que se abre em galhos compridos
+ *  e a copa larga e rasa (a largura é 1,3 × a altura). Devolve { tronco, copa }: o tronco com mat('casca', { vertexColors:
+ *  true }) e a copa com recorte('folhas', { vertexColors: true }); a cor da instância deixa a folha mais seca ou mais verde. */
+export function acaciaGeo(sem = 1, alt = 4.5) {
+  const gs = [], bolas = [], Y = new THREE.Vector3(0, 1, 0), q = new THREE.Quaternion(), m = new THREE.Matrix4(), um = new THREE.Vector3(1, 1, 1), topo = alt * 0.9;
+  const vara = (de, ate, r0, r1, n = 6) => { const dir = ate.clone().sub(de), L = dir.length(), g = pintar(cil(r1, r0, L, n, 1.2), '#ffffff'); q.setFromUnitVectors(Y, dir.normalize()); g.applyMatrix4(m.compose(de.clone().addScaledVector(dir, L / 2), q, um)); gs.push(g);
+    gs.push(pintar(esfera(r1 * 1.02, 6, 5).translate(ate.x, ate.y, ate.z), '#ffffff')); };
+  const forca = new THREE.Vector3((rnd(sem) - 0.5) * 0.1 * alt, alt * 0.34, (rnd(sem + 1) - 0.5) * 0.1 * alt);
+  vara(new THREE.Vector3(0, -0.2, 0), forca, alt * 0.05, alt * 0.036, 8);
+  for (let k = 0; k < 4; k++) {
+    const a = k / 4 * 6.283 + rnd(sem + k * 3.1) * 1.1, abre = alt * (0.3 + rnd(sem + k * 5.3) * 0.17), ponta = new THREE.Vector3(forca.x + Math.cos(a) * abre, alt * (0.79 + rnd(sem + k * 7.7) * 0.05), forca.z + Math.sin(a) * abre);
+    const meio = forca.clone().lerp(ponta, 0.52); meio.y += alt * 0.06;
+    vara(forca, meio, alt * 0.03, alt * 0.02); vara(meio, ponta, alt * 0.02, alt * 0.011, 5); bolas.push([ponta.x, topo, ponta.z, alt * 0.19]);
+    for (const j of [-1, 1]) { const b = a + j * (0.55 + rnd(sem + k * 11.3 + j) * 0.5), fim = new THREE.Vector3(meio.x + Math.cos(b) * abre * 0.6, alt * 0.82, meio.z + Math.sin(b) * abre * 0.6);
+      vara(meio, fim, alt * 0.014, alt * 0.008, 4); bolas.push([fim.x, topo, fim.z, alt * 0.17]); }
+  }
+  bolas.push([forca.x, topo + alt * 0.02, forca.z, alt * 0.2]);
+  const c = copa(sem * 3 + 7, 300, bolas, 0.6 * alt / 4.5), p = c.attributes.position;
+  for (let i = 0; i < p.count; i++) p.setY(i, topo + (p.getY(i) - topo) * 0.45);      // a copa achatada
+  return { tronco: juntar(gs), copa: c };
+}
 /** Uma tenda de duas águas (3,2 × 3,5 m, 2 m de altura): o pano com a barriga do peso, as pontas, a porta escura e as
- *  estacas. Use com mat('pano', { vertexColors: true, side: THREE.DoubleSide }); a cor de cada uma vem da instância. */
-export function tendaGeo() {
-  const a = 1.6, h = 2.05, l = 1.75, gs = [];
+ *  estacas. Use com mat('pano', { vertexColors: true, side: THREE.DoubleSide }); a cor de cada uma vem da instância.
+ *  Opções: listras (quantas faixas escuras correm ao comprido em cada água do pano grosso; 0 = liso), cordas (true = os
+ *  quatro estais das pontas, com as estacas fincadas no chão, e as estacas da barra do pano). */
+export function tendaGeo({ listras = 0, cordas = false } = {}) {
+  const a = 1.6, h = 2.05, l = 1.75, gs = [], escuro = new THREE.Color('#77695c');
   for (const lado of [-1, 1]) {
-    const g = new THREE.PlaneGeometry(1, 1, 5, 6), p = g.attributes.position, t = g.attributes.uv;
-    for (let i = 0; i < p.count; i++) { const u = t.getX(i), s = 1 - t.getY(i), z = (u - 0.5) * 2 * l;
+    let g = new THREE.PlaneGeometry(1, 1, 5, listras ? 4 * listras : 6); const p = g.attributes.position, t = g.attributes.uv, desce = [];
+    for (let i = 0; i < p.count; i++) { const u = t.getX(i), s = 1 - t.getY(i), z = (u - 0.5) * 2 * l; desce.push(s);
       p.setXYZ(i, lado * a * s * (1 + 0.04 * Math.sin(Math.PI * u)), h * (1 - s) - 0.17 * Math.sin(Math.PI * s) * (0.6 + 0.4 * Math.sin(Math.PI * u)) - 0.06 * Math.sin(Math.PI * u) * (1 - s), z); t.setXY(i, u * 2 * l / 1.4, s * 2.6 / 1.4); }
-    g.computeVertexNormals(); gs.push(pintar(g, '#ffffff'));
+    g.computeVertexNormals();
+    if (listras) {      // cada faixa é uma fileira inteira de retalhos (a cor não escorre para a vizinha)
+      const idx = g.index.array, s3 = []; for (let k = 0; k < idx.length; k += 3) { const m = (desce[idx[k]] + desce[idx[k + 1]] + desce[idx[k + 2]]) / 3; s3.push(m, m, m); }
+      g = pintar(g.toNonIndexed(), '#ffffff'); const c = g.attributes.color;
+      for (let i = 0; i < c.count; i++) if (Math.floor(s3[i] * 4 * listras) % 4 === 2) c.setXYZ(i, escuro.r, escuro.g, escuro.b);
+    } else pintar(g, '#ffffff');
+    gs.push(g);
   }
   const tri = (z, pts, cor, nz) => { const g = new THREE.BufferGeometry(), v = pts.flatMap(([x, y]) => [x, y, z]); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute([0, 0, nz, 0, 0, nz, 0, 0, nz], 3));
     g.setAttribute('uv', new THREE.Float32BufferAttribute(pts.flatMap(([x, y]) => [x / 1.4, y / 1.4]), 2)); return pintar(g, cor); };
   gs.push(tri(-l, [[a, 0], [-a, 0], [0, h - 0.06]], '#e8e8e8', -1), tri(l, [[-a, 0], [a, 0], [0, h - 0.06]], '#f4f4f4', 1), tri(l + 0.012, [[-0.52, 0], [0.52, 0], [0, 1.5]], '#14100c', 1));
   for (const z of [-l - 0.02, l + 0.03]) gs.push(pintar(cil(0.035, 0.04, h + 0.3, 5).translate(0, (h + 0.3) / 2, z), '#4a3a28'));
+  if (cordas) {
+    const Y = new THREE.Vector3(0, 1, 0), q = new THREE.Quaternion(), m = new THREE.Matrix4(), um = new THREE.Vector3(1, 1, 1);
+    const vara = (de, ate, r, cor) => { const A = new THREE.Vector3(...de), dir = new THREE.Vector3(...ate).sub(A), L = dir.length(); q.setFromUnitVectors(Y, dir.normalize()); gs.push(pintar(cil(r, r, L, 5, 0.6).applyMatrix4(m.compose(A.addScaledVector(dir, L / 2), q, um)), cor)); };
+    for (const sz of [-1, 1]) for (const sx of [-1, 1]) { const pe = [sx * 1.15, 0, sz * (l + 1.7)];
+      vara([0, h + 0.22, sz * (l + 0.02)], [pe[0], 0.12, pe[2]], 0.011, '#b4a488');                                  // o estai, do alto do pau até a estaca
+      vara([pe[0] + sx * 0.05, -0.08, pe[2] + sz * 0.07], [pe[0] - sx * 0.035, 0.24, pe[2] - sz * 0.05], 0.022, '#4a3a28'); }
+    for (const sx of [-1, 1]) for (const z of [-l * 0.92, -l * 0.31, l * 0.31, l * 0.92]) vara([sx * (a + 0.07), -0.05, z], [sx * (a - 0.02), 0.17, z], 0.02, '#4a3a28');      // as estacas da barra
+  }
   return juntar(gs);
 }
 /** Uma pedra facetada de raio 1 (escale na instância), com a forma amassada pelo ruído. det = 1 (seixo) a 3 (rocha lisa). */
@@ -265,6 +311,46 @@ export function pedraGeo(sem, det = 2) {
   const g = new THREE.IcosahedronGeometry(1, det), p = g.attributes.position;
   for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 0.72 + 0.56 * ruido(x * 1.6 + y * 1.1 + 5, z * 1.6 - y * 0.9 + 5, sem); p.setXYZ(i, x * k, y * k, z * k); }
   g.computeVertexNormals(); return g;
+}
+
+// —— o acampamento e a água ——
+/** Uma fogueira apagada (1,3 m de roda): a roda de pedras, os tocos queimados e a cinza no meio. Use com liso('#ffffff',
+ *  { vertexColors: true, roughness: 0.95, flatShading: true }). O fogo aceso é do mundo: mundo.chama(x, y + 0.1, z) e
+ *  mundo.luz(x, y + 0.7, z), que seguem o preset `fogo` do ambiente. */
+export function fogueiraGeo(sem = 1) {
+  const gs = [pintar(new THREE.CircleGeometry(0.52, 16).rotateX(-Math.PI / 2).translate(0, 0.014, 0), '#77716a'), pintar(new THREE.CircleGeometry(0.27, 12).rotateX(-Math.PI / 2).translate(0.03, 0.02, -0.02), '#a09a92')];
+  for (let k = 0; k < 10; k++) { const a = k / 10 * 6.283 + rnd(sem + k) * 0.3, r = 0.57 + rnd(sem + k * 3) * 0.07, s = 0.1 + rnd(sem + k * 5) * 0.06;
+    gs.push(pintar(pedraGeo(sem + k * 7, 1).scale(s * 1.25, s * 0.8, s).rotateY(rnd(sem + k * 9) * 6.283).translate(Math.cos(a) * r, s * 0.42, Math.sin(a) * r), ['#9a9082', '#857c70', '#a89e8e', '#6e665c'][k % 4])); }
+  for (let k = 0; k < 5; k++) { const a = k / 5 * 6.283 + rnd(sem + k * 11) * 0.8, L = 0.42 + rnd(sem + k * 13) * 0.22, r = 0.034 + rnd(sem + k * 15) * 0.02;
+    gs.push(pintar(cil(r * 0.8, r, L, 6, 0.4).rotateZ(Math.PI / 2 - 0.22).translate(L * 0.42, 0.05 + L * 0.1, 0).rotateY(a), k % 2 ? '#2a2420' : '#3c332c')); }
+  return juntar(gs);
+}
+/** Uma trouxa de pano amarrada em cima (0,55 m de largura e 0,45 de altura): o saco bojudo assentado no chão, o nó e as
+ *  duas pontas. Use com mat('pano', { vertexColors: true }); a cor de cada uma vem da instância. */
+export function trouxaGeo(sem = 1) {
+  const g = new THREE.SphereGeometry(0.27, 14, 10), p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 0.9 + 0.24 * ruido(x * 6 + 3, z * 6 + y * 4 + 3, sem), aperta = 1 - 0.55 * suave((y - 0.08) / 0.19);
+    p.setXYZ(i, x * k * aperta, Math.max(-0.13, y * 0.78) + 0.13 + 0.07 * suave((y - 0.08) / 0.19), z * k * aperta); }
+  g.computeVertexNormals(); const t = g.attributes.uv; for (let i = 0; i < t.count; i++) t.setXY(i, t.getX(i) * 1.2, t.getY(i) * 0.6);
+  const gs = [pintar(g, '#ffffff'), pintar(esfera(0.055, 8, 6).scale(1.2, 0.8, 1).translate(0, 0.42, 0), '#dcdcdc')];
+  for (const s of [-1, 1]) gs.push(pintar(cone(0.045, 0.16, 5).rotateZ(s * 1.9).translate(s * 0.1, 0.45, 0.01 * s), '#e6e6e6'));
+  return juntar(gs);
+}
+/** Uma esteira ou manta enrolada, deitada ao longo de x: `comp` metros de comprimento e `raio` de grossura, com as duas
+ *  voltas de corda. Use com matKit('esteira', { vertexColors: true }) ou mat('pano', { vertexColors: true }). */
+export function roloGeo(comp = 0.9, raio = 0.13) {
+  const gs = [pintar(cil(raio, raio, comp, 14, 0.5).rotateZ(Math.PI / 2).translate(0, raio, 0), '#ffffff')];
+  for (const s of [-1, 1]) gs.push(pintar(new THREE.TorusGeometry(raio + 0.006, 0.012, 5, 14).rotateY(Math.PI / 2).translate(s * comp * 0.28, raio, 0), '#8a7256'));
+  return juntar(gs);
+}
+/** A água de um rio, de um lago ou do mar: um espelho de `larg` (x) × `comp` (z) metros com o meio em (x, y, z), com
+ *  ondas pequenas que correm e o céu refletido. É plana: o leito é o chão que desce abaixo dela. Para ela correr com o
+ *  tempo do vídeo: mundo.aCadaQuadro.push(agua.userData.corre). Opções: cor, onda (o tamanho da onda, em metros),
+ *  relevo (quanto a onda marca o reflexo) e corre ([u, v]: a velocidade, em ondas por segundo). Devolve a malha. */
+export function agua(pai, x, y, z, { larg = 200, comp = 200, cor = '#1d6f78', onda = 7, relevo = 0.4, corre = [0.011, 0.019] } = {}) {
+  const n = superficies().onda.clone(); n.repeat.set(larg / onda, comp / onda); n.needsUpdate = true;
+  const o = add(pai, new THREE.Mesh(new THREE.PlaneGeometry(larg, comp).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: cor, roughness: 0.07, metalness: 0, normalMap: n, normalScale: new THREE.Vector2(relevo, relevo), envMapIntensity: 1.5 })), x, y, z, false, true);
+  o.userData.corre = t => n.offset.set(t * corre[0], t * corre[1]); return o;
 }
 
 // —— arquitetura ——
@@ -505,6 +591,136 @@ export function casaDeAdobe(pai, x, y, z, { w = 5, d = 4, h = 3, giro = 0, cor =
   for (let v = 0; v < 4; v++) add(cs, new THREE.Mesh(cil(0.09, 0.09, d + 0.9, 6, 1.2).rotateX(Math.PI / 2), viga), -w / 2 + (v + 0.5) * w / 4, h / 2 - 0.3, 0);
   add(cs, new THREE.Mesh(caixa(0.95, 1.6, 0.12), vao), -w / 6, -h / 2 + 0.8, d / 2 + 0.01, false); add(cs, new THREE.Mesh(caixa(0.6, 0.6, 0.12), vao), w / 4, 0.25, d / 2 + 0.01, false);
   return cs;
+}
+
+// —— a cidade do Levante antigo: casas de teto plano, muralha com ameias, torre e portão; e as coisas de dentro de casa ——
+/** A forma de uma casa de teto plano vista de fora (a cidade ao longe), para instancias(): w × d metros de planta e h até
+ *  o terraço; o meio da base em (0, 0, 0), a frente para +z, e mais `funda` metros para baixo do chão (para assentar em
+ *  ladeira). Traz a mureta do terraço, as pontas das vigas na frente, a porta de tábua e as janelas pequenas e altas. tipo:
+ *  1 = térrea; 2 = sobrado (janelas em cima); 3 = térrea com um quarto no terraço e a escada de fora. A parede é branca
+ *  (a cor vem da instância); a madeira e os vãos já vêm pintados. Use com mat('adobe', { vertexColors: true }). */
+export function casaDeTetoPlanoGeo(tipo = 1, { w = 6, d = 5, h = 3.4, funda = 2 } = {}) {
+  const gs = [], VAO = '#33261c', PAU = '#8a6a4c', BEIRA = '#f2f2f2', poe = (g, cor, x, y, z) => { gs.push(pintar(g.translate(x, y, z), cor)); };
+  const mureta = (lw, ld, y, x, z, alt = 0.45) => { for (const s of [-1, 1]) { poe(caixa(lw, alt, 0.24, 2.2), BEIRA, x, y + alt / 2, z + s * (ld / 2 - 0.12)); poe(caixa(0.24, alt, ld - 0.48, 2.2), BEIRA, x + s * (lw / 2 - 0.12), y + alt / 2, z); } };
+  const janela = (x, y, z = d / 2 + 0.012) => poe(caixa(0.48, 0.66, 0.06, 1), VAO, x, y, z);
+  poe(caixa(w, h + funda, d, 2.2), '#ffffff', 0, (h - funda) / 2, 0); mureta(w, d, h, 0, 0);
+  for (let k = 0, n = Math.max(3, Math.round(w / 0.95)); k < n; k++) poe(cil(0.07, 0.07, 0.34, 6, 0.6).rotateX(Math.PI / 2), PAU, -w / 2 + (k + 0.5) * w / n, h - 0.32, d / 2 + 0.1);
+  const px = -w * 0.2; poe(caixa(0.96, 1.9, 0.07, 1), '#7a5636', px, 0.95, d / 2 + 0.012); poe(caixa(1.36, 0.17, 0.12, 1), PAU, px, 1.98, d / 2 + 0.03);
+  janela(w * 0.24, Math.min(2.25, h - 1.0)); for (const sx of [-1, 1]) poe(caixa(0.06, 0.6, 0.46, 1), VAO, sx * (w / 2 + 0.012), Math.min(2.3, h - 0.95), -d * 0.12);
+  if (tipo === 2) { for (const fx of [-0.3, 0.05, 0.36]) janela(w * fx, h - 1.25); for (const sx of [-1, 1]) poe(caixa(0.06, 0.6, 0.46, 1), VAO, sx * (w / 2 + 0.012), h - 1.25, d * 0.2); }
+  if (tipo === 3) { const qw = w * 0.5, qd = d * 0.62, qh = 2.3, qx = -w / 2 + qw / 2 + 0.24, qz = -d / 2 + qd / 2 + 0.24;
+    poe(caixa(qw, qh, qd, 2.2), '#ffffff', qx, h + qh / 2, qz); mureta(qw, qd, h + qh, qx, qz, 0.3); poe(caixa(0.8, 1.7, 0.07, 1), VAO, qx + qw * 0.1, h + 0.85, qz + qd / 2 + 0.012);
+    for (let k = 0, n = 7; k < n; k++) poe(caixa(0.95, (k + 1) * h / n, d / n, 2.2), '#f6f6f6', w / 2 + 0.475, (k + 1) * h / n / 2, d / 2 - (k + 0.5) * d / n); }      // a escada de fora, encostada na parede do lado
+  return juntar(gs);
+}
+/** Uma casa de teto plano para ver de perto (a rua, o largo): a fachada é uma parede de verdade, com os vãos abertos, a
+ *  base de pedra, as vergas, as portas de tábua e as varas das janelas; atrás dela, o corpo da casa, a mureta do terraço
+ *  e as pontas das vigas. (x, y, z) = o meio da base; a fachada olha para +z (giro a vira); o chão é plano. Opções: w, d,
+ *  h (até o terraço), vaos (os da fachada, como em paredeGeo: sem `y` = porta, que ganha a folha de tábua; com `y` =
+ *  janela), cor, rodape (a base de pedra; 0 = sem), mureta (0,5), vigas (false = sem as pontas), funda (o embasamento de
+ *  pedra que desce abaixo do chão, para a rua em ladeira; 0 = sem). Devolve o grupo. */
+export function casaDeTetoPlano(pai, x, y, z, { w = 7, d = 5.5, h = 3.5, giro = 0, vaos = [{ x: -1.6, w: 1.0, h: 2.0 }, { x: 1.6, y: 2.2, w: 0.55, h: 0.7 }], cor = '#f3e3c8', rodape = 0.6, mureta = 0.5, vigas = true, esp = 0.5, funda = 0 } = {}) {
+  const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = giro; pai.add(g);
+  const reboco = matKit('reboco', { cor }), pau = mat('madeira', { cor: '#8f6c48' }), zf = d / 2 - esp / 2;
+  parede(g, 0, 0, zf, { larg: w, alt: h + mureta, esp, vaos, cor, rodape });
+  add(g, new THREE.Mesh(caixa(w - 0.04, h, d - esp, 2.6), reboco), 0, h / 2, -esp / 2);                                             // o corpo: as outras três paredes e a laje do terraço
+  add(g, new THREE.Mesh(caixa(w - 0.3, h - 0.1, 0.04), liso('#1c140e')), 0, h / 2 - 0.05, d / 2 - esp - 0.03, false, false);          // o escuro de dentro, atrás dos vãos
+  add(g, new THREE.Mesh(caixa(w, mureta, 0.3, 2.6), reboco), 0, h + mureta / 2, -d / 2 + 0.15);
+  for (const sx of [-1, 1]) add(g, new THREE.Mesh(caixa(0.3, mureta, d - esp - 0.3, 2.6), reboco), sx * (w / 2 - 0.15), h + mureta / 2, -esp / 2 + 0.15);
+  if (vigas) { const n = Math.max(3, Math.round(w / 0.9)), gs = []; for (let k = 0; k < n; k++) gs.push(cil(0.075, 0.075, 0.36, 8, 0.6).rotateX(Math.PI / 2).translate(-w / 2 + (k + 0.5) * w / n, h - 0.3, d / 2 + 0.12));
+    add(g, new THREE.Mesh(juntar(gs), emPe(mat('madeira', { cor: '#8f6c48' })))); }
+  for (const v of vaos) {
+    if (!(v.y > 0)) { const n = Math.max(2, Math.round(v.w / 0.3)), lt = (v.w - 0.04) / n;                                           // a folha da porta: tábuas em pé e duas travessas
+      for (let k = 0; k < n; k++) add(g, new THREE.Mesh(caixa(lt - 0.012, v.h - 0.03, 0.05, 1.2), emPe(mat('madeira', { cor: k % 2 ? '#8f6c48' : '#9c7850' }))), v.x - v.w / 2 + 0.02 + (k + 0.5) * lt, (v.h - 0.03) / 2, zf - 0.08);
+      for (const q of [0.22, 0.78]) add(g, new THREE.Mesh(caixa(v.w - 0.06, 0.1, 0.03, 1.2), pau), v.x, v.h * q, zf - 0.04);
+    } else for (const dx of v.w > 0.7 ? [-v.w / 6, v.w / 6] : [0]) add(g, new THREE.Mesh(cil(0.022, 0.022, v.h, 6, 0.6), pau), v.x + dx, v.y + v.h / 2, zf);
+  }
+  if (funda > 0) add(g, new THREE.Mesh(caixa(w + 0.14, funda, d + 0.14, 1.6), mat('pedra', { cor: '#d8cfc0' })), 0, -funda / 2, 0);
+  g.userData = { w, d, h }; return g;
+}
+/** A forma de um lanço de muralha de cidade: `larg` metros de comprido (ao longo de x, o meio em x = 0) e `alt` do chão
+ *  ao adarve, com as ameias no lado de fora (+z) e mais `funda` metros para baixo do chão (para acompanhar a ladeira).
+ *  Use com mat('pedra'). Opções: esp (1,8), funda (3), ameias (false = sem). */
+export function muralhaGeo(larg, alt, { esp = 1.8, funda = 3, ameias = true } = {}) {
+  const gs = [caixa(larg, alt + funda, esp, 1.6).translate(0, (alt - funda) / 2, 0)], n = Math.max(1, Math.round(larg / 1.75));
+  if (ameias) for (let k = 0; k < n; k++) gs.push(caixa(0.95, 0.8, 0.5, 1.6).translate(-larg / 2 + (k + 0.5) * larg / n, alt + 0.4, esp / 2 - 0.25));
+  return juntar(gs);
+}
+/** A forma de uma torre quadrada de muralha: `lado` × `lado` metros e `alt` até o terraço, com a faixa saliente no alto,
+ *  as ameias dos quatro lados e uma seteira estreita na frente (+z); `funda` metros para baixo do chão.
+ *  Use com mat('pedra', { vertexColors: true }). */
+export function torreGeo(lado = 5, alt = 10, { funda = 3 } = {}) {
+  const gs = [pintar(caixa(lado, alt + funda, lado, 1.6).translate(0, (alt - funda) / 2, 0), '#ffffff'), pintar(caixa(lado + 0.3, 0.45, lado + 0.3, 1.6).translate(0, alt - 0.22, 0), '#f4f4f4')];
+  const n = Math.max(2, Math.round(lado / 1.7));
+  for (let k = 0; k < n; k++) { const u = -lado / 2 + (k + 0.5) * lado / n;
+    for (const s of [-1, 1]) { gs.push(pintar(caixa(0.95, 0.8, 0.5, 1.6).translate(u, alt + 0.4, s * (lado / 2 - 0.1)), '#ffffff')); if (Math.abs(u) < lado / 2 - 0.8) gs.push(pintar(caixa(0.5, 0.8, 0.95, 1.6).translate(s * (lado / 2 - 0.1), alt + 0.4, u), '#ffffff')); } }
+  gs.push(pintar(caixa(0.3, 1.1, 0.06, 1).translate(0, alt * 0.66, lado / 2 + 0.012), '#33261c'));
+  return juntar(gs);
+}
+/** O portão de uma cidade murada, visto de fora: o pano de muralha com a passagem, a verga de madeira, as ameias, as duas
+ *  torres dos lados (um pouco à frente) e as duas folhas de tábua abertas para dentro. (x, y, z) = o meio da soleira; a
+ *  frente (o lado de fora) olha para +z. Opções: vao (a largura da passagem, 4,2), alt (a altura dela, 4,6), larg (o pano
+ *  entre as torres, 8), topo (a altura do pano, 7,4), esp (a fundura da passagem, 4), torre (o lado, 5), altTorre (10,5),
+ *  funda (quanto tudo desce abaixo do chão), cor. Devolve o grupo. Nada de brasão nem de estandarte. */
+export function portaoDaCidade(pai, x, y, z, { vao = 4.2, alt = 4.6, larg = 8, topo = 7.4, esp = 4, torre = 5, altTorre = 10.5, funda = 3, giro = 0, cor = '#eadcc0' } = {}) {
+  const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = giro; pai.add(g);
+  const pedra = mat('pedra', { cor, vertexColors: true }), pau = mat('madeira', { cor: '#7c5c3e' }), lado = (larg - vao) / 2;
+  const pano = [pintar(paredeGeo(larg, topo, esp, [{ x: 0, w: vao, h: alt }], { uv: 1.6, chanfro: 0.04 }), '#ffffff'), pintar(muralhaGeo(larg, 0.02, { esp, funda: 0 }).translate(0, topo - 0.02, 0), '#ffffff')];
+  for (const sx of [-1, 1]) { pano.push(pintar(caixa(lado, funda, esp, 1.6).translate(sx * (vao + lado) / 2, -funda / 2, 0), '#ffffff'));
+    pano.push(torreGeo(torre, altTorre, { funda }).translate(sx * (larg + torre) / 2, 0, esp / 2 - torre / 2 + 1.2)); }
+  add(g, new THREE.Mesh(juntar(pano), pedra));
+  add(g, new THREE.Mesh(caixa(vao + 1.2, 0.5, esp + 0.16, 1.2), pau), 0, alt + 0.2, 0);                                              // a verga: uma viga grossa de ponta a ponta da passagem
+  for (const sx of [-1, 1]) { const folha = new THREE.Group(); folha.position.set(sx * (vao / 2 - 0.06), 0, -esp / 2 + 0.25); folha.rotation.y = sx * 1.32; g.add(folha);      // as folhas abertas para dentro
+    const n = 5, lt = (vao / 2 - 0.06) / n; for (let k = 0; k < n; k++) add(folha, new THREE.Mesh(caixa(lt - 0.015, alt - 0.1, 0.09, 1.2), emPe(mat('madeira', { cor: k % 2 ? '#7c5c3e' : '#8a6846' }))), -sx * (k + 0.5) * lt, (alt - 0.1) / 2, 0);
+    for (const q of [0.18, 0.5, 0.82]) add(folha, new THREE.Mesh(caixa(vao / 2 - 0.12, 0.16, 0.05, 1.2), pau), -sx * (vao / 4 - 0.03), alt * q, 0.07); }
+  g.userData = { vao, alt, larg, topo, esp }; return g;
+}
+/** Uma lamparina de barro (o pires de azeite com o bico apertado, de uns 14 cm), para a mesa, o nicho ou a prateleira.
+ *  (x, y, z) = onde ela se apoia; o bico aponta para +x (giro o vira). A chama e a luz são do mundo: ponha
+ *  mundo.chama(...peca.userData.pavio, { tam: 0.1 }) e mundo.luz(...) (o pavio vem no espaço do `pai`). Opções: s, cor. */
+export function lamparina(pai, x, y, z, { s = 1, giro = 0, cor = '#b0683e' } = {}) {
+  const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = giro; g.scale.setScalar(s); pai.add(g);
+  const pires = new THREE.LatheGeometry([[0.001, 0], [0.04, 0], [0.066, 0.018], [0.072, 0.04], [0.063, 0.04], [0.036, 0.014], [0.001, 0.014]].map(([a, b]) => new THREE.Vector2(a, b)), 14);
+  const bico = cil(0.012, 0.03, 0.07, 7, 0.3).rotateZ(-Math.PI / 2 + 0.35).translate(0.085, 0.036, 0), alca = new THREE.TorusGeometry(0.022, 0.007, 5, 10).rotateY(Math.PI / 2).translate(-0.078, 0.028, 0);
+  add(g, new THREE.Mesh(juntar([pires, bico, alca]), matBarro(cor)), 0, 0, 0, false);
+  add(g, new THREE.Mesh(cil(0.004, 0.004, 0.02, 5, 0.2), liso('#2a2018')), 0.118, 0.058, 0, false);                                  // o pavio
+  const c = Math.cos(giro), sn = Math.sin(giro); g.userData.pavio = [x + 0.118 * s * c, y + 0.064 * s, z - 0.118 * s * sn]; return g;
+}
+/** Uma cama baixa de madeira (o estrado de travessas, o colchão de palha, o rolo de cabeceira e a manta dobrada aos pés).
+ *  (x, y, z) = o meio, no chão; o comprido corre ao longo de x, a cabeceira do lado -x (giro a vira). Opções: comp (2),
+ *  larg (0,95), alt (0,4: o alto do estrado), cor, manta (a cor; null = sem). grupo.userData.alto = o alto do colchão
+ *  (quem deita fica nessa altura: c.pe(x, z, { y })). */
+export function cama(pai, x, y, z, { comp = 2, larg = 0.95, alt = 0.4, giro = 0, cor = '#9a7650', manta = '#a8503a' } = {}) {
+  const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = giro; pai.add(g); const pau = mat('madeira', { cor }), pe = emPe(mat('madeira', { cor })), pano = c => mat('pano', { cor: c });
+  for (const sx of [-1, 1]) { for (const sz of [-1, 1]) add(g, new THREE.Mesh(caixa(0.09, alt + (sx < 0 ? 0.28 : 0.06), 0.09, 1.2), pe), sx * (comp / 2 - 0.045), (alt + (sx < 0 ? 0.28 : 0.06)) / 2, sz * (larg / 2 - 0.045));
+    add(g, new THREE.Mesh(caixa(0.06, 0.14, larg - 0.18, 1.2), pau), sx * (comp / 2 - 0.045), alt - 0.07, 0); }
+  for (const sz of [-1, 1]) add(g, new THREE.Mesh(caixa(comp - 0.18, 0.14, 0.06, 1.2), pau), 0, alt - 0.07, sz * (larg / 2 - 0.045));
+  add(g, new THREE.Mesh(caixa(0.05, 0.2, larg - 0.18, 1.2), pau), -comp / 2 + 0.045, alt + 0.16, 0);                                  // a travessa da cabeceira
+  add(g, new THREE.Mesh(caixa(comp - 0.2, 0.13, larg - 0.12, 0.9), pano('#e2d4b4')), 0, alt + 0.045, 0);                              // o colchão
+  add(g, new THREE.Mesh(cil(0.085, 0.085, larg - 0.24, 12, 0.7).rotateX(Math.PI / 2), pano('#d8c8a4')), -comp / 2 + 0.26, alt + 0.19, 0);   // o rolo de cabeceira
+  if (manta) { add(g, new THREE.Mesh(caixa(comp * 0.3, 0.07, larg - 0.08, 0.7), pano(manta)), comp / 2 - comp * 0.15 - 0.1, alt + 0.145, 0);
+    add(g, new THREE.Mesh(caixa(comp * 0.3, 0.05, larg - 0.2, 0.7), pano(manta)), comp / 2 - comp * 0.15 - 0.13, alt + 0.2, 0); }
+  g.userData.alto = alt + 0.11; return g;
+}
+/** Um baú de tábuas com a tampa, duas cintas de metal escuro e o fecho. (x, y, z) = o meio, no chão; a frente para +z.
+ *  Opções: larg (0,9), prof (0,5), alt (0,5, com a tampa), giro, cor, cinta (a cor do metal). Fechado: o que há dentro
+ *  é a cena que conta (um brilho, uma peça 2D). */
+export function bau(pai, x, y, z, { larg = 0.9, prof = 0.5, alt = 0.5, giro = 0, cor = '#94704a', cinta = '#4c4032' } = {}) {
+  const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = giro; pai.add(g); const pau = mat('madeira', { cor }), metal = liso(cinta, { roughness: 0.55, metalness: 0.6 }), ht = alt * 0.2, hc = alt - ht - 0.05;
+  for (const sx of [-1, 1]) add(g, new THREE.Mesh(caixa(0.1, 0.05, prof, 1.2), pau), sx * (larg / 2 - 0.1), 0.025, 0);                 // os pés
+  add(g, new THREE.Mesh(caixa(larg, hc, prof, 0.9), pau), 0, 0.05 + hc / 2, 0);
+  add(g, new THREE.Mesh(caixa(larg + 0.05, ht, prof + 0.05, 0.9), mat('madeira', { cor: new THREE.Color(cor).multiplyScalar(1.12) })), 0, alt - ht / 2, 0);
+  for (const sx of [-1, 1]) { add(g, new THREE.Mesh(caixa(0.07, hc + 0.004, prof + 0.016, 1), metal), sx * larg * 0.28, 0.05 + hc / 2, 0); add(g, new THREE.Mesh(caixa(0.07, ht + 0.012, prof + 0.066, 1), metal), sx * larg * 0.28, alt - ht / 2, 0); }
+  add(g, new THREE.Mesh(caixa(0.09, 0.12, 0.03, 1), metal), 0, alt - ht - 0.03, prof / 2 + 0.02);
+  g.userData.alto = alt; return g;
+}
+/** Uma prateleira de parede: a tábua em cima de duas mãos-francesas. (x, y, z) = o meio da tábua, encostada na parede; a
+ *  frente para +z. Opções: larg (1,2), prof (0,26), giro, cor. O que vai em cima apoia em y + 0,02. */
+export function prateleira(pai, x, y, z, { larg = 1.2, prof = 0.26, giro = 0, cor = '#8f6c48' } = {}) {
+  const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = giro; pai.add(g); const pau = mat('madeira', { cor });
+  add(g, new THREE.Mesh(caixa(larg, 0.04, prof, 1.2), pau), 0, 0, prof / 2);
+  for (const sx of [-1, 1]) { add(g, new THREE.Mesh(caixa(0.05, 0.22, 0.05, 1.2), pau), sx * (larg / 2 - 0.14), -0.13, 0.025); viga(g, [sx * (larg / 2 - 0.14), -0.22, 0.04], [sx * (larg / 2 - 0.14), -0.03, prof - 0.04], { larg: 0.04, alt: 0.04, cor }); }
+  return g;
 }
 
 // —— ruínas ——

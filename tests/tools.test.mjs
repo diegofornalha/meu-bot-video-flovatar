@@ -82,7 +82,7 @@ test('montar: fichas prontas, ficha e derivada da própria cena, e as recusas', 
   usa({ personagens: ['benjamim'], vale3d: 'zaraenla' }); assert.deepEqual(montar(cena).vales, ['zaraenla']);
   for (const f of ['fundo3d.js', 'vendor/three.module.js', 'vendor/three.core.js', 'vales/zaraenla.js', 'ceus/dia-nublado.jpg']) assert.ok(fs.existsSync(path.join(cena, f)), f);
   for (const f of ['pecas3d.js', 'vales/palacio.js', 'vales/ruinas.js']) assert.ok(!fs.existsSync(path.join(cena, f)), `${f} não foi pedido: o zaraenla não usa o kit de peças`);
-  usa({ vale3d: 'atlantida' }); assert.throws(() => montar(cena), /não existe o vale "atlantida" \(há: palacio, ruinas, zaraenla\)/);
+  usa({ vale3d: 'atlantida' }); assert.throws(() => montar(cena), /não existe o vale "atlantida" \(há: deserto, jerusalem, palacio, ruinas, zaraenla\)/);
   usa({ vale3d: ['../fundo3d'] }); assert.throws(() => montar(cena), /nome de vale inválido/);
   usa({ vale3d: 7 }); assert.throws(() => montar(cena), /nome de vale inválido/);
   usa({ pecas: ['t'], derivadas: { t: { base: 143, troca: { 'vermelho': '#fff' } } } }); assert.throws(() => montar(cena), /#hex/);
@@ -101,7 +101,7 @@ test('montar: fichas prontas, ficha e derivada da própria cena, e as recusas', 
 test('montar: o mundo feito com o kit leva o pecas3d.js junto, e só o mundo pedido vai para a pasta', async () => {
   const d = tmp('montar-kit-'), cena = path.join(d, 'cena'); process.env.FLOVATAR_CATALOGO = catalogoFalso(path.join(d, 'catalogo.json'));
   const { montar, vales, usaDoMundo } = await import('../video-flovatar/tools/montar.mjs');
-  assert.deepEqual(vales().map(v => v.nome), ['palacio', 'ruinas', 'zaraenla']);
+  assert.deepEqual(vales().map(v => v.nome), ['deserto', 'jerusalem', 'palacio', 'ruinas', 'zaraenla']);
   for (const v of vales()) assert.ok(v.sobre.length > 20, `lib/vales/${v.nome}.js começa com uma linha que diz o que o mundo é`);
   assert.deepEqual(usaDoMundo('zaraenla'), []); assert.deepEqual(usaDoMundo('palacio'), ['pecas3d.js']); assert.deepEqual(usaDoMundo('ruinas'), ['pecas3d.js']);
   fs.mkdirSync(cena); fs.writeFileSync(path.join(cena, 'usa.json'), JSON.stringify({ vale3d: 'palacio' }));
