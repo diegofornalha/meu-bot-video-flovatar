@@ -9,6 +9,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { copiarLeitor } from './ajuda.mjs';
 
 const RAIZ = fileURLToPath(new URL('..', import.meta.url)), SERVER = path.join(RAIZ, 'video-flovatar', 'server.mjs');
 const temGit = spawnSync('git', ['--version']).status === 0;
@@ -21,7 +22,8 @@ function serieComGit(feitos = 3) {
   fs.mkdirSync(path.join(d, 'motor', 'audio'), { recursive: true }); fs.mkdirSync(path.join(motor, 'ferramentas'), { recursive: true }); fs.mkdirSync(path.join(motor, 'video-flovatar'));
   for (const n of [1, 2, 3]) fs.writeFileSync(path.join(d, 'motor', 'audio', `00${n}_hist${n}.mp3`), '');
   fs.writeFileSync(path.join(d, 'ESTADO-FILA.md'), '# a passagem da rodada 1');
-  for (const f of ['ferramentas/rodada.sh', 'ferramentas/andamento.sh', 'video-flovatar/serie.mjs']) fs.copyFileSync(path.join(RAIZ, f), path.join(motor, f));
+  for (const f of ['ferramentas/rodada.sh', 'ferramentas/andamento.sh']) fs.copyFileSync(path.join(RAIZ, f), path.join(motor, f));
+  copiarLeitor(path.join(motor, 'video-flovatar'));
   spawnSync('git', ['init', '-q', '--bare', '-b', 'main', remoto]); spawnSync('git', ['init', '-q', '-b', 'main', motor]);
   g('add', '.'); g('commit', '-q', '-m', 'motor');
   for (const n of [1, 2, 3].slice(0, feitos)) g('commit', '-q', '--allow-empty', '-m', `v00${n}: História ${n} aprovada`);
@@ -85,7 +87,7 @@ test('andamento.sh: o histórico das etapas vai no commit do andamento, e a roda
 test('serie.mjs rodada nova: uma cópia de trabalho ao lado não fecha a rodada da série de verdade', { skip: !temGit }, () => {
   const { d, motor } = serieComGit(3);
   try {
-    const outro = path.join(d, 'motor-copia'); fs.mkdirSync(path.join(outro, 'video-flovatar'), { recursive: true }); fs.copyFileSync(path.join(RAIZ, 'video-flovatar', 'serie.mjs'), path.join(outro, 'video-flovatar', 'serie.mjs'));
+    const outro = path.join(d, 'motor-copia'); copiarLeitor(path.join(outro, 'video-flovatar'));
     const r = spawnSync(process.execPath, [path.join(outro, 'video-flovatar', 'serie.mjs'), 'rodada', 'nova'], { encoding: 'utf8', env: { ...process.env, VIDEOS_DIR: '' } });
     assert.equal(r.status, 2); assert.match(r.stderr, /este não é o motor da pasta da série/);
     assert.equal(fs.existsSync(path.join(motor, 'serie', 'rodada.json')), false);
@@ -108,6 +110,8 @@ test('Estúdio na máquina da série: o botão fecha a rodada, publica e a pági
   try {
     await comEstudio({ SERIE_DIR: d }, async pede => {
       const [, antes] = await pede('/api/serie'); assert.equal(antes.resumo.total, 3); assert.deepEqual(antes.rodada.pendencias, []);
+      // a página recebe o perfil da série junto com o andamento: as etapas, na ordem, e as pastas das entregas
+      assert.equal(antes.perfil.id, 'curtos'); assert.deepEqual(antes.perfil.etapas.map(e => e.k), ['tema', 'texto', 'audio', 'video', 'short']); assert.equal(antes.perfil.pastas.videos, 'entregas/3-videos'); assert.equal(antes.tipo, 'curtos');
       assert.deepEqual((await pede('/api/rodada/nova', {}))[0], 400, 'sem dizer qual rodada fecha: recusa');
       const [st, e] = await pede('/api/rodada/nova', { fecha: 3 }); assert.equal(st, 400); assert.match(e.erro, /a rodada atual é a 1, não a 3/);
       const [ok, r] = await pede('/api/rodada/nova', { fecha: 1 });

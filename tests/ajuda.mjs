@@ -5,10 +5,15 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { ARQUIVOS_DO_LEITOR } from '../video-flovatar/perfil.mjs';
 
 export const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const MODULO = path.join(RAIZ, 'video-flovatar');
 export const tmp = nome => fs.mkdtempSync(path.join(os.tmpdir(), nome));
+/** Copia o leitor da série (serie.mjs e o que ele importa) para a pasta video-flovatar de um motor de mentira. */
+export function copiarLeitor(destino) {
+  for (const f of ARQUIVOS_DO_LEITOR) { fs.mkdirSync(path.dirname(path.join(destino, f)), { recursive: true }); fs.copyFileSync(path.join(MODULO, f), path.join(destino, f)); }
+}
 
 /** Um catalogo.json com as peças 1 a 900: cada uma é um retângulo no quadrado 3000×3000 (a 834, um fundo inteiro). */
 export function catalogoFalso(arquivo) {

@@ -3,11 +3,12 @@
 # a pasta da série) e leva junto o serie/postados.json (o que foi para o YouTube), o serie/etapas.json (a etapa de cada vídeo em
 # produção), o serie/etapas-historico.jsonl (a hora de cada mudança de etapa: é dele que sai o tempo por etapa) e as rodadas
 # (serie/rodada.json e serie/rodadas/). Um commit só, com autor genérico; ANDAMENTO_MSG troca a mensagem.
-#   sh ferramentas/andamento.sh            (de qualquer lugar; a pasta da série é SERIE_DIR ou ~/Desktop/vídeos/flovatar)
+#   sh ferramentas/andamento.sh            (de qualquer lugar; a pasta da série é SERIE_DIR ou a do perfil: ~/Desktop/vídeos/flovatar nos vídeos curtos)
 # Recusa se houver outro arquivo em stage no motor, e não publica nada com caminho da máquina, e-mail ou chave.
 set -e
-M=$(cd "$(dirname "$0")/.." && pwd); V="${SERIE_DIR:-${VIDEOS_DIR:-$HOME/Desktop/vídeos/flovatar}}"
+M=$(cd "$(dirname "$0")/.." && pwd)
 cd "$M"
+V="${SERIE_DIR:-${VIDEOS_DIR:-$(node video-flovatar/serie.mjs pasta)}}"
 [ -z "$(git diff --cached --name-only)" ] || { echo "há arquivos em stage no motor: publique o andamento depois do commit deles"; exit 1; }
 node video-flovatar/serie.mjs exportar "$V" serie/andamento.json
 git add serie/andamento.json; for f in serie/audios-aprovados.json serie/postados.json serie/etapas.json serie/etapas-historico.jsonl serie/rodada.json serie/rodadas; do [ -e "$f" ] && git add "$f"; done

@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { copiarLeitor } from './ajuda.mjs';
 import { vDe, pastaDoVideo, pastaDe, lerRodada, lerRodadasFechadas, novaRodada, linhaDoQueFalta, lerSerie, prontosDoGit, andamentos, exportar, limpar, urlDaCopia, historicoDoGit, ritmo, marcarPostado, lerPostados, horariosLivres, dataPostagem, marcarEtapa, lerEtapas, etapaDosArquivos, ETAPAS, lerHistorico, passagens, resumoTempos, duracoesDasNarracoes, duracaoTxt, relatorioDosTempos } from '../video-flovatar/serie.mjs';
 
 /** A medida do tempo por etapa de uma série sem nenhuma etapa registrada. */
@@ -448,7 +449,7 @@ test('serie.mjs tempos: a medida da rodada, cada fechado, quem está em produç�
   assert.deepEqual(relatorioDosTempos(motor, { agora, video: 'v099' }), ['v099: nenhuma etapa registrada']);
   assert.throws(() => relatorioDosTempos(motor, { agora, video: 'treze' }), /vídeo inválido/);
   // pelo terminal, no motor desta cópia
-  const copia = path.join(motor, 'video-flovatar'); fs.mkdirSync(copia); fs.copyFileSync(new URL('../video-flovatar/serie.mjs', import.meta.url), path.join(copia, 'serie.mjs'));
+  const copia = path.join(motor, 'video-flovatar'); copiarLeitor(copia);
   const roda = (...a) => spawnSync(process.execPath, [path.join(copia, 'serie.mjs'), ...a], { encoding: 'utf8' });
   const r = roda('tempos'); assert.equal(r.status, 0, r.stderr); assert.match(r.stdout, /^Tempo por etapa, rodada 1: 1 vídeo fechado\n/); assert.match(r.stdout, /em produção:\n  v014 /);
   assert.match(roda('tempos', 'v013').stdout, /^v013, passagem 1 de 1: fechada, 1 h 59 min, 2 idas à revisão\n/);
