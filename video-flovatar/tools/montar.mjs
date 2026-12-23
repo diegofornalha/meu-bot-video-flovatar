@@ -7,7 +7,8 @@
 //     "derivadas": { "tunica-cinza": { "base": 143, "troca": { "#eaeaea": "#888" } } },                               (opcional)
 //     "vale3d": "zaraenla" }                            cenário 3D de lib/vales/ (um nome ou uma lista; opcional)
 // e grava na pasta: pecas.json (só as peças usadas + as fichas resolvidas), flov.js, tempos.js, index.html e a fonte;
-// com "vale3d", também fundo3d.js, vendor/ (o three.js), vales/<nome>.js e ceus/ (as fotos de céu).
+// com "vale3d", também fundo3d.js, vendor/ (o three.js), vales/<nome>.js, ceus/ (as fotos de céu) e, se o mundo pedido
+// é feito com o kit de peças, pecas3d.js.
 // O tempos.json (o tempo de cada palavra) já fica na pasta da cena; num clone do repositório, "audio": "NNN_slug" busca em audio/.
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -25,9 +26,11 @@ export const OLHOS = {
 };
 export const BOCAS = { padrao: { sorriso: 442, feliz: 434, aberta: 437, triste: 429, grito: 440, dentes: 428 } };
 const ANIMADA = /@keyframes|<animate/;
-/** Os vales 3D que existem (lib/vales/<nome>.js), com a primeira linha do comentário de cada um. */
+/** Os mundos 3D que existem (lib/vales/<nome>.js: vales, salões, ruínas), com a primeira linha do comentário de cada um. */
 export const vales = () => fs.readdirSync(path.join(RAIZ, 'lib/vales')).filter(f => f.endsWith('.js')).sort()
   .map(f => ({ nome: f.slice(0, -3), sobre: (fs.readFileSync(path.join(RAIZ, 'lib/vales', f), 'utf8').match(/^\/\/\s*(.+)/) || [, ''])[1] }));
+/** O que um mundo usa de lib/ além do motor (hoje, o kit de peças pecas3d.js): os arquivos que ele importa de "../". */
+export const usaDoMundo = nome => [...new Set([...fs.readFileSync(path.join(RAIZ, 'lib/vales', nome + '.js'), 'utf8').matchAll(/from\s*['"]\.\.\/([\w.-]+\.js)['"]/g)].map(m => m[1]))].filter(f => f !== 'fundo3d.js');
 
 let cache = null;
 export function catalogo() {
@@ -110,6 +113,10 @@ export function montar(H) {
     fs.copyFileSync(path.join(RAIZ, 'lib/fundo3d.js'), path.join(H, 'fundo3d.js'));
     for (const f of ['three.module.js', 'three.core.js']) fs.copyFileSync(path.join(RAIZ, 'lib/vendor', f), path.join(H, 'vendor', f));
     for (const v of v3) fs.copyFileSync(path.join(RAIZ, 'lib/vales', v + '.js'), path.join(H, 'vales', v + '.js'));
+    for (const f of new Set(v3.flatMap(usaDoMundo))) {      // o kit de peças, só quando um mundo pedido é feito com ele
+      if (!fs.existsSync(path.join(RAIZ, 'lib', f))) throw new Error(`vale3d: o mundo importa lib/${f}, que não existe no módulo`);
+      fs.copyFileSync(path.join(RAIZ, 'lib', f), path.join(H, f));
+    }
     fs.mkdirSync(path.join(H, 'ceus'), { recursive: true });      // as fotos de céu (CC0), que também iluminam o vale
     for (const f of fs.readdirSync(path.join(RAIZ, 'lib/ceus')).filter(f => f.endsWith('.jpg'))) fs.copyFileSync(path.join(RAIZ, 'lib/ceus', f), path.join(H, 'ceus', f));
   }
@@ -123,6 +130,7 @@ export function lista() {
   l.push('', '## Peças do módulo (pecas/*.svg; "fundo-*" são cenários 3000×3000)');
   l.push(fs.readdirSync(path.join(RAIZ, 'pecas')).filter(f => f.endsWith('.svg')).map(f => f.slice(0, -4)).sort().join(', '));
   l.push('', '## Vales 3D (usa.json: "vale3d"; na cena: await mundo3d(nome) do fundo3d.js, como fundo de palco.cena)');
+  l.push('(os mundos 3D: vale, salão, ruínas. Os lugares, as câmeras sugeridas e os ambientes de cada um estão no alto de lib/vales/<nome>.js)');
   for (const v of vales()) l.push(`${v.nome} · ${v.sobre}`);
   l.push('', '## Derivadas prontas (peça do catálogo com cores trocadas)');
   for (const [k, d] of Object.entries(ler(path.join(RAIZ, 'pecas/derivadas.json')))) l.push(`${k} · base ${d.base} · ${d.nota || ''}`);

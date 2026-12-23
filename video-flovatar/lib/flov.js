@@ -128,10 +128,12 @@ export class Personagem {
   }
   /** p: { x, y, s, dir (1 = olha para a direita, -1 = esquerda), e (expressão), fala, pisca, inclina (graus, + = para a frente),
    *  pulo (px do cenário), sx, sy (estica a partir dos pés), op, acess (nome do acessório ou null), vis,
-   *  sai (true = pode estar cortado na borda de propósito: entrando ou saindo do quadro) } */
+   *  sai (true = pode estar cortado na borda de propósito: entrando ou saindo do quadro).
+   *  Em cena com mundo 3D, x, y e s vêm do c.pe(x, z): pose({ ...c.pe(1.2, -3), e: 'feliz' }, t). Quem fica fora do mundo
+   *  de propósito (preso à tela) leva solto: true. } */
   pose(p, t) {
-    const { x = 1500, y = 2690, s = 0.5, dir = 1, e = 'neutro', fala = false, pisca = true, inclina = 0, pulo = 0, sx = 1, sy = 1, op = 1, acess = null, vis = true, sai = false } = p;
-    const on = vis && op > 0.001; this.g.style.display = on ? '' : 'none'; this.u = { x, y, s, dir, on, sai }; if (!on) return;
+    const { x = 1500, y = 2690, s = 0.5, dir = 1, e = 'neutro', fala = false, pisca = true, inclina = 0, pulo = 0, sx = 1, sy = 1, op = 1, acess = null, vis = true, sai = false, m3 = null, solto = false } = p;
+    const on = vis && op > 0.001; this.g.style.display = on ? '' : 'none'; this.u = { x, y, s, dir, on, sai, m3, solto, pulo, inclina, sx, sy, op }; if (!on) return;
     this.g.setAttribute('opacity', op);
     this.g.setAttribute('transform', `translate(${x} ${y}) scale(${s * dir} ${s}) translate(${-PE[0]} ${-PE[1]})`);
     this.c.setAttribute('transform', `translate(${PE[0]} ${PE[1] - pulo / s}) rotate(${inclina}) scale(${sx} ${sy}) translate(${-PE[0]} ${-PE[1]})`);
@@ -160,6 +162,33 @@ export class Objeto {
   }
 }
 
+/** O recorte do desenho do personagem que vira a silhueta: um quadrado do espaço da peça, com folga em volta do corpo. */
+export const SILHUETA = { x: 441, y: 560, lado: 2200, n: 512 };
+/** A silhueta de um personagem: o desenho dele (sem a sombra chapada) num canvas, um pouco engordado para cobrir o traço.
+ *  Devolve { tela, u0, v0, k }: u0, v0 = onde ele pisa dentro do recorte (0 a 1, a partir de baixo e da esquerda);
+ *  k = o lado do recorte em alturas do personagem. */
+async function silhueta(a) {
+  const { x, y, lado, n } = SILHUETA, ser = new XMLSerializer(), dentro = [...a.c.children].map(f => ser.serializeToString(f)).join('');
+  const svg = `<svg xmlns="${NS}" viewBox="${x} ${y} ${lado} ${lado}" width="${n}" height="${n}">${dentro}</svg>`;
+  const img = new Image(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); await img.decode();
+  const tela = document.createElement('canvas'); tela.width = tela.height = n; const g = tela.getContext('2d');
+  g.shadowColor = '#000'; g.shadowBlur = 5; g.drawImage(img, 0, 0, n, n); g.drawImage(img, 0, 0, n, n);
+  return { tela, u0: (PE[0] - x) / lado, v0: (y + lado - PE[1]) / lado, k: lado / MED.alt };
+}
+/** Desenha primeiro quem está mais longe da câmera do mundo 3D: troca de lugar só os personagens, dentro da camada de
+ *  cada um (o que não é personagem fica onde está). Empate (até 2 cm) fica na ordem em que foram criados. */
+function porDistancia(atores, fundos) {
+  const camadas = new Map();
+  atores.forEach((a, i) => { const pai = a.g.parentNode; if (!camadas.has(pai)) camadas.set(pai, []); camadas.get(pai).push({ g: a.g, f: Math.round(Math.min(fundos[i], 1e6) * 50), i }); });
+  for (const [pai, lista] of camadas) {
+    if (lista.length < 2) continue;
+    const agora = lista.map(k => k.g).sort((p, q) => p.compareDocumentPosition(q) & 4 ? -1 : 1), querida = [...lista].sort((p, q) => q.f - p.f || p.i - q.i).map(k => k.g);
+    if (agora.every((no, i) => no === querida[i])) continue;
+    const marcas = agora.map(no => { const m = document.createComment(''); pai.replaceChild(m, no); return m; });
+    marcas.forEach((m, i) => pai.replaceChild(querida[i], m));
+  }
+}
+
 export class Cena {
   constructor(palco, nome, ini, fim, fundo) {
     this.palco = palco; this.nome = nome; this.ini = ini; this.fim = fim;
@@ -169,8 +198,14 @@ export class Cena {
     this.mundo3d = fundo && typeof fundo === 'object' && typeof fundo.pintar === 'function' ? fundo : null;
     this.fundo = fundo != null && !this.mundo3d ? grupo(palco.dados.pecas[fundo], this.cam) : el('g', {}, this.cam);
     this.atras = el('g', {}, this.cam); this.meio = el('g', {}, this.cam); this.frente = el('g', {}, this.cam);
+    if (this.mundo3d) {      // por cima dos personagens e embaixo dos letreiros: o que do mundo 3D passa na frente deles (o palco.pintar() preenche)
+      const fo = el('foreignObject', { x: 0, y: 0, width: W, height: H, style: 'pointer-events:none' }, this.g);
+      this.telaFrente = document.createElementNS('http://www.w3.org/1999/xhtml', 'canvas'); this.telaFrente.width = W; this.telaFrente.height = H;
+      this.telaFrente.setAttribute('style', `display:block;width:${W}px;height:${H}px`); fo.appendChild(this.telaFrente);
+    }
     this.tela = el('g', {}, this.g);                    // preso à tela (véus, letreiros da cena)
     this.atores = [];
+    if (this.mundo3d) this.camera(1500, 1500, 3000);    // com mundo 3D a câmera é a do mundo; a do cenário fica parada
   }
   /** Mostra a faixa do cenário centrada em (cx, cy) com `h` de altura (3000 = o cenário inteiro na vertical). */
   camera(cx, cy, h = 3000, giro = 0) {
@@ -181,6 +216,19 @@ export class Cena {
   }
   /** Ponto do cenário → px da tela, com a câmera do quadro atual (para prender etiquetas a quem está em cena). */
   naTela(x, y) { return [(x - this.cx) * this.z + W / 2, (y - this.cy) * this.z + H / 2]; }
+  /** Onde alguém pisa no mundo 3D → a pose no palco: { x, y, s } com o tamanho que a distância dá, para espalhar na pose:
+   *  rei.pose({ ...c.pe(1.2, -3), e: 'feliz' }, t). x, z em metros do mundo (o y do chão vem de mundo.altura; opts.y troca).
+   *  alt = a altura dele em metros (adulto 1,7; criança 1,1). Chame DEPOIS de pôr a câmera do mundo no quadro.
+   *  Para um objeto (c.peca) que tem `u` unidades de altura no desenho e deve ter `h` metros: c.pe(x, z, { alt: h, unidades: u }).
+   *  Atrás da câmera, devolve vis: false. */
+  pe(x, z, { alt = 1.7, y = null, unidades = MED.alt } = {}) {
+    const m = this.mundo3d; if (!m) throw new Error(`c.pe(x, z) só existe em cena com mundo 3D (a cena ${this.nome} não tem: palco.cena(nome, ini, fim, mundo))`);
+    const chao = y ?? m.altura(x, z), q = m.projeta(x, chao, z, alt);
+    if (q.atras) return { x: -99999, y: -99999, s: 0.001, vis: false, m3: null };
+    return { x: (q.x - W / 2) / this.z + this.cx, y: (q.y - H / 2) / this.z + this.cy, s: q.alt / (unidades * this.z), m3: { x, y: chao, z, alt: alt * MED.alt / unidades } };
+  }
+  /** Um ponto qualquer do mundo 3D (metros) → o ponto do cenário onde ele aparece neste quadro: [x, y] (para halo, facho e objetos). */
+  doMundo(x, y, z) { const q = this.mundo3d.projeta(x, y, z, 1); return [(q.x - W / 2) / this.z + this.cx, (q.y - H / 2) / this.z + this.cy]; }
   /** Põe um personagem na cena. Com um vale 3D atrás, a sombra chapada do desenho some: quem lança a sombra é o sol do vale. */
   ator(nome, camada = 'meio') { const a = new Personagem(this.palco.dados, nome, this[camada]); if (this.mundo3d) a.sombra.style.display = 'none'; this.atores.push(a); return a; }
   /** O pedaço do cenário que a câmera mostra neste quadro: { esq, dir, topo, base, larg }. */
@@ -230,11 +278,12 @@ export class Palco {
    *  por personagem visível, se está cortado numa borda sem `sai: true` e se o rosto cai na faixa da legenda. */
   auditar(folga = 30) {
     const cena = this.atual; if (!cena) return { cena: '', atores: [] };
-    return { cena: cena.nome, semPintar: !!cena.mundo3d && this.tPintado !== this.t, atores: cena.atores.filter(a => a.u && a.u.on).map(a => {
+    return { cena: cena.nome, semPintar: !!cena.mundo3d && this.tPintado !== this.t, semPronto: !!cena.mundo3d && !this.silhuetas, atores: cena.atores.filter(a => a.u && a.u.on).map(a => {
       const u = a.u, x0 = cena.naTela(u.x - (u.dir === 1 ? MED.esq : MED.dir) * u.s, 0)[0], x1 = cena.naTela(u.x + (u.dir === 1 ? MED.dir : MED.esq) * u.s, 0)[0];
       const [cx, queixo] = cena.naTela(u.x + MED.cabeca * u.dir * u.s, u.y - MED.queixo * u.s), meia = 625 * u.s * cena.z;
       return { nome: a.nome, sai: !!u.sai, cortado: u.sai ? null : x0 < -folga ? 'esquerda' : x1 > W + folga ? 'direita' : null,
-        legenda: !u.sai && queixo > LEGENDA.topo && cx + meia > LEGENDA.esq && cx - meia < LEGENDA.dir };
+        legenda: !u.sai && queixo > LEGENDA.topo && cx + meia > LEGENDA.esq && cx - meia < LEGENDA.dir,
+        foraDoMundo: !!cena.mundo3d && !u.m3 && !u.solto };
     }) };
   }
   cena(nome, ini, fim, fundo = null) { const c = new Cena(this, nome, ini, fim, fundo); this.cenas.push(c); return c; }
@@ -253,11 +302,24 @@ export class Palco {
   pintar() {
     const cena = this.atual, m = cena && cena.mundo3d, gl = typeof document !== 'undefined' && document.getElementById('gl');
     if (gl) gl.style.display = m ? 'block' : 'none';
-    if (m) m.pintar(this.t, cena.atores.filter(a => a.u && a.u.on).map(a => {
-      const u = a.u, [x, y] = cena.naTela(u.x, u.y);
-      return { x, y, alt: MED.alt * u.s * cena.z, cabeca: cena.naTela(u.x + MED.cabeca * u.dir * u.s, u.y)[0] };
-    }));
+    if (m) {
+      const vivos = cena.atores.filter(a => a.u && a.u.on && !a.u.solto);
+      const r = m.pintar(this.t, vivos.map(a => {
+        const u = a.u, [x, y] = cena.naTela(u.x, u.y);
+        return { x, y, alt: MED.alt * u.s * cena.z, cabeca: cena.naTela(u.x + MED.cabeca * u.dir * u.s, u.y)[0],
+          m3: u.m3, dir: u.dir, pulo: u.pulo / (MED.alt * u.s), inclina: u.inclina, sx: u.sx, sy: u.sy, op: u.op, sil: a.silhueta || null };
+      }), cena.telaFrente);
+      if (r && r.fundos) porDistancia(vivos, r.fundos);
+    }
     this.tPintado = this.t;
+  }
+  /** Em história com mundo 3D, antes do window.READY = true: await palco.pronto(). Tira a silhueta de cada personagem das
+   *  cenas com mundo: é com ela que a sombra no chão tem o desenho dele e que as coisas do mundo passam na frente dele.
+   *  Sem mundo 3D não faz nada. A auditoria reprova a história com mundo que não chamou. */
+  async pronto() {
+    const fila = [];
+    for (const c of this.cenas) if (c.mundo3d) for (const a of c.atores) if (!a.silhueta) fila.push(silhueta(a).then(s => { a.silhueta = s; }));
+    await Promise.all(fila); this.silhuetas = true; return this;
   }
 }
 

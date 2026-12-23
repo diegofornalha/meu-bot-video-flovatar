@@ -132,7 +132,7 @@ ${listaPlanos(p.planos.planos)}
 Elenco: ${p.planos.elenco.map(e => `${e.nome} (${e.quem})`).join('; ') || 'o que os planos pedem'}. Cenários: ${p.planos.cenarios.join('; ') || 'o que os planos pedem'}. Palavras-chave: ${p.planos.chaves.join(', ') || '—'}.
 
 Como trabalhar:
-1. Leia CONTRATO.md, MANUAL.md e REGRAS-CURTAS.md inteiros (${regras} linhas de regras), lib/flov.js e o modelo/main.js.
+1. Leia CONTRATO.md, MANUAL.md e REGRAS-CURTAS.md inteiros (${regras} linhas de regras), lib/flov.js e o modelo/main.js. Se algum plano acontece num mundo 3D (um cenário "vale 3D …"), o ponto de partida é o modelo/main-3d.js com o modelo/usa-3d.json: os personagens pisam no mundo (...c.pe(x, z) na pose), a câmera vem de mundo.plano(...) e a história chama await palco.pronto() antes do window.READY = true (a parte 5 do MANUAL.md).
 2. Escreva o usa.json (fichas prontas pelo nome; personagem novo em "fichas"; cor nova de roupa em "derivadas") e o main.js: uma cena do palco por plano aprovado, com o corte no mesmo segundo do plano, a legenda por cima de tudo e palco.conferir = false.
 3. Rode \`node audit.mjs\` (monta a cena e confere quadro a quadro) até terminar em "OK". Para olhar: \`node folha.mjs --cada 1 --fiscais --saida fotos/folha.jpg\` e leia a imagem; \`node folha.mjs --tira 4.2 --fps 15 --q 8 --colunas 8 --saida fotos/tira.jpg\` para uma ação.
 4. Termine com uma linha de resumo do que fez e do que ficou faltando (se ficou).`;

@@ -1,6 +1,6 @@
 // tools/regras.mjs — as regras da auditoria, puras (testadas sem navegador em tests/tools.test.mjs).
 // Cada uma veio de uma lição do motor (REGRAS-CURTAS.md): corte no meio de palavra, cenas emendadas, duração,
-// gente cortada na borda, rosto na faixa da legenda, quem a frase cita em cena.
+// gente cortada na borda, rosto na faixa da legenda, quem a frase cita em cena, e o que o mundo 3D pede (pintar, pronto, pisar).
 export const FOLGA_PALAVRA = 0.04;   // um corte até 0,04 s dentro da palavra ainda é "entre palavras"
 export const CENA_MIN = 0.8;         // uma cena mais curta que isso é um piscar
 export const DUR_FOLGA = 0.06;
@@ -26,14 +26,16 @@ export function conferirCenas({ cenas, palavras = [], dur, durEsperada, planos =
   return e;
 }
 
-/** O que se confere quadro a quadro: quadros = [{ t, cena, semPintar, atores: [{ nome, cortado, legenda }] }] (palco.auditar()).
+/** O que se confere quadro a quadro: quadros = [{ t, cena, semPintar, semPronto, atores: [{ nome, cortado, legenda, foraDoMundo }] }] (palco.auditar()).
  *  Devolve { erros: [frases, com trechos seguidos juntos], quadros: nº de quadros com problema }. */
 export function conferirQuadros(quadros, { planos = null } = {}) {
   const ruins = new Set(), abertos = new Map(), trechos = [];
   const marca = (f, chave, frase) => { ruins.add(f.t); const a = abertos.get(chave); if (a && a.visto === f.i - 1) { a.visto = f.i; a.ate = f.t; a.n++; } else { const n = { de: f.t, ate: f.t, n: 1, visto: f.i, frase }; abertos.set(chave, n); trechos.push(n); } };
   quadros.forEach((f, i) => { f = { ...f, i };
     if (f.semPintar) marca(f, `${f.cena}|pintar`, `a cena ${f.cena} tem vale 3D e o render(t) não chamou palco.pintar() (chame depois de desenhar a cena: sem ele o fundo fica parado ou vazio)`);
+    if (f.semPronto) marca(f, `${f.cena}|pronto`, `a cena ${f.cena} tem mundo 3D e a história não chamou await palco.pronto() antes do window.READY = true (sem ele ninguém tem a sombra com o próprio desenho e nada do mundo passa na frente de ninguém)`);
     for (const a of f.atores || []) {
+      if (a.foraDoMundo) marca(f, `${f.cena}|${a.nome}|m`, `${a.nome} está na cena ${f.cena}, que tem mundo 3D, sem pisar nele (ponha ...c.pe(x, z) na pose: é o que dá o tamanho pela distância, a sombra e o que passa na frente; quem fica preso à tela de propósito leva solto: true)`);
       if (a.cortado) marca(f, `${f.cena}|${a.nome}|c`, `${a.nome} cortado na borda ${a.cortado} (cena ${f.cena}; quem entra ou sai andando leva sai: true)`);
       if (a.legenda) marca(f, `${f.cena}|${a.nome}|l`, `${a.nome} com o rosto na faixa da legenda (cena ${f.cena}; suba o personagem: c.piso(s))`);
     } });

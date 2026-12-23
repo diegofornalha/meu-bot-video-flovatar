@@ -2,7 +2,9 @@
 // svg#palco; os personagens, a legenda e a auditoria continuam no SVG, por cima.
 // O realismo vem de: sol com sombras projetadas; materiais que reagem à luz, com textura e relevo feitos por código;
 // um céu de foto (lib/ceus/, CC0) que também ilumina a cena; vento; e o tratamento de filme (fundo desfocado, brilho,
-// sombra de contato, cor e grão). Os personagens 2D ganham sombra de verdade no chão do vale.
+// sombra de contato, cor e grão). Os personagens 2D ficam DENTRO do mundo: pisam num ponto dele (c.pe do flov.js), mudam
+// de tamanho com a distância, lançam no chão a sombra com o desenho deles e passam atrás do que está na frente (a
+// máscara de profundidade devolve ao palco, numa camada por cima deles, o pedaço do mundo que os cobre).
 // Tudo é função pura do tempo, como no flov.js: a cena põe a câmera e a luz a cada quadro e o palco.pintar() desenha.
 // Unidades: metros. A praça de cada vale fica em volta de (0, 0, 0), com o chão plano em y = 0; a câmera de sempre fica
 // a 1,6 m do chão, e quem está no plano `dupla` do flov.js pisa a uns 6,5 m dela.
@@ -167,6 +169,26 @@ export function luzDosDoisLados(material, passa = 0.35) {
   });
 }
 
+/** Lugar coberto: o material recebe só a fração `k` da luz do céu (a luz ambiente não enxerga parede nem telhado: sem
+ *  isto, um salão fica claro como o pátio). Com `caixa: [x0, x1, z0, z1]` (metros, no mundo) e `teto` (y), vale só para o
+ *  que está dentro dela, com uma passagem macia de `borda` metros: a mesma parede fica abrigada por dentro e clara por fora. */
+export function abrigado(material, { caixa = null, teto = 1e6, k = 0.25, borda = 0.3 } = {}) {
+  const c = caixa || [-1e6, 1e6, -1e6, 1e6];
+  return emenda(material, `abrigo:${c.join(',')}:${teto}:${k}:${borda}`, s => {
+    s.vertexShader = 'varying vec3 vAbrigo;\n' + s.vertexShader.replace('#include <project_vertex>', `
+      vec4 pAbrigo = vec4(transformed, 1.);
+      #ifdef USE_INSTANCING
+        pAbrigo = instanceMatrix * pAbrigo;
+      #endif
+      vAbrigo = (modelMatrix * pAbrigo).xyz;
+      #include <project_vertex>`);
+    s.fragmentShader = 'varying vec3 vAbrigo;\n' + s.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+      { vec2 dA = min(vAbrigo.xz - vec2(${gl(c[0])}, ${gl(c[2])}), vec2(${gl(c[1])}, ${gl(c[3])}) - vAbrigo.xz);
+        float fA = mix(1., ${gl(k)}, smoothstep(0., ${gl(borda)}, min(dA.x, dA.y)) * step(vAbrigo.y, ${gl(teto)}));
+        reflectedLight.indirectDiffuse *= fA; reflectedLight.indirectSpecular *= fA; }`);
+  });
+}
+
 // —— materiais e formas ——
 /** Material que reage à luz, com uma superfície de superficies(): mat('pedra', { cor }). */
 export function mat(nome, extra = {}) {
@@ -262,34 +284,77 @@ export const AMB = {
   crepusculo: { tom: '#9a7caa', ceu: 0.45, sol: '#d88a78', forca: 1.0, amb: 0.65, fog: '#6e6682', luz: '#e0c0c8', top: '#3a3a80', hor: '#f09050' },
   noite: { tom: '#2c3a70', ceu: 0.16, sol: '#8fa4e8', forca: 0.5, amb: 0.3, fog: '#141a30', luz: '#9aa6d8', top: '#0c1030', hor: '#2a3460' },
 };
+// Chaves a mais, todas opcionais (um mundo as usa nos presets dele, em mundo.ambientes): foto (1 = o céu é a foto; 0 ou
+// false = o degradê top → hor, para interior e noite), estrelas (0 a 1), astro (0 a 1: o disco da lua, ou do sol quando
+// não há foto, na direção da luz do mundo), astroCor, astroRaio (radianos), nuvens (0 a 1: nuvens por código no céu sem
+// foto), dens (a névoa), exp (a exposição do filme), fogo (0 a 1: quanto as tochas e braseiros estão acesos) e raios
+// (0 a 1: a força dos fachos de luz do dia). Na mistura de dois ambientes, cada uma anda de um valor ao outro.
+AMB.estrelada = { tom: '#ffffff', ceu: 1, sol: '#9db4f0', forca: 0.55, amb: 0.55, fog: '#0c1226', luz: '#a4b0dc', top: '#03060f', hor: '#101a36', foto: 0, estrelas: 1, astro: 0.9, astroCor: '#dfe8ff', exp: 1.25 };
 const _a = new THREE.Color(), _b = new THREE.Color();
 /** Mistura duas cores #hex (k de 0 a 1) e devolve #hex. */
 export const misturaCor = (a, b, k) => '#' + _a.set(a).lerp(_b.set(b), clamp(k)).getHexString();
-const amb = a => { if (typeof a === 'string') { if (!AMB[a]) throw new Error(`ambiente "${a}" não existe (há: ${Object.keys(AMB).join(', ')})`); return AMB[a]; } return a; };
+/** O tremor do fogo no tempo t (de -1 a 1), sempre o mesmo para o mesmo t e a mesma fase. */
+export const tremeluz = (t, fase = 0) => 0.5 * Math.sin(t * 9.1 + fase * 2) + 0.32 * Math.sin(t * 14.7 + fase * 5) + 0.18 * Math.sin(t * 23.3 + fase * 11);
 
 const ceuMat = () => new THREE.ShaderMaterial({
   side: THREE.BackSide, depthWrite: false, fog: false,
-  uniforms: { tCeu: { value: null }, usaFoto: { value: 0 }, giro: { value: GIRO_CEU }, forca: { value: 1 }, tom: { value: new THREE.Color('#ffffff') },
-    top: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, nevoa: { value: new THREE.Color() }, chao: { value: new THREE.Color() } },
+  uniforms: { tCeu: { value: null }, usaFoto: { value: 0 }, giro: { value: GIRO_CEU }, giroSol: { value: 0 }, forca: { value: 1 }, tom: { value: new THREE.Color('#ffffff') },
+    top: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, nevoa: { value: new THREE.Color() }, chao: { value: new THREE.Color() },
+    estrelas: { value: 0 }, astro: { value: 0 }, raioAstro: { value: 0.02 }, dirAstro: { value: SOL.clone() }, corAstro: { value: new THREE.Color('#ffffff') }, nuvens: { value: 0 }, soLuz: { value: 0 }, uTempo: TEMPO },
   vertexShader: 'varying vec3 vd; void main(){ vd = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-  fragmentShader: `uniform sampler2D tCeu; uniform float usaFoto, giro, forca; uniform vec3 tom, top, hor, nevoa, chao; varying vec3 vd;
+  fragmentShader: `uniform sampler2D tCeu; uniform float usaFoto, giro, giroSol, forca, estrelas, astro, raioAstro, nuvens, soLuz, uTempo; uniform vec3 tom, top, hor, nevoa, chao, dirAstro, corAstro; varying vec3 vd;
+    float h31(vec3 p){ p = fract(p * vec3(.1031, .1030, .0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
+    float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
+      return mix(mix(h31(vec3(i, 1.)), h31(vec3(i + vec2(1., 0.), 1.)), f.x), mix(h31(vec3(i + vec2(0., 1.), 1.)), h31(vec3(i + vec2(1., 1.), 1.)), f.x), f.y); }
+    float fbn(vec2 p){ float s = 0., a = .5; for (int k = 0; k < 5; k++) { s += a * vn(p); p = p * 2.03 + 17.; a *= .5; } return s / .96875; }
+    // estrelas: uma grade em cada face de um cubo em volta da câmera; a casa sorteada ganha uma estrela (posição, brilho e cor fixos)
+    vec3 estrela(vec3 d){
+      vec3 a = abs(d); vec2 uv; float face;
+      if (a.y >= a.x && a.y >= a.z) { uv = d.xz / a.y; face = d.y > 0. ? 1. : 2.; } else if (a.x >= a.z) { uv = d.zy / a.x; face = d.x > 0. ? 3. : 4.; } else { uv = d.xy / a.z; face = d.z > 0. ? 5. : 6.; }
+      vec2 g = uv * 46.; vec3 s = vec3(floor(g), face * 37.);
+      float h = h31(s); if (h > .15) return vec3(0.);
+      vec2 c = .5 + (vec2(h31(s + 7.1), h31(s + 13.7)) - .5) * .56;
+      float b = pow(h31(s + 3.3), 5.), raio = mix(.0009, .0022, b), dist = length(fract(g) - c) / 46. / (1. + dot(uv, uv) * .5);
+      float pisca = .88 + .12 * sin(uTempo * (1.5 + 3. * h31(s + 21.)) + h * 80.);
+      return mix(vec3(.72, .82, 1.), vec3(1., .9, .74), h31(s + 5.5)) * smoothstep(raio, raio * .2, dist) * mix(1.6, 14., b) * pisca;
+    }
     void main(){ vec3 d = normalize(vd); float y = clamp(d.y, 0., 1.);
       vec3 c = mix(hor, top, pow(y, .55));
-      if (usaFoto > .5) { c = texture2D(tCeu, vec2(atan(d.x, -d.z) / 6.2831853 + .5 + giro, clamp(asin(y) / 1.5707963, .003, .997))).rgb;
-        float l = dot(c, vec3(.2126, .7152, .0722)); c *= 1. + 2.4 * pow(l, 7.); }       // as nuvens claras brilham
+      if (usaFoto > .001) { vec3 f = texture2D(tCeu, vec2(atan(d.x, -d.z) / 6.2831853 + .5 + giro + giroSol, clamp(asin(y) / 1.5707963, .003, .997))).rgb;
+        float l = dot(f, vec3(.2126, .7152, .0722)); f *= 1. + 2.4 * pow(l, 7.);         // as nuvens claras brilham
+        c = mix(c, f, usaFoto); }
       c *= tom * forca;
+      float ca = dot(d, dirAstro), cob = 0.;
+      if (nuvens > .001 && d.y > 0.) {                                                      // nuvens por código (céu sem foto)
+        vec2 p = d.xz / (d.y + .22) * 1.4 + vec2(uTempo * .003, 4.7); float n = fbn(p) + .2 * (fbn(p * 3.7) - .5);
+        cob = smoothstep(1.04 - nuvens * .62, 1.2 - nuvens * .52, n + .5) * smoothstep(0., .1, d.y);
+        vec3 base = mix(hor, top, .3) * tom * forca;
+        vec3 nc = mix(base * .5, base * 1.25 + corAstro * astro * (.12 + .75 * pow(max(ca, 0.), 3.)), smoothstep(.38, .78, fbn(p + 1.9)));
+        c = mix(c, nc, cob * .9); }
+      if (soLuz < .5) {
+        if (estrelas > .001 && d.y > -.03) c += estrela(d) * estrelas * (1. - cob);
+        if (astro > .001) { float ang = acos(clamp(ca, -1., 1.));
+          c += corAstro * astro * (smoothstep(raioAstro * 1.06, raioAstro * .94, ang) * 5. * (1. - .8 * cob) + .45 * exp(-ang * 9.) + 1.4 * exp(-ang * 42.)); }
+      }
       c = mix(c, nevoa, smoothstep(.07, -.01, d.y) * .9);                                 // a névoa junto ao horizonte
-      c = mix(c, chao, smoothstep(0., -.1, d.y));
+      // embaixo do horizonte: no quadro, a cor do chão ao longe; na luz ambiente de um céu sem foto, o rebatido do próprio céu
+      c = mix(c, soLuz > .5 ? mix(mix(hor, top, .3) * tom * forca * .55, chao, usaFoto) : chao, smoothstep(0., -.1, d.y));
       gl_FragColor = vec4(c, 1.); }`,
 });
 
 // —— o renderizador e o filme: um só para a página (o canvas#gl do index.html) ——
 let R = null, FILME = null;
+/** Quanto o mundo precisa estar na frente do personagem (metros) para cobri-lo: menos que isso é o chão onde ele pisa. */
+export const FOLGA_FRENTE = 0.12;
+/** O tamanho de um personagem na tela (px de altura) em cada plano pronto do Mundo.plano(): os mesmos da série em 2D. */
+export const PLANOS3D = { rosto: 1400, solo: 900, dupla: 600, grupo: 480, aberto: 380, geral: 240 };
 export function renderizador() {
   if (R) return R;
   const cv = typeof document !== 'undefined' && document.getElementById('gl');
   if (!cv) throw new Error('falta o <canvas id="gl"> embaixo do svg#palco (o index.html vem do montar: rode-o de novo)');
-  R = new THREE.WebGLRenderer({ canvas: cv, antialias: false, preserveDrawingBuffer: true });
+  // alpha: o quadro de baixo sai opaco, como antes; a camada da frente (o que cobre os personagens) sai com transparência
+  R = new THREE.WebGLRenderer({ canvas: cv, antialias: false, preserveDrawingBuffer: true, alpha: true, premultipliedAlpha: true });
+  R.setClearColor(0x000000, 0);
   R.setPixelRatio(1); R.setSize(W, H, false); R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.NoToneMapping;
   R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap;
   return R;
@@ -337,19 +402,85 @@ function filme() {
       c += (h12(gl_FragCoord.xy + 4096.) - .5) * .016;                                      // grão
       gl_FragColor = vec4(pow(clamp(c, 0., 1.), vec3(1. / 2.2)), 1.);
     }`);
+  // O quadro revelado fica numa textura: ele vai inteiro para o canvas (embaixo do palco) e, recortado pela máscara, para
+  // a camada da frente da cena (por cima dos personagens). A máscara é a profundidade: o cartão de cada personagem é
+  // desenhado só na profundidade (`cart`), e onde o mundo está mais perto da câmera que o cartão, o mundo cobre o personagem.
+  const pronta = new THREE.WebGLRenderTarget(W, H, { depthBuffer: false });
+  const cart = new THREE.WebGLRenderTarget(W, H, { depthTexture: new THREE.DepthTexture(W, H, THREE.UnsignedIntType) });
+  const copia = sm({ t: { value: pronta.texture } }, 'uniform sampler2D t; varying vec2 p; void main(){ gl_FragColor = vec4(texture2D(t, p).rgb, 1.); }');
+  const UF = { t: { value: pronta.texture }, tProf: { value: alvo.depthTexture }, tCart: { value: cart.depthTexture }, px: { value: new THREE.Vector2(1 / W, 1 / H) }, perto: { value: 0.1 }, longe: { value: 2000 }, folga: { value: FOLGA_FRENTE } };
+  const frente = sm(UF, `uniform sampler2D t, tProf, tCart; uniform vec2 px; uniform float perto, longe, folga; varying vec2 p;
+    float lin(float z){ z = z * 2. - 1.; return 2. * perto * longe / (longe + perto - z * (longe - perto)); }
+    float cobre(vec2 q){ float c = texture2D(tCart, q).x; if (c >= 1.) return 0.; return step(lin(texture2D(tProf, q).x) + folga, lin(c)); }
+    void main(){   // cinco amostras em volta do ponto: a borda do que cobre o personagem sai macia
+      float a = (cobre(p) * 2. + cobre(p + vec2(.8, .3) * px) + cobre(p + vec2(-.3, .8) * px) + cobre(p + vec2(-.8, -.3) * px) + cobre(p + vec2(.3, -.8) * px)) / 6.;
+      gl_FragColor = vec4(texture2D(t, p).rgb * a, a); }`);
   const passa = (m, para) => { quad.material = m; r.setRenderTarget(para); r.render(tela, orto); };
-  return FILME = { revelar(cena, cam, foco, desfoque, expo) {
+  return FILME = { revelar(cena, cam, foco, desfoque, expo, cenaCart = null, telaFrente = null) {
     r.setRenderTarget(alvo); r.render(cena, cam);
     passa(claro, b1);
     for (const raio of [1, 2.2]) { borra.uniforms.t.value = b1.texture; borra.uniforms.d.value.set(raio * 4 / W, 0); passa(borra, b2); borra.uniforms.t.value = b2.texture; borra.uniforms.d.value.set(0, raio * 4 / H); passa(borra, b1); }
     U.perto.value = cam.near; U.longe.value = cam.far; U.foco.value = foco; U.desfoque.value = desfoque; U.expo.value = expo; U.tanMeio.value = Math.tan(cam.fov * Math.PI / 360);
-    passa(final, null);
+    passa(final, pronta);
+    if (telaFrente) {      // a camada da frente: o mesmo quadro, só onde o mundo cobre um personagem; copiada para o canvas 2D da cena
+      const g = telaFrente.getContext('2d'); g.clearRect(0, 0, W, H);
+      if (cenaCart) { r.setRenderTarget(cart); r.render(cenaCart, cam); UF.perto.value = cam.near; UF.longe.value = cam.far; passa(frente, null); g.drawImage(r.domElement, 0, 0); }
+    }
+    passa(copia, null);
   } };
 }
+
+// —— os personagens dentro do mundo ——
+/** A altura do queixo de um personagem, em fração da altura dele (MED.queixo / MED.alt do flov.js): o rosto é a metade de cima. */
+export const QUEIXO = 750 / 2050;
+const GEO_CARTAO = new THREE.PlaneGeometry(1, 1).translate(0.5, 0.5, 0), GEO_MANCHA = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), CIMA = new THREE.Vector3(0, 1, 0);
+const _v = new THREE.Vector3(), _fr = new THREE.Vector3(), _di = new THREE.Vector3(), _ci = new THREE.Vector3(), _dh = new THREE.Vector3(), _l = new THREE.Vector3(), _x = new THREE.Vector3(), _m = new THREE.Matrix4();
+
+// —— o fogo e os fachos: malhas que só somam luz (não gravam profundidade), sempre de frente para a câmera ——
+const GEO_CHAMA = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0), GEO_BRILHO = new THREE.PlaneGeometry(2, 2);
+const RUIDO_GL = `float hs(vec2 p){ p = fract(p * vec2(.1031, .1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.y); }
+  float rn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hs(i), hs(i + vec2(1., 0.)), f.x), mix(hs(i + vec2(0., 1.)), hs(i + vec2(1., 1.)), f.x), f.y); }`;
+const somaLuz = (uniforms, vertexShader, fragmentShader, extra = {}) => new THREE.ShaderMaterial({ uniforms, vertexShader, fragmentShader, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, side: THREE.DoubleSide, ...extra });
+/** A chama: uma gota que balança e se desfaz em línguas na ponta; o miolo é quase branco, a borda laranja. */
+const matChama = (sem, tam, fogo) => somaLuz({ uTempo: TEMPO, sem: { value: sem }, tam: { value: tam }, fogo },
+  `uniform float tam, fogo; varying vec2 q;
+   void main(){ q = uv; vec4 mv = modelViewMatrix * vec4(0., 0., 0., 1.); float k = tam * (.25 + .75 * fogo);
+     mv.xy += vec2(position.x * k * .72, position.y * k); gl_Position = projectionMatrix * mv; }`,
+  `uniform float uTempo, sem, fogo; varying vec2 q; ${RUIDO_GL}
+   void main(){ float t = uTempo, y = q.y, x = (q.x - .5) * 2.;
+     x += ((rn(vec2(y * 2.6 - t * 2.9, sem)) - .5) * .7 + (rn(vec2(y * 6.5 - t * 5.1, sem + 9.)) - .5) * .3) * y;
+     float larg = (.2 + .8 * smoothstep(0., .16, y)) * mix(.66, .02, pow(y, 1.25)) * (1. + .08 * sin(t * 12. + sem));
+     float d = abs(x) / max(larg, .001), corpo = smoothstep(1., .3, d);
+     corpo *= mix(1., .45 + 1.1 * rn(vec2(x * 3.5 + sem, y * 4.5 - t * 6.)), smoothstep(.35, 1., y)) * smoothstep(1., .8, y);
+     float miolo = smoothstep(.8, 0., d) * smoothstep(.8, .02, y);
+     vec3 cor = mix(mix(vec3(1., .2, .02), vec3(1., .55, .08), smoothstep(.1, .65, corpo)), vec3(1., .9, .6), miolo);
+     gl_FragColor = vec4(cor * (2.2 + 2.6 * miolo) * smoothstep(0., .25, fogo), corpo); }`);
+/** O clarão em volta da chama (o ar iluminado). */
+const matBrilho = (raio, fogo) => somaLuz({ raio: { value: raio }, fogo },
+  `uniform float raio, fogo; varying vec2 q;
+   void main(){ q = position.xy; vec4 mv = modelViewMatrix * vec4(0., 0., 0., 1.); mv.xy += position.xy * raio * (.5 + .5 * fogo); gl_Position = projectionMatrix * mv; }`,
+  `uniform float fogo; varying vec2 q; void main(){ float r = length(q); gl_FragColor = vec4(vec3(1., .5, .16) * .42 * fogo, exp(-r * r * 5.5) * smoothstep(1., .7, r)); }`);
+/** O clarão que a chama deixa na parede atrás dela (para a tocha sem luz própria): macio, mais alto que largo, tremendo com o tempo. */
+const matClarao = (fogo, fase) => somaLuz({ uTempo: TEMPO, fogo, fase: { value: fase } },
+  `varying vec2 q; void main(){ q = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
+  `uniform float uTempo, fogo, fase; varying vec2 q;
+   void main(){ float r = length(q * vec2(1., .64)), treme = 1. + .09 * sin(uTempo * 9.1 + fase) + .05 * sin(uTempo * 14.7 + fase * 2.5);
+     gl_FragColor = vec4(vec3(1., .6, .27) * .95 * fogo * treme, exp(-r * r * 2.4) * smoothstep(1.4, .8, r)); }`, { side: THREE.FrontSide });
+/** O facho: mais claro onde o cone encara a câmera, some nas bordas; forte perto da origem, some na chegada. */
+const matFacho = u => somaLuz(u,
+  `varying vec3 n, v; varying vec2 q; void main(){ vec4 p = modelViewMatrix * vec4(position, 1.); n = normalize(normalMatrix * normal); v = normalize(-p.xyz); q = uv; gl_Position = projectionMatrix * p; }`,
+  `uniform vec3 cor; uniform float forca; varying vec3 n, v; varying vec2 q;
+   void main(){ float f = pow(abs(dot(normalize(n), normalize(v))), 3.2); gl_FragColor = vec4(cor * 1.5, f * forca * smoothstep(0., .3, q.y) * (.25 + .75 * q.y) * smoothstep(1., .9, q.y)); }`, { side: THREE.FrontSide });
 
 /** Um vale: cena, câmera, céu, sol e névoa próprios. Criado pelo mundo3d(nome); a cena do flov.js o recebe como fundo
  *  (palco.cena(nome, ini, fim, mundo)) e o palco.pintar() o desenha no quadro em que ele é o fundo. */
 export class Mundo {
+  // —— luz e lugares do mundo (campos da classe: prontos antes do construtor) ——
+  ambientes = {};                 // { nome: preset } deste mundo; ambiente(nome) procura aqui antes do AMB geral
+  dirSol = SOL.clone();           // para onde fica a luz direcional (o sol da foto, até o mundo chamar solDe)
+  dens0 = 0.0014;                 // a névoa de sempre (o preset sem `dens`); o mundo troca com nevoa(dens)
+  fogo = 1; raios = 1;            // quanto o fogo está aceso e quanto os fachos do dia aparecem (presets `fogo` e `raios`)
+  luzes = []; chamas = []; fachos = []; holofotes = []; luzDeSombra = null; temFoto = false;
   constructor(nome) {
     this.nome = nome; this.scene = new THREE.Scene(); this.lugares = {}; this.aCadaQuadro = [];
     this.cam = new THREE.PerspectiveCamera(40, W / H, 0.1, 2000);
@@ -363,14 +494,35 @@ export class Mundo {
     const fantasma = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
     this.vultos = Array.from({ length: 24 }, () => { const g = new THREE.Group(), corpo = new THREE.Mesh(esfera(1), fantasma), cabeca = new THREE.Mesh(esfera(1), fantasma);
       corpo.castShadow = cabeca.castShadow = true; g.add(corpo, cabeca); g.visible = false; this.scene.add(g); return { g, corpo, cabeca }; });
+    // os personagens dentro do mundo: de cada um, o cartão da sombra (na cena, só lança sombra), o da máscara (numa cena
+    // à parte, só profundidade) e a mancha de contato no chão. Nascem quando o primeiro personagem com silhueta aparece.
+    this.cartoes = []; this.cenaCart = new THREE.Scene(); this._tex = new WeakMap();
+    /** A altura do chão em (x, z), em metros: plano em zero até o mundo dizer outra coisa (m.altura = (x, z) => …). */
+    this.altura = () => 0;
     this.focoFixo = null; this.desfoque = 0.3; this.expo = 1; this._chave = ''; this._chaveLuz = null; this._amb = 1;
     this.camera([0, 1.6, 9], [0, 2, -30]); this.ambiente('dia');
   }
   /** A área que recebe sombras do sol: o quadrado de lado 2 × meia em volta de (x, z). O vale escolhe (fica parada, para a sombra não tremer). */
   sombraEm(x, z, meia) {
-    this.sol.target.position.set(x, 0, z); this.sol.position.set(x, 0, z).addScaledVector(SOL, 260); this.sol.target.updateMatrixWorld();
+    this._sombra = [x, z, meia];
+    this.sol.target.position.set(x, 0, z); this.sol.position.set(x, 0, z).addScaledVector(this.dirSol, 260); this.sol.target.updateMatrixWorld();
     Object.assign(this.sol.shadow.camera, { left: -meia, right: meia, top: meia, bottom: -meia, near: 110, far: 410 }); this.sol.shadow.camera.updateProjectionMatrix(); return this;
   }
+  /** De onde vem a luz direcional deste mundo (o sol, ou a lua de noite): azimute em graus (0 = do fundo, atrás do que a
+   *  câmera de sempre olha; 90 = da direita; 180 = de trás da câmera) e altura em graus acima do horizonte. A foto do céu
+   *  gira junto (o sol dela acompanha o azimute). Fica em mundo.dirSol (aponta PARA a luz). */
+  solDe(azimute, altura) {
+    const a = azimute * Math.PI / 180, h = altura * Math.PI / 180;
+    this.dirSol.set(Math.cos(h) * Math.sin(a), Math.sin(h), -Math.cos(h) * Math.cos(a));
+    this.ceuMat.uniforms.giroSol.value = (AZ_SOL - a) / (Math.PI * 2); this.ceuMat.uniforms.dirAstro.value.copy(this.dirSol);
+    this._chaveLuz = null;      // a foto girou: a luz ambiente é refeita no próximo quadro
+    if (this._sombra) this.sombraEm(...this._sombra); return this;
+  }
+  /** A névoa de sempre deste mundo (densidade; 0,0014 é a do vale aberto, 0 = sem névoa). Um preset com `dens` manda enquanto vale. */
+  nevoa(dens) { this.dens0 = dens; this.scene.fog.density = dens; return this; }
+  /** A altura do chão em (x, z), em metros: zero no mundo plano; o mundo com degrau, estrado ou morro põe a função dele
+   *  (mundo.altura = (x, z) => y). É onde os personagens pisam. */
+  altura(x, z) { return 0; }
   /** Câmera parada: de (posição), para (o ponto olhado), fov (graus, na vertical). */
   camera(de, para, fov = 40) {
     this.cam.position.set(...de); this.cam.up.set(0, 1, 0); this.cam.lookAt(...para);
@@ -382,15 +534,101 @@ export class Mundo {
     const k = suave((t - a) / (b - a));
     return this.camera(de0.map((v, i) => lerp(v, de1[i], k)), para0.map((v, i) => lerp(v, para1[i], k)), lerp(fov0, fov1, k));
   }
-  /** Luz, céu e névoa: ambiente('dia') ou a mistura ambiente('manha', 'dia', k). Devolve a cor da luz (para o tinge do flov.js). */
+  /** Luz, céu e névoa: ambiente('dia') ou a mistura ambiente('manha', 'dia', k). O nome é procurado nos ambientes do
+   *  próprio mundo (mundo.ambientes) e depois nos gerais (AMB). Devolve a cor da luz (para o tinge do flov.js). */
   ambiente(a, b = null, k = 0) {
-    const A = amb(a), B = b == null ? null : amb(b), m = (x, y) => B ? misturaCor(x, y, k) : x, n = (x, y) => B ? lerp(x, y, k) : x, u = this.ceuMat.uniforms;
+    const A = this._preset(a), B = b == null ? null : this._preset(b), m = (x, y) => B ? misturaCor(x, y, k) : x, n = (x, y) => B ? lerp(x, y, k) : x, u = this.ceuMat.uniforms;
+    const op = (chave, padrao) => n(Number(A[chave] ?? padrao), B ? Number(B[chave] ?? padrao) : 0);      // as chaves opcionais (foto: false vale 0)
     u.tom.value.set(m(A.tom, B?.tom)); u.forca.value = n(A.ceu, B?.ceu); u.top.value.set(m(A.top, B?.top)); u.hor.value.set(m(A.hor, B?.hor));
     const nevoa = m(A.fog, B?.fog); u.nevoa.value.set(nevoa); this.scene.fog.color.set(nevoa);
     this.sol.color.set(m(A.sol, B?.sol)); this.sol.intensity = n(A.forca, B?.forca); this._amb = n(A.amb, B?.amb);
+    u.usaFoto.value = this.temFoto ? op('foto', 1) : 0; u.estrelas.value = op('estrelas', 0); u.nuvens.value = op('nuvens', 0);
+    u.astro.value = op('astro', 0); u.raioAstro.value = op('astroRaio', 0.02); u.corAstro.value.set(m(A.astroCor ?? A.sol, B ? B.astroCor ?? B.sol : null)); u.dirAstro.value.copy(this.dirSol);
+    this.scene.fog.density = op('dens', this.dens0); this.expo = op('exp', 1); this.fogo = op('fogo', 1); this.raios = op('raios', 1);
+    // a luz ambiente sai do mesmo céu, sem o astro e sem as estrelas (um material irmão, com os mesmos valores)
+    if (!this._ceuLuz) { this._ceuLuz = ceuMat(); this._ceuLuz.uniforms = { ...u, soLuz: { value: 1 } }; this.cenaCeu.children[0].material = this._ceuLuz; }
     // a luz ambiente é refeita a partir do céu quando ele muda (em passos de 5% na mistura, para não refazer a cada quadro)
     this._chave = JSON.stringify([a, b, B ? Math.round(k * 20) : 0]);
     return m(A.luz, B?.luz);
+  }
+  _preset(a) {
+    if (typeof a !== 'string') return a;
+    const p = this.ambientes[a] || AMB[a]; if (p) return p;
+    throw new Error(`ambiente "${a}" não existe (há: ${[...new Set([...Object.keys(this.ambientes), ...Object.keys(AMB)])].join(', ')})`);
+  }
+  // —— as luzes do lugar: fogo (tochas, braseiros), holofote com sombra e fachos de luz. Tudo função do tempo do vídeo. ——
+  _ganchoDasLuzes() {
+    if (this._temGancho) return; this._temGancho = true;
+    this.aCadaQuadro.push(t => {
+      for (const r of this.luzes) r.luz.intensity = r.luz.userData.forca * (r.fogo ? this.fogo : 1) * (r.raio ? this.raios : 1) * (1 + r.treme * tremeluz(t, r.fase));
+      for (const r of this.chamas) r.acende(clamp(this.fogo * r.malha.userData.forca));
+      for (const r of this.fachos) r.u.forca.value = r.malha.forca * (r.raio ? this.raios : 1);
+      for (const h of this.holofotes) h.intensity = h.userData.forca * (h.userData.fogo ? this.fogo * (1 + 0.06 * tremeluz(t, 3.3)) : 1) * (h.userData.raio ? this.raios : 1);
+    });
+  }
+  /** Luz pontual sem sombra em (x, y, z): cor, forca (uma tocha a 2 m de uma parede: uns 8), alcance (m) e treme (0 = firme;
+   *  0,12 = fogo). `fogo: false` a deixa de fora do preset `fogo`; `raio: true` = é luz do dia que entra (segue o preset
+   *  `raios`). Para mudar depois: luz.userData.forca. Devolve a luz. */
+  luz(x, y, z, { cor = '#ffb46a', forca = 8, alcance = 12, treme = 0, fogo = true, raio = false } = {}) {
+    const l = new THREE.PointLight(cor, forca, alcance, 2); l.position.set(x, y, z); l.userData.forca = forca; this.scene.add(l);
+    this.luzes.push({ luz: l, treme, fogo: fogo && !raio, raio, fase: this.luzes.length * 1.7 + 0.4 }); this._ganchoDasLuzes(); return l;
+  }
+  /** Uma chama em (x, y, z) = a base dela: `tam` = a altura em metros. Sempre de frente para a câmera, animada pelo tempo
+   *  do vídeo; brilha de verdade (o filme a faz luzir). Para apagar ou baixar: chama.userData.forca (0 a 1). Devolve a malha. */
+  chama(x, y, z, { tam = 0.45, pai = this.scene } = {}) {
+    const fogo = { value: 1 }, sem = this.chamas.length * 7.31 + 1.7, g = new THREE.Group(); g.position.set(x, y, z); pai.add(g);
+    const brilho = new THREE.Mesh(GEO_BRILHO, matBrilho(tam * 2.6, fogo)), malha = new THREE.Mesh(GEO_CHAMA, matChama(sem, tam, fogo));
+    for (const o of [brilho, malha]) { o.frustumCulled = false; o.renderOrder = 5; g.add(o); } brilho.position.y = tam * 0.4;
+    malha.userData.forca = 1; this.chamas.push({ malha, acende: k => { fogo.value = k; } }); this._ganchoDasLuzes(); return malha;
+  }
+  /** Tocha de parede: (x, y, z) = onde ela prende na parede; giro = para onde ela se afasta da parede (radianos em volta
+   *  de y; 0 = para +z). Traz o cabo, a chama e a luz. Opções: tam (a chama), cor, forca, alcance, treme, luz (false = só
+   *  a peça e a chama: não gasta uma luz do mundo), clarao (o brilho pintado na parede atrás da chama; nasce ligado na
+   *  tocha sem luz, e é para parede lisa: desligue num pilar). Devolve { grupo, chama, luz, fogo: [x, y, z] da base da chama }. */
+  tocha(x, y, z, { giro = 0, tam = 0.4, cor = '#ffc080', forca = 7, alcance = 11, treme = 0.12, luz = true, clarao = !luz, pai = this.scene } = {}) {
+    const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = giro; pai.add(g);
+    const cabo = new THREE.Mesh(cil(0.022, 0.03, 0.62, 7, 0.6), mat('madeira', { cor: '#8a6a48' })), copo = new THREE.Mesh(cil(0.075, 0.04, 0.13, 10, 0.4), liso('#3a3028', { roughness: 0.6, metalness: 0.5 })), braco = new THREE.Mesh(caixa(0.05, 0.05, 0.2, 0.5), liso('#2e2620', { roughness: 0.7, metalness: 0.4 }));
+    cabo.position.set(0, 0.22, 0.2); cabo.rotation.x = 0.38; copo.position.set(0, 0.55, 0.325); braco.position.set(0, 0.06, 0.09);
+    for (const o of [cabo, copo, braco]) { o.castShadow = false; o.receiveShadow = true; g.add(o); }
+    const eixo = new THREE.Vector3(0, 1, 0), p = new THREE.Vector3(0, 0.6, 0.325).applyAxisAngle(eixo, giro).add(g.position), chama = this.chama(p.x, p.y, p.z, { tam });
+    if (clarao) { const fogo = { value: 1 }, brilho = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 4.2), matClarao(fogo, this.chamas.length * 2.3));
+      brilho.position.set(0, 0.66, 0.02); brilho.renderOrder = 3; g.add(brilho); this.chamas.push({ malha: chama, acende: k => { fogo.value = k; } }); }
+    const q = new THREE.Vector3(0, 0.6 + tam * 0.5, 0.75).applyAxisAngle(eixo, giro).add(g.position);      // a luz fica a 0,75 m da parede: junto da chama ela estouraria o reboco
+    return { grupo: g, chama, luz: luz ? this.luz(q.x, q.y, q.z, { cor, forca, alcance, treme }) : null, fogo: [p.x, p.y, p.z] };
+  }
+  /** Braseiro de chão: (x, y, z) = onde ele se apoia. O pé e a bacia larga de barro queimado (0,9 m de boca), com as
+   *  brasas, a chama e a luz (que fica acima da chama; a sombra da bacia no chão em volta do pé vem pintada, porque a luz
+   *  pontual não faz sombra). Opções: alt (altura da bacia, 0,8), tam (a chama), cor, forca, alcance, treme, luz.
+   *  Devolve { grupo, chama, luz, fogo }. */
+  braseiro(x, y, z, { alt = 0.8, tam = 0.6, cor = '#ffb870', forca = 12, alcance = 13, treme = 0.14, luz = true, pai = this.scene } = {}) {
+    const g = new THREE.Group(); g.position.set(x, y, z); pai.add(g);
+    const pts = [[0.001, 0], [0.3, 0], [0.32, 0.07], [0.2, 0.13], [0.13, alt * 0.45], [0.17, alt * 0.62], [0.41, alt * 0.9], [0.46, alt], [0.41, alt], [0.36, alt * 0.9], [0.001, alt * 0.84]].map(([a, b]) => new THREE.Vector2(a, b));
+    const bacia = new THREE.Mesh(new THREE.LatheGeometry(pts, 22), liso('#5e4436', { roughness: 0.86, side: THREE.DoubleSide })); bacia.castShadow = bacia.receiveShadow = true; g.add(bacia);
+    const brasa = new THREE.Mesh(new THREE.CircleGeometry(0.37, 18).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.6, 0.7, 0.12) })); brasa.position.y = alt * 0.94; g.add(brasa);
+    const chama = this.chama(x, y + alt * 0.93, z, { tam });
+    this.chamas.push({ malha: chama, acende: k => brasa.material.color.setRGB(0.25 + 2.35 * k, 0.1 + 0.6 * k, 0.05 + 0.07 * k) });      // as brasas apagam junto
+    if (luz) { const pe = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 3.4).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: superficies().mancha, color: '#000000', transparent: true, opacity: 0.74, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+      pe.position.y = 0.014; pe.renderOrder = 1; g.add(pe); }
+    return { grupo: g, chama, luz: luz ? this.luz(x, y + alt + tam * 0.5 + 0.5, z, { cor, forca, alcance, treme }) : null, fogo: [x, y + alt * 0.93, z] };
+  }
+  /** Holofote: um cone de luz de [de] para [para], com sombra (a luz principal de um interior ou de uma noite). Opções: cor,
+   *  forca, angulo (radianos, meia abertura), penumbra (0 a 1), alcance (m), sombra, fogo (true = acompanha o preset `fogo`
+   *  e treme de leve), raio (true = é luz do dia: acompanha o preset `raios`). O primeiro com sombra fica em
+   *  mundo.luzDeSombra. Para mudar depois: holofote.userData.forca. */
+  holofote(de, para, { cor = '#fff0d8', forca = 60, angulo = 0.6, penumbra = 0.6, alcance = 40, sombra = true, fogo = false, raio = false } = {}) {
+    const l = new THREE.SpotLight(cor, forca, alcance, angulo, penumbra, 2); l.position.set(...de); l.target.position.set(...para); this.scene.add(l, l.target); l.target.updateMatrixWorld();
+    l.userData.forca = forca; l.userData.fogo = fogo; l.userData.raio = raio;
+    if (sombra) { l.castShadow = true; l.shadow.mapSize.set(2048, 2048); l.shadow.bias = -0.0005; l.shadow.normalBias = 0.03; l.shadow.radius = 3; l.shadow.camera.near = 0.3; this.luzDeSombra ||= l; }
+    this.holofotes.push(l); this._ganchoDasLuzes(); return l;
+  }
+  /** Facho de luz no ar, de [de] (onde ele nasce: a janela, a fresta, o alto) até [para] (onde ele chega): um cone de
+   *  borda macia que só soma luz. larg = a largura na chegada (m); larg0 = na saída; cor; forca (0 a 1; a cena pode animar:
+   *  facho.forca = k); raio: false = não é luz do dia (não segue o preset `raios`). Devolve a malha. */
+  facho3d(de, para, { larg = 1.2, larg0 = larg * 0.4, cor = '#fff0c8', forca = 0.5, raio = true, pai = this.scene } = {}) {
+    const A = new THREE.Vector3(...de), B = new THREE.Vector3(...para), L = A.distanceTo(B), u = { cor: { value: new THREE.Color(cor) }, forca: { value: forca } };
+    const malha = new THREE.Mesh(new THREE.CylinderGeometry(larg0 / 2, larg / 2, L, 40, 1, true), matFacho(u));
+    malha.position.copy(A).add(B).multiplyScalar(0.5); malha.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), A.clone().sub(B).normalize());
+    malha.forca = forca; malha.renderOrder = 4; malha.frustumCulled = false; pai.add(malha); this.fachos.push({ malha, u, raio }); this._ganchoDasLuzes(); return malha;
   }
   /** O foco do filme: distância em metros (null = no personagem mais perto) e quanto o fundo desfoca (0 = nada, 0,3 = o de sempre). */
   foco(distancia = null, desfoque = 0.3) { this.focoFixo = distancia; this.desfoque = desfoque; return this; }
@@ -401,6 +639,79 @@ export class Mundo {
   ondePisa(xTela, yTela, chao = 0) {
     const v = new THREE.Vector3(xTela / W * 2 - 1, 1 - yTela / H * 2, 0.5).unproject(this.cam).sub(this.cam.position);
     if (v.y >= -1e-6) return null; const k = (chao - this.cam.position.y) / v.y; return [this.cam.position.x + v.x * k, chao, this.cam.position.z + v.z * k];
+  }
+  /** Um ponto do chão do mundo visto pela câmera do quadro: { x, y } = px da tela onde ele cai; alt = quantos px tem na
+   *  tela, nessa distância, uma coisa de `alt` metros; fundo = a distância à frente da câmera (metros; ≤ 0 = atrás dela). */
+  projeta(x, y, z, alt = 1.7) {
+    const v = _v.set(x, y, z).applyMatrix4(this.cam.matrixWorldInverse), fundo = -v.z, f = H / 2 / Math.tan(this.cam.fov * Math.PI / 360);
+    if (fundo < this.cam.near) return { x: -99999, y: -99999, alt: 0, fundo, atras: true };
+    return { x: W / 2 + v.x / fundo * f, y: H / 2 - v.y / fundo * f, alt: alt / fundo * f, fundo, atras: false };
+  }
+  /** Um enquadramento pronto de quem pisa em (x, z): { de, para, fov } para camera() e cameraMove().
+   *  plano: 'rosto' | 'solo' | 'dupla' | 'grupo' | 'aberto' | 'geral' (PLANOS3D: o tamanho do personagem na tela), ou dist
+   *  em metros. giro: graus em volta dele (0 = a câmera do lado +z, olhando para −z; + = vai para a direita dele na tela).
+   *  olho: a altura da câmera (padrão: o meio do rosto). queixo: em que px da tela cai o queixo de quem tem `alt` metros
+   *  (padrão 1330: logo acima da legenda). lado: px que ele fica para a direita (+) ou esquerda (−) do meio da tela. */
+  plano(x, z, { plano = 'solo', dist = null, giro = 0, fov = 40, alt = 1.7, olho = null, queixo = 1330, lado = 0, y = null } = {}) {
+    if (dist == null && !PLANOS3D[plano]) throw new Error(`plano "${plano}" não existe (há: ${Object.keys(PLANOS3D).join(', ')})`);
+    const f = H / 2 / Math.tan(fov * Math.PI / 360), d = dist ?? alt * f / PLANOS3D[plano], chao = y ?? this.altura(x, z), g = giro * Math.PI / 180;
+    const hq = alt * QUEIXO, hc = olho ?? alt * (QUEIXO + 1) / 2, sobe = Math.atan((hq - hc) / d) + Math.atan((queixo - H / 2) / f), vira = Math.atan(lado / f);
+    const de = [x + Math.sin(g) * d, chao + hc, z + Math.cos(g) * d], a = g + Math.PI + vira;       // a direção para onde a câmera olha, girada para ele sair do meio
+    return { de, para: [de[0] + Math.sin(a) * d, de[1] + Math.tan(sobe) * d, de[2] + Math.cos(a) * d], fov };
+  }
+  /** O cartão i do estoque (cria até 32): sombra (lança a sombra com a silhueta), masc (a profundidade, na cena à parte) e chao (a mancha). */
+  cartao(i) {
+    while (this.cartoes.length <= i && this.cartoes.length < 32) {
+      const S = superficies(), dois = THREE.DoubleSide;
+      const gs = new THREE.Group(), sombra = new THREE.Mesh(GEO_CARTAO, new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: dois }));
+      sombra.castShadow = true; sombra.frustumCulled = false; sombra.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: S.mancha, alphaTest: 0.3, side: dois }); gs.add(sombra);
+      const gm = new THREE.Group(), masc = new THREE.Mesh(GEO_CARTAO, new THREE.MeshBasicMaterial({ colorWrite: false, map: S.mancha, alphaTest: 0.3, side: dois })); masc.frustumCulled = false; gm.add(masc);
+      const chao = new THREE.Mesh(GEO_MANCHA, new THREE.MeshBasicMaterial({ map: S.mancha, color: '#000000', transparent: true, opacity: 0.5, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+      chao.renderOrder = 2; chao.frustumCulled = false;
+      this.scene.add(gs, chao); this.cenaCart.add(gm); this.cartoes.push({ gs, sombra, gm, masc, chao });
+    }
+    return this.cartoes[i] || null;
+  }
+  /** A textura da silhueta de um personagem (o canvas que o flov.js desenhou no palco.pronto()), feita uma vez. */
+  texDe(cv) { let t = this._tex.get(cv); if (!t) { t = new THREE.CanvasTexture(cv); t.anisotropy = 4; this._tex.set(cv, t); } return t; }
+  /** Põe no mundo o que cada personagem 2D precisa para parecer dentro dele: o cartão que lança a sombra com o desenho
+   *  dele (em pé, virado para a luz), o cartão da máscara (de frente para a câmera: o que do mundo está mais perto que
+   *  ele o cobre) e a mancha de contato no chão. Quem não tem silhueta (a história não chamou palco.pronto()) fica com a
+   *  sombra de formas arredondadas de antes. atores = [{ x, y, alt, cabeca (px da tela), m3 ({ x, y, z, alt } do c.pe) ou
+   *  null, dir, pulo (fração da altura), inclina (graus), sx, sy, op, sil ({ tela, u0, v0, k }) ou null }].
+   *  Devolve { perto (a distância do mais próximo, para o foco), fundos (a de cada um), cartoes (quantos foram postos) }. */
+  elenco(atores) {
+    const cam = this.cam, f = H / 2 / Math.tan(cam.fov * Math.PI / 360), fundos = [], semSil = []; let perto = Infinity, n = 0;
+    cam.getWorldDirection(_fr); _di.set(1, 0, 0).applyQuaternion(cam.quaternion); _ci.set(0, 1, 0).applyQuaternion(cam.quaternion);
+    const dh = _dh.copy(_di).setY(0).normalize(), girChao = Math.atan2(-dh.z, dh.x), foco = this.luzDeSombra || null, sol = this.dirSol || SOL;
+    for (const a of atores) {
+      let P = null, hm = 0, fundo = -1;
+      if (a.m3) { P = [a.m3.x, a.m3.y, a.m3.z]; hm = a.m3.alt; }
+      else { P = this.ondePisa(a.x, a.y); }
+      if (P) fundo = _v.set(P[0], P[1], P[2]).sub(cam.position).dot(_fr);
+      if (!P || !(fundo > cam.near)) { fundos.push(Infinity); continue; }
+      if (!a.m3) hm = a.alt * fundo / f;
+      fundos.push(fundo); perto = Math.min(perto, fundo);
+      const op = a.op ?? 1; if (op < 0.02) continue;
+      if (!a.sil) { semSil.push(a); continue; }
+      const c = this.cartao(n); if (!c) continue; n++;
+      const tex = this.texDe(a.sil.tela), lado = hm * a.sil.k, dir = a.dir === -1 ? -1 : 1, sx = a.sx ?? 1, sy = a.sy ?? 1, pulo = (a.pulo || 0) * hm, phi = -(a.inclina || 0) * dir * Math.PI / 180;
+      const assenta = m => { m.scale.set(dir * lado * sx, lado * sy, 1); m.position.set(-dir * a.sil.u0 * lado * sx, -a.sil.v0 * lado * sy, 0); };
+      // a máscara: de frente para a câmera, do tamanho exato do desenho na tela
+      c.masc.material.map = tex; assenta(c.masc); c.gm.visible = true;
+      c.gm.position.set(P[0], P[1], P[2]).addScaledVector(_ci, pulo); c.gm.quaternion.copy(cam.quaternion); c.gm.rotateZ(phi);
+      // a sombra: em pé, de frente para a luz (assim a sombra tem sempre o desenho inteiro), do lado em que a câmera o vê
+      c.sombra.customDepthMaterial.map = tex; assenta(c.sombra); c.gs.visible = op > 0.5;
+      const L = foco ? _l.copy(foco.position).sub(_v.set(P[0], P[1], P[2])) : _l.copy(sol); L.y = 0; if (L.lengthSq() < 1e-6) L.set(0, 0, 1); L.normalize();
+      _v.set(cam.position.x - P[0], 0, cam.position.z - P[2]); if (L.dot(_v) < 0) L.negate();
+      _x.crossVectors(CIMA, L); _m.makeBasis(_x, CIMA, L); c.gs.quaternion.setFromRotationMatrix(_m); c.gs.rotateZ(phi); c.gs.position.set(P[0], P[1] + pulo, P[2]);
+      // a mancha de contato: some um pouco quando ele pula
+      const k = clamp((a.pulo || 0) * 2.5); c.chao.visible = true; c.chao.material.opacity = 0.55 * op * (1 - 0.6 * k);
+      c.chao.position.set(P[0] + dh.x * dir * 0.05 * hm, P[1] + 0.02, P[2] + dh.z * dir * 0.05 * hm); c.chao.rotation.set(0, girChao, 0); c.chao.scale.set(0.66 * hm * sx * (1 - 0.3 * k), 1, 0.3 * hm * (1 - 0.3 * k));
+    }
+    for (let i = n; i < this.cartoes.length; i++) { const c = this.cartoes[i]; c.gs.visible = c.gm.visible = c.chao.visible = false; }
+    this.vultosDe(semSil);
+    return { perto, fundos, cartoes: n };
   }
   /** Põe as formas que lançam a sombra de cada personagem 2D e devolve a distância do mais próximo (para o foco).
    *  atores = [{ x, y (px da tela onde pisa), alt (altura em px), cabeca (px do meio da cabeça, em x) }]. */
@@ -415,19 +726,23 @@ export class Mundo {
     });
     return perto;
   }
-  /** Desenha o quadro: t = o tempo do vídeo (vento, nuvens, água); atores = os personagens 2D visíveis (para as sombras e o foco). */
-  pintar(t = 0, atores = []) {
+  /** Desenha o quadro: t = o tempo do vídeo (vento, nuvens, água); atores = os personagens 2D visíveis (para a sombra, a
+   *  máscara e o foco; veja elenco()); telaFrente = o canvas 2D da cena que recebe o que do mundo cobre os personagens.
+   *  Devolve { fundos }: a distância de cada personagem à câmera (o palco desenha primeiro quem está mais longe). */
+  pintar(t = 0, atores = [], telaFrente = null) {
     const r = renderizador(), u = this.ceuMat.uniforms; TEMPO.value = t;
     this.ceu.position.copy(this.cam.position); u.giro.value = GIRO_CEU + t * 0.00008;
-    const perto = this.vultosDe(atores);
+    const { perto, fundos, cartoes } = this.elenco(atores);
     for (const f of this.aCadaQuadro) f(t);
     if (this._chave !== this._chaveLuz) {      // a luz ambiente: o céu visto de todos os lados, borrado; embaixo, o rebatido do chão
       u.chao.value.set('#8a7c5c').multiply(u.tom.value).multiplyScalar(u.forca.value * 0.7);
-      this.pmrem ||= new THREE.PMREMGenerator(r); const novo = this.pmrem.fromScene(this.cenaCeu, 0, 1, 3000);
+      const giro = u.giro.value; u.giro.value = GIRO_CEU;      // a luz não depende do instante em que foi refeita (o mesmo t dá o mesmo quadro)
+      this.pmrem ||= new THREE.PMREMGenerator(r); const novo = this.pmrem.fromScene(this.cenaCeu, 0, 1, 3000); u.giro.value = giro;
       this.envAntigo?.dispose(); this.envAntigo = novo; this.scene.environment = novo.texture; this._chaveLuz = this._chave;
     }
     this.scene.environmentIntensity = this._amb; u.chao.value.copy(this.scene.fog.color);
-    filme().revelar(this.scene, this.cam, this.focoFixo ?? (Number.isFinite(perto) ? perto : 7), this.desfoque, this.expo);
+    filme().revelar(this.scene, this.cam, this.focoFixo ?? (Number.isFinite(perto) ? perto : 7), this.desfoque, this.expo, cartoes ? this.cenaCart : null, telaFrente);
+    return { fundos };
   }
 }
 
@@ -443,7 +758,8 @@ export async function mundo3d(nome, { ambiente = 'dia', ceu = 'dia-nublado' } = 
   try { foto = await new THREE.TextureLoader().loadAsync(`ceus/${ceu}.jpg`); }
   catch { throw new Error(`a foto do céu "${ceu}" não está na pasta da cena (ceus/${ceu}.jpg): rode o montar de novo`); }
   foto.colorSpace = THREE.SRGBColorSpace; foto.wrapS = THREE.RepeatWrapping; foto.generateMipmaps = false; foto.minFilter = foto.magFilter = THREE.LinearFilter;
-  m.ceuMat.uniforms.tCeu.value = foto; m.ceuMat.uniforms.usaFoto.value = 1;
+  m.ceuMat.uniforms.tCeu.value = foto; m.temFoto = true;     // quanto da foto aparece é do ambiente (preset `foto`)
+  if (!Object.hasOwn(m, 'altura') && typeof mod.altura === 'function') m.altura = mod.altura;      // a altura do chão que o mundo exporta
   m.ambiente(ambiente);
   return m;
 }

@@ -82,3 +82,14 @@ terminal, na raiz do repositório.
 25. **Voz Ana Alice em 2 partes**: o Voice Studio do plano gratuito trava acima de ~700 caracteres ("about 56 s of 1 min").
     `partes.py` corta o roteiro em fim de frase, equilibrando o tamanho; `audio-externo.py` junta as partes com 0,65 s de
     respiro — o mesmo intervalo de fim de frase — e refaz os tempos. A emenda não se ouve porque cai entre duas frases.
+
+**Mundo 3D** (cena com `"vale3d"` no `usa.json`; a parte 5 do `MANUAL.md` tem o jeito inteiro)
+26. **Em cena com mundo 3D, todo mundo pisa no mundo**: `...c.pe(x, z)` na pose, com a câmera do mundo posta ANTES das
+   poses no mesmo quadro. Sem isso o personagem flutua sobre o cenário, sem sombra, e a auditoria reprova. `solto: true`
+   é só para quem fica preso à tela de propósito.
+27. **`await palco.pronto()` antes do `window.READY = true`**: sem ele ninguém tem a sombra com o próprio desenho e nada
+   do mundo passa na frente de ninguém.
+28. **Com mundo 3D não se chama `c.camera(...)`**: a câmera é `mundo.plano(x, z, { plano: 'dupla' })` e
+   `mundo.camera(P.de, P.para, P.fov)`. O `queixo` do plano (1330 px) já deixa o rosto acima da legenda.
+29. **Dois de frente um para o outro: pés a 1,96 m** (`c.pe(-0.98, 0)` e `c.pe(0.98, 0.2)`); mais perto, um braço entra
+   no outro. Três ou mais: profundidades diferentes (o `z`), nunca em fileira única.
