@@ -170,10 +170,10 @@ function rodadaNova(fecha) {
 // ——— HTTP ———
 const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.mp4': 'video/mp4', '.mp3': 'audio/mpeg', '.jpg': 'image/jpeg', '.png': 'image/png', '.json': 'application/json', '.svg': 'image/svg+xml' };
 const CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'";
-// as rodadas anteriores que a pessoa tirou da página: só a lista de números, nos dados desta máquina (o registro da rodada não muda)
-const OCULTAS = path.join(DADOS, 'rodadas-ocultas.json');
-const lerOcultas = () => { try { const l = JSON.parse(fs.readFileSync(OCULTAS, 'utf8')); return Array.isArray(l) ? l.filter(Number.isInteger) : []; } catch { return []; } };
-const gravarOculta = (n, oculta) => { const l = [...new Set(lerOcultas().filter(x => x !== n).concat(oculta ? [n] : []))].sort((a, b) => a - b); fs.writeFileSync(`${OCULTAS}.tmp`, JSON.stringify(l)); fs.renameSync(`${OCULTAS}.tmp`, OCULTAS); return l; };
+// o nome que a pessoa deu a cada rodada ({ "2": "Mosias" }), nos dados desta máquina: só muda o que a página mostra
+const NOMES = path.join(DADOS, 'rodadas-nomes.json');
+const lerNomes = () => { try { const o = JSON.parse(fs.readFileSync(NOMES, 'utf8')); return o && typeof o === 'object' && !Array.isArray(o) ? Object.fromEntries(Object.entries(o).filter(([k, v]) => /^[1-9]\d*$/.test(k) && typeof v === 'string' && v)) : {}; } catch { return {}; } };
+const gravarNome = (n, nome) => { const o = lerNomes(), limpo = nome.replace(/[\s\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, 60).trim(); if (limpo) o[n] = limpo; else delete o[n]; fs.writeFileSync(`${NOMES}.tmp`, JSON.stringify(o)); fs.renameSync(`${NOMES}.tmp`, NOMES); return o; };
 const json = (res, s, o) => { res.writeHead(s, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }); res.end(JSON.stringify(o)); };
 const corpo = req => new Promise(ok => { let b = ''; req.on('data', d => { b += d; if (b.length > 5e6) req.destroy(); }); req.on('end', () => { try { ok(b ? JSON.parse(b) : {}); } catch { ok(null); } }); });
 const receber = (req, destino, teto) => new Promise((ok, falha) => {
@@ -216,8 +216,8 @@ export const servidor = http.createServer(async (req, res) => {
   try {
     if (rota === '/api/saude') return json(res, 200, { ok: true, versao: VERSAO });
     if (rota === '/api/estado') return json(res, 200, estado());
-    if (rota === '/api/serie') return json(res, 200, { ...await serie(u.searchParams.get('agora') === '1'), ocultas: lerOcultas() });
-    if (rota === '/api/rodada/ocultar' && req.method === 'POST') { const b = await corpo(req); if (!Number.isInteger(b?.numero) || b.numero < 1 || typeof b.oculta !== 'boolean') return json(res, 400, { erro: 'diga o número da rodada e se ela fica oculta' }); return json(res, 200, { ocultas: gravarOculta(b.numero, b.oculta) }); }
+    if (rota === '/api/serie') return json(res, 200, { ...await serie(u.searchParams.get('agora') === '1'), nomes: lerNomes() });
+    if (rota === '/api/rodada/nome' && req.method === 'POST') { const b = await corpo(req); if (!Number.isInteger(b?.numero) || b.numero < 1 || typeof b.nome !== 'string') return json(res, 400, { erro: 'diga o número da rodada e o nome dela' }); return json(res, 200, { nomes: gravarNome(b.numero, b.nome) }); }
     if (rota === '/api/rodada/apagar' && req.method === 'POST') { const b = await corpo(req); try { const r = rodadaApagar(b?.numero); serieCache = { em: 0, chave: null, valor: null }; return json(res, 200, r); } catch (e) { return erroHttp(res, e); } }
     if (rota === '/api/rodada/nova' && req.method === 'POST') { const b = await corpo(req); try { const r = rodadaNova(b?.fecha); serieCache = { em: 0, chave: null, valor: null }; return json(res, 201, r); } catch (e) { return erroHttp(res, e); } }
     // dentro do app, quem atende este endereço é o próprio app (põe o texto na caixa do chat); aqui só chega fora dele

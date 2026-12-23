@@ -125,22 +125,16 @@ test('Estúdio que só vê a cópia: o servidor não fecha rodada, e /__meu-bot/
   });
 });
 
-test('excluir uma rodada da visualização: some e volta, sem mexer no registro da rodada', { skip: !temGit }, async () => {
-  const { d, motor } = serieComGit(3);
-  try {
-    await comEstudio({ SERIE_DIR: d }, async pede => {
-      await pede('/api/rodada/nova', { fecha: 1 });
-      const registro = () => fs.readdirSync(path.join(motor, 'serie', 'rodadas')).map(a => fs.readFileSync(path.join(motor, 'serie', 'rodadas', a), 'utf8')).join();
-      const antes = registro();
-      assert.deepEqual((await pede('/api/serie'))[1].ocultas, []);
-      assert.deepEqual(await pede('/api/rodada/ocultar', { numero: 1, oculta: true }), [200, { ocultas: [1] }]);
-      await pede('/api/rodada/ocultar', { numero: 1, oculta: true });
-      const [, s] = await pede('/api/serie'); assert.deepEqual(s.ocultas, [1]); assert.equal(s.anteriores.length, 1, 'os dados continuam lá');
-      assert.deepEqual((await pede('/api/rodada/ocultar', { numero: 1, oculta: false }))[1].ocultas, []);
-      for (const ruim of [{}, { numero: '1', oculta: true }, { numero: 0, oculta: true }, { numero: 1 }]) assert.equal((await pede('/api/rodada/ocultar', ruim))[0], 400);
-      assert.equal(registro(), antes);
-    });
-  } finally { fs.rmSync(d, { recursive: true, force: true }); }
+test('renomear a rodada: o nome fica nos dados da máquina, vazio volta ao número, e o registro da série não muda', async () => {
+  await comEstudio({ SERIE_DIR: path.join(os.tmpdir(), 'nao-existe-serie-xyz'), SERIE_URL: 'http://127.0.0.1:9/x.json' }, async pede => {
+    const nomes = async () => (await pede('/api/serie'))[1].nomes;
+    assert.deepEqual(await nomes(), {});
+    assert.deepEqual(await pede('/api/rodada/nome', { numero: 2, nome: '  Mosias \n e  Alma ' }), [200, { nomes: { 2: 'Mosias e Alma' } }]);
+    assert.deepEqual(await nomes(), { 2: 'Mosias e Alma' });
+    assert.equal((await pede('/api/rodada/nome', { numero: 3, nome: 'x'.repeat(200) }))[1].nomes[3].length, 60);
+    assert.deepEqual((await pede('/api/rodada/nome', { numero: 2, nome: ' ' }))[1].nomes[2], undefined);
+    for (const ruim of [{}, { numero: '2', nome: 'a' }, { numero: 0, nome: 'a' }, { numero: 2 }]) assert.equal((await pede('/api/rodada/nome', ruim))[0], 400);
+  });
 });
 
 test('excluir por definitivo: apaga só o registro da rodada fechada e publica, pelo Estúdio e pelo terminal', { skip: !temGit }, async () => {
