@@ -76,6 +76,8 @@ code.chip { background: color-mix(in srgb, var(--leve) 55%, var(--cartao)); bord
 .sit-definido { color: var(--tinta); align-items: baseline; } .sit-definido::before { background: var(--ok); } .historias td.c-tema { max-width: 340px; }
 .hist-fonte { display: block; width: fit-content; margin-top: 2px; font-size: 12.5px; color: var(--sutil); white-space: nowrap; }
 button.trocar { display: block; background: none; color: var(--sutil); padding: 0; margin: 2px 0 0 17px; font-size: 12.5px; font-weight: 400; text-decoration: underline; }
+/* o "Aprovado" do áudio fica debaixo do "espera você ouvir e aprovar", alinhado com o texto (depois do quadradinho) */
+button.aprovar { display: block; background: color-mix(in srgb, var(--ok) 14%, var(--cartao)); color: var(--ok); border-radius: 8px; padding: 5px 14px; margin: 6px 0 0 17px; font-size: 14px; min-height: 32px; }
 .hist-rot { display: none; }
 /* no celular cada história vira um bloco: o nome em cima e as quatro etapas em duas colunas, cada uma com o seu rótulo */
 @media (max-width: 600px) { .historias { display: block; } .historias tr { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; padding: 12px 0; border-bottom: 1px solid var(--linha); } .historias tr:first-child { display: none; }
