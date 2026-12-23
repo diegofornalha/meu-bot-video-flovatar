@@ -81,7 +81,7 @@ test('montar: fichas prontas, ficha e derivada da própria cena, e as recusas', 
   assert.ok(!fs.existsSync(path.join(cena, 'fundo3d.js')) && !fs.existsSync(path.join(cena, 'vendor')), 'cena sem vale não leva o 3D');
   usa({ personagens: ['benjamim'], vale3d: 'zaraenla' }); assert.deepEqual(montar(cena).vales, ['zaraenla']);
   for (const f of ['fundo3d.js', 'vendor/three.module.js', 'vendor/three.core.js', 'vales/zaraenla.js']) assert.ok(fs.existsSync(path.join(cena, f)), f);
-  usa({ vale3d: 'atlantida' }); assert.throws(() => montar(cena), /não existe o vale "atlantida" \(há: zaraenla/);
+  usa({ vale3d: 'atlantida' }); assert.throws(() => montar(cena), /não existe o vale "atlantida" \(há: palacio, ruinas, zaraenla\)/);
   usa({ vale3d: ['../fundo3d'] }); assert.throws(() => montar(cena), /nome de vale inválido/);
   usa({ vale3d: 7 }); assert.throws(() => montar(cena), /nome de vale inválido/);
   usa({ pecas: ['t'], derivadas: { t: { base: 143, troca: { 'vermelho': '#fff' } } } }); assert.throws(() => montar(cena), /#hex/);
