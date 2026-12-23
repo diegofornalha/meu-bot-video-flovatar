@@ -131,8 +131,8 @@
     }
    },
    "titulo": null,
-   "historia": null,
-   "handoff": null,
+   "historia": "002-mosias-01",
+   "handoff": "# v002: Mosias 1, a esfera que guiava conforme a atenção\n\nEtapa: plano de cenas pronto; main.js e usa.json sendo reescritos do zero para a narração nova (77,14 s; DUR 77.96).\nmd5 do main.js: ainda não há versão nova. Os arquivos antigos estão em ~/.cache/videos-flovatar-chat/v002/antigo/.\nPassou: nada ainda. Falta: auditoria, conferir.py, folha com fiscais, render, med, olhar.\n\n## Decisão de fundo\n3D em tudo: `palacio` (salão), `zaraenla` (praça e templo) e `deserto` (trilha de Leí). Luz dramática em três momentos:\nsem as placas (\"ignorância\"), os infiéis no deserto e a esfera no fim.\n\n## Regra visual\nA esfera é sempre a mesma peça, na mão de alguém, e acende com a atenção. O reino prometido é uma coroa de luz sobre\nMosias (gancho, \"você é o rei\", fim): Benjamim segue com a coroa dele, porque a proclamação só vem em Mosias 2.\n\n## Plano de cenas (corte sempre no começo de palavra)\n| cena | tempo | o que se vê | quem |\n|---|---|---|---|\n| gancho | 0–6.59 | a esfera passa da mão do rei para a do filho; acende em \"atenção\"; coroa de luz em \"reino\" | Benjamim, Mosias |\n| paz | 6.59–11.65 | praça, templo ao fundo, etiquetas Rei Benjamim e Zaraenla | Benjamim, moradores |\n| filhos | 11.65–15.37 | os três filhos, etiqueta em cada nome | Mosias, Helorum, Helamã |\n| ensina | 15.37–19.75 | aula com o pergaminho; brilha em \"profecias\" | Benjamim e os três |\n| memoria | 19.75–22.41 | o filho tenta lembrar, \"?\", balança a cabeça | Helamã |\n| semplacas | 22.41–28.29 | placas acesas; apagam ",
    "youtube": null
   },
   {
@@ -787,5 +787,5 @@
  },
  "anteriores": [],
  "fonte": "copia",
- "geradoEm": "2026-12-23T04:56:27.169Z"
+ "geradoEm": "2026-12-23T05:08:12.658Z"
 }
