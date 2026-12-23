@@ -10,7 +10,7 @@ import { criarEstudio, Cortado } from './estudio/estudio.mjs';
 import { argsDoAgente } from './estudio/prompts.mjs';
 import { catalogoCaminho } from './tools/comum.mjs';
 import { lista } from './tools/montar.mjs';
-import { lerSerie, apagarRodada, gerarTexto, aprovarAudio, aprovarCompleto, PASTAS, novaRodada, urlDaCopia } from './serie.mjs';
+import { lerSerie, apagarRodada, gerarTexto, aprovarAudio, audioParaOuvir, aprovarCompleto, PASTAS, novaRodada, urlDaCopia } from './serie.mjs';
 import { lerPerfil } from './perfil.mjs';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url)), UI = path.join(AQUI, 'ui');
@@ -235,6 +235,7 @@ export const servidor = http.createServer(async (req, res) => {
     // Gerar o texto de um vídeo (só no computador da série; na cópia, a página manda o pedido para o chat)
     if (rota === '/api/texto/gerar' && req.method === 'POST') { const b = await corpo(req); try { return json(res, 200, gerarTexto(pastaDaSerie(), b?.video)); } catch (e) { return json(res, 409, { erro: e.message }); } }
     if (rota === '/api/audio/aprovar' && req.method === 'POST') { const b = await corpo(req); try { const r = aprovarAudio(pastaDaSerie(), b?.video); serieCache = { em: 0, chave: null, valor: null }; return json(res, 200, r); } catch (e) { return json(res, 409, { erro: e.message }); } }
+    if (rota === '/api/audio/ouvir' && req.method === 'GET') { try { return arquivo(req, res, audioParaOuvir(pastaDaSerie(), u.searchParams.get('video'))); } catch (e) { return erroHttp(res, e); } }
     if (rota === '/api/completo/aprovar' && req.method === 'POST') { const b = await corpo(req); try { const r = aprovarCompleto(pastaDaSerie(), b?.capitulo); serieCache = { em: 0, chave: null, valor: null }; return json(res, 200, r); } catch (e) { return json(res, 409, { erro: e.message }); } }
     if (rota === '/api/pasta' && req.method === 'POST') { const b = await corpo(req); try { return json(res, 200, abrirPasta(b?.qual)); } catch (e) { return erroHttp(res, e); } }
     if (rota === '/api/rodada/nome' && req.method === 'POST') { const b = await corpo(req); if (!Number.isInteger(b?.numero) || b.numero < 1 || typeof b.nome !== 'string') return json(res, 400, { erro: 'diga o número da rodada e o nome dela' }); return json(res, 200, { nomes: gravarNome(b.numero, b.nome) }); }

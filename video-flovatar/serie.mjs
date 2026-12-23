@@ -440,6 +440,14 @@ export function aprovarAudio(dir, v) {
   if (!fs.existsSync(path.join(D, 'entregas')) && !fs.existsSync(pastaDe(D, 'audios'))) throw new Error('esta máquina só vê a cópia do andamento: o áudio se aprova no computador da série (serie.mjs audio vN aprovado)');
   return marcarAudio(path.join(D, 'motor'), Number.isInteger(n) ? vDe(n) : v, true);
 }
+/** O mp3 que o "Ouvir" da página toca: a narração do vídeo, neste computador. `dir` é a pasta da série. */
+export function audioParaOuvir(dir, v) {
+  const D = casa(dir || lerPerfil().serie), n = Number(String(v ?? '').replace(/^v/, ''));
+  if (!Number.isInteger(n) || n < 1) throw new Error('diga o vídeo, por exemplo v009');
+  const mp3 = audioDe(path.join(D, 'motor'), n);
+  if (!mp3) throw Object.assign(new Error(`a narração do ${vDe(n)} não está neste computador: ela se ouve no computador da série`), { status: 404 });
+  return mp3;
+}
 // O vídeo completo de um capítulo (as partes juntadas) também espera a pessoa: ela assiste e aprova, e só então ele ganha data
 // no YouTube. A marca vale para aquele arquivo (tamanho e data): juntar de novo volta a pedir a aprovação.
 const arqCompletos = motor => path.join(motor, 'serie', 'completos-aprovados.json');
@@ -626,7 +634,7 @@ export function lerConteudo(dir, motor, rodada, itens, { perfil = lerPerfil(), p
     const y = i?.youtube && i.youtube.estado !== 'removido' ? i.youtube.estado : null, short = y || (feito === 'pronto' ? 'agendar' : 'espera');
     // o nome só vai aqui quando a história ainda não tem narração: nas outras ele já está em `itens`
     const todas = { tema, versiculos, texto, audio, video, short };
-    return { video: vDe(n), ...(i ? {} : { slug: novo?.slug ?? rascunhos.get(n)?.slug ?? atual?.slug ?? pb.b.slug }), ...(titulo ? { tema: titulo } : {}), ...(fonte ? { fonte } : {}),
+    return { video: vDe(n), ...(i ? {} : { slug: novo?.slug ?? rascunhos.get(n)?.slug ?? atual?.slug ?? pb.b.slug }), ...(titulo ? { tema: titulo } : {}), ...(fonte ? { fonte } : {}), ...(mp3 && audio === 'aprovar' ? { mp3: path.basename(mp3) } : {}),
       ...(pb ? { capitulo: pb.cap.id, parte: pb.b.parte, ...(pb.b.recap ? { recap: true, resume: pb.b.fonte } : { versos: [pb.b.de, pb.b.ate] }), ...(pb.b.titulo ? { titulo: pb.b.titulo } : {}) } : {}), etapas: Object.fromEntries(daParte.map(k => [k, todas[k]])) };
   });
   const conta = (k, de = historias) => de.reduce((o, h) => { o[h.etapas[k]] = (o[h.etapas[k]] || 0) + 1; return o; }, {});

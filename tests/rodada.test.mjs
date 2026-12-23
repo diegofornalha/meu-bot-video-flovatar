@@ -184,7 +184,7 @@ test('excluir por definitivo numa máquina que só vê a cópia: o servidor recu
 test('do tema ao vídeo: a aprovação vem depois do áudio (a pessoa ouve o mp3 e aprova), e só então a história conta', { skip: !temGit }, async () => {
   const { d, motor } = serieComGit(1);   // 001 feito; 002 e 003 só narrados
   try {
-    const { lerSerie, marcarAudio, aprovarAudio, marcarEtapa, exportar, narra } = await import('../video-flovatar/serie.mjs');
+    const { lerSerie, marcarAudio, aprovarAudio, audioParaOuvir, marcarEtapa, exportar, narra } = await import('../video-flovatar/serie.mjs');
     const md5 = t => crypto.createHash('md5').update(t).digest('hex'), por = () => Object.fromEntries(lerSerie(d).conteudo.historias.map(({ video, etapas: { tema, short, ...e } }) => [video, e]));
     const rot = path.join(motor, 'roteiros'), vir = path.join(d, 'roteiros-virais'); fs.mkdirSync(rot); fs.mkdirSync(path.join(vir, 'mosias'), { recursive: true }); fs.mkdirSync(path.join(vir, 'notas'));
     const aud = (n, nome) => path.join(motor, 'audio', `${n}_${nome}`), estado = o => fs.writeFileSync(path.join(vir, 'estado.json'), JSON.stringify(o));
@@ -225,6 +225,11 @@ test('do tema ao vídeo: a aprovação vem depois do áudio (a pessoa ouve o mp3
     fs.writeFileSync(aud('002', 'hist2.mp3'), 'refeito de novo'); assert.equal(por().v002.audio, 'aprovar', 'narração refeita volta a pedir a aprovação');
     assert.throws(() => aprovarAudio(d, 'v009'), /não achei a narração/); assert.throws(() => aprovarAudio(d, 'abc'), /diga o vídeo/);
     assert.throws(() => aprovarAudio(path.join(d, 'nao-existe'), 'v002'), /só vê a cópia do andamento/);
+    // o botão "Ouvir": o mp3 que a página toca, e o nome dele na história que espera a pessoa (é o que a cópia mostra)
+    assert.equal(audioParaOuvir(d, 'v002'), aud('002', 'hist2.mp3')); assert.equal(audioParaOuvir(d, '2'), aud('002', 'hist2.mp3'));
+    assert.throws(() => audioParaOuvir(d, 'v009'), e => e.status === 404 && /não está neste computador/.test(e.message)); assert.throws(() => audioParaOuvir(d, '../x'), /diga o vídeo/);
+    assert.equal(exportar(d).conteudo.historias.find(h => h.video === 'v002').mp3, path.basename(aud('002', 'hist2.mp3')), 'o nome do mp3 vai só enquanto ele espera a pessoa');
+    assert.ok(exportar(d).conteudo.historias.filter(h => h.etapas.audio !== 'aprovar').every(h => !('mp3' in h)));
     const c = exportar(d).conteudo; assert.equal(c.total, 4); assert.deepEqual(c.historias.map(h => h.slug), [undefined, undefined, undefined, 'mosias-03'], 'o nome não se repete na cópia'); assert.deepEqual(c.texto, { gerar: 1, gerado: 3 });
   } finally { fs.rmSync(d, { recursive: true, force: true }); }
 });

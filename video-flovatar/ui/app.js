@@ -155,7 +155,8 @@ const tituloDe = slug => { const m = /^(.+?)-(\d{2}(?:-\d{2})?)(?:-(.+))?$/.exec
   return m ? `${LIVROS[m[1]] || limpo(m[1])} ${m[2]}${m[3] ? `: ${limpo(m[3])}` : ''}` : limpo(String(slug || '')); };
 // o recado do Gerar: uma caixa com a frase principal em destaque; o pedido comprido fica dobrado, para quem precisar copiar
 const caixa = () => { const c = el('div', { class: 'aviso-caixa', role: 'status' }); c.hidden = true; return c; };
-const avisar = (c, ...filhos) => { c.replaceChildren(...filhos.filter(Boolean)); c.hidden = !c.childNodes.length; };
+// o recado dos botões fica acima da tabela, fora da dobra dela: os botões da finalização (debaixo da tabela) também falam por ele, e a página rola até ele
+const avisar = (c, ...filhos) => { c.replaceChildren(...filhos.flat().filter(Boolean)); c.hidden = !c.childNodes.length; if (!c.hidden && c.isConnected) c.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
 const textoRecado = caixa();
 // Um pedido para o chat. Na cópia, o app põe o pedido na caixa do chat e a pessoa envia; no computador da série a página não tem chat: o pedido fica aberto, para copiar
 const pedir = (frase, dica, dobra, pedido) => { const naCopia = serieVista?.fonte === 'copia';
@@ -192,6 +193,20 @@ const executar = (etapa, nomeDaAcao, extra) => async ev => {
   pedir(t(a.frase), a.dica ? t(a.dica) : null, t(a.dobra || 'Ver o pedido que foi para o chat'), t(a.pedido));
 };
 const botaoDaAcao = (etapa, nomeDaAcao, extra, classe = 'gerar') => { const a = acaoDe(etapa, nomeDaAcao); return a ? el('button', { class: classe, title: preencher(a.title, valoresDe(extra)), on: { click: executar(etapa, nomeDaAcao, extra) } }, a.botao) : null; };
+// "Ouvir" a narração que espera a pessoa, ao lado do "Aprovado". No computador da série o mp3 toca aqui mesmo (o botão vira "Parar");
+// na cópia a página não alcança o arquivo: o app abre a pasta dos áudios e o nome do mp3 fica à vista
+let tocando = null;
+const pintarOuvir = () => { for (const b of document.querySelectorAll('button[data-ouvir]')) { const sim = tocando?.video === b.dataset.ouvir; b.textContent = sim ? 'Parar' : 'Ouvir'; b.classList.toggle('tocando', sim); } };
+const pararDeOuvir = () => { if (tocando) tocando.som.pause(); tocando = null; pintarOuvir(); };
+const ouvir = h => () => { const s = serieVista; if (!s?.ok) return;
+  if (s.fonte === 'copia') { const pasta = s.perfil.etapas.find(e => e.k === 'audio')?.pasta, caminho = `${s.dir}/${s.perfil.pastas[pasta]}`;
+    window.open(`/__meu-bot/acao?acao=pasta&caminho=${encodeURIComponent(caminho)}`);
+    avisar(textoRecado, el('b', {}, `A pasta dos áudios abriu no Finder: ouça o mp3 do ${h.video}.`), h.mp3 ? [' O arquivo é ', el('code', { class: 'chip' }, h.mp3), '.'] : null, ' Depois volte aqui e clique em Aprovado.', el('p', { class: 'sutil' }, 'Se ela não abriu, a pasta é ', el('code', { class: 'chip' }, caminho), '.')); return; }
+  if (tocando?.video === h.video) return pararDeOuvir();
+  pararDeOuvir(); const som = new Audio(`/api/audio/ouvir?video=${encodeURIComponent(h.video)}&t=${Date.now()}`); tocando = { video: h.video, som };
+  const falhou = () => { if (tocando?.som !== som) return; pararDeOuvir(); avisar(textoRecado, el('b', {}, `Não consegui tocar o mp3 do ${h.video}.`), ' Abra a pasta dos áudios e ouça por lá.'); };
+  som.addEventListener('ended', () => { if (tocando?.som === som) pararDeOuvir(); }); som.addEventListener('error', falhou); som.play().catch(falhou); pintarOuvir(); };
+const botaoOuvir = h => { const b = el('button', { class: `leve ouvir${tocando?.video === h.video ? ' tocando' : ''}`, title: `Toca o mp3 (a narração) do ${h.video}`, on: { click: ouvir(h) } }, tocando?.video === h.video ? 'Parar' : 'Ouvir'); b.dataset.ouvir = h.video; return b; };
 // "Abrir a pasta": no computador da série quem abre é o Estúdio; na cópia, é o app (/__meu-bot/acao), que não responde se abriu: o caminho fica à vista
 const pastaRecado = el('div', { class: 'pasta-recado' });
 const botaoPasta = (qual, rotulo) => el('button', { class: 'leve', title: 'Abre a pasta no Finder', on: { click: async () => {
@@ -240,13 +255,15 @@ const etapasDoConteudo = (c, itens, det, P) => {
     // os versículos de uma parte: o bloco dela (verde depois da divisão aprovada); quem divide e aprova é a linha do capítulo
     if (k === 'versiculos') return td(x.versos ? el('span', { class: `sit sit-${st === 'definido' ? 'definido' : 'aprovar'}`, title: st === 'definido' ? 'A divisão do capítulo foi aprovada' : 'A divisão do capítulo espera a sua aprovação' }, x.versos[0] === x.versos[1] ? `versículo ${x.versos[0]}` : `versículos ${x.versos[0]} a ${x.versos[1]}`) : x.recap ? el('span', { class: `sit sit-${st === 'definido' ? 'definido' : 'aprovar'}`, title: 'A recapitulação resume o capítulo de onde a história vem e abre o vídeo, antes da abertura' }, 'recapitulação') : el('span', { class: 'sit-nada' }, '—'));
     const b = ACAO[k]?.[st] ? botaoDaAcao(e, ACAO[k][st], valores) : null; if (b) return td(b);
-    // o mp3 que espera a pessoa: ela ouve (a pasta dos áudios) e clica em Aprovado
-    if (k === 'audio' && st === 'aprovar') return td(el('span', { class: 'sit sit-aprovar' }, t), botaoDaAcao(e, 'aprovar', valores, 'aprovar'));
+    // o mp3 que espera a pessoa: dois botões, o Ouvir e o Aprovado
+    if (k === 'audio' && st === 'aprovar') return td(ouvirEAprovar(e, x, valores));
     if (k === 'tema' && st === 'definido') return td(el('span', { class: 'sit sit-definido' }, x.tema || t), botaoDaAcao(e, 'trocar', valores, 'trocar'));
     const data = st === 'programado' ? itemYt?.quando : null;
     return td(t && t !== '—' ? el('span', { class: `sit sit-${st}` }, data ? `${t} · ${quando(data)}` : t) : el('span', { class: 'sit-nada' }, '—')); };
-  const linhaDaHistoria = h => { const nnn = h.video.slice(1), cap = h.capitulo ? caps.find(x => x.id === h.capitulo) : null;
-    const valores = { video: h.video, nnn, n: Number(nnn), nome: nome(h), fonte: h.fonte || '', tema: h.tema || '', id: h.capitulo || '', capitulo: h.capitulo ? nomeDoCapitulo(h.capitulo) : '', parte: h.parte || '', versos: h.versos ? (h.versos[0] === h.versos[1] ? `${h.versos[0]}` : `${h.versos[0]} a ${h.versos[1]}`) : h.recap ? 'nenhum: é a recapitulação' : '', versiculos: cap?.versiculos || '' };
+  const ouvirEAprovar = (e, h, valores) => el('span', { class: 'ouvir-aprovar', title: 'O mp3 espera você ouvir e aprovar' }, botaoOuvir(h), botaoDaAcao(e, 'aprovar', valores, 'aprovar'));
+  const valoresDaHistoria = h => { const nnn = h.video.slice(1), cap = h.capitulo ? caps.find(x => x.id === h.capitulo) : null;
+    return { video: h.video, nnn, n: Number(nnn), nome: nome(h), fonte: h.fonte || '', tema: h.tema || '', id: h.capitulo || '', capitulo: h.capitulo ? nomeDoCapitulo(h.capitulo) : '', parte: h.parte || '', versos: h.versos ? (h.versos[0] === h.versos[1] ? `${h.versos[0]}` : `${h.versos[0]} a ${h.versos[1]}`) : h.recap ? 'nenhum: é a recapitulação' : '', versiculos: cap?.versiculos || '' }; };
+  const linhaDaHistoria = h => { const valores = valoresDaHistoria(h);
     return el('tr', {}, el('td', {}, el('span', { class: 'hist-v' }, h.video), nome(h), h.fonte && !h.capitulo ? el('a', { class: 'hist-fonte', href: h.fonte, target: '_blank', rel: 'noopener', title: 'Abre o texto completo do capítulo, de onde sai o tema' }, 'texto completo ↗') : null),
       dasPartes.map(e => celula(e, h, valores, itens.find(i => i.video === h.video)?.youtube))); };
   // no vídeo longo as partes vêm debaixo do capítulo delas; a linha do capítulo traz a divisão em versículos e as etapas que são só dele (juntar e publicar)
@@ -268,8 +285,10 @@ const etapasDoConteudo = (c, itens, det, P) => {
     : e.audio === 'aprovar' ? ['aprovar', 'o áudio espera você ouvir e aprovar'] : e.audio === 'narrar' || e.audio === 'antigo' ? ['falta', 'falta narrar'] : e.texto === 'gerar' ? ['falta', 'falta o texto'] : ['falta', 'espera a divisão do capítulo']; };
   const finalizacao = x => { const ej = P.etapas.find(e => e.k === 'juntar'), f = x.final; if (!ej || !f) return null;
     const st = x.etapas.juntar, valores = valoresDoCapitulo(x), partes = c.historias.filter(h => h.capitulo === x.id), [cor, txt] = FINAL[st] || FINAL.espera;
-    const pedaco = (oQue, sit, dur) => el('li', {}, el('span', { class: 'final-nome' }, oQue), el('span', { class: `sit sit-${sit[0]}` }, sit[1]), el('span', { class: 'final-dur' }, dur));
-    const daParte = h => { const s = f.segundos?.[h.video]; return pedaco([el('span', { class: 'hist-v' }, h.video), nome(h)], sitDaParte(h), s ? `~${relogio(s + RESPIRO)}` : '—'); };
+    const pedaco = (oQue, sit, dur) => el('li', {}, el('span', { class: 'final-nome' }, oQue), sit instanceof Node ? sit : el('span', { class: `sit sit-${sit[0]}` }, sit[1]), el('span', { class: 'final-dur' }, dur));
+    // o áudio que espera a pessoa: no lugar do texto, os dois botões (Ouvir e Aprovado), como na tabela
+    const ea = P.etapas.find(e => e.k === 'audio'), esperaOuvir = h => ea && h.etapas.audio === 'aprovar' && sitDaParte(h)[0] === 'aprovar';
+    const daParte = h => { const s = f.segundos?.[h.video]; return pedaco([el('span', { class: 'hist-v' }, h.video), nome(h)], esperaOuvir(h) ? ouvirEAprovar(ea, h, valoresDaHistoria(h)) : sitDaParte(h), s ? `~${relogio(s + RESPIRO)}` : '—'); };
     const abertura = f.abertura ? [pedaco('Abertura: a vinheta da série', f.abertura.falta ? ['aprovar', 'falta montar a vinheta'] : ['pronto', 'pronta'], f.abertura.segundos ? relogio(f.abertura.segundos) : '—')] : [];
     // a ordem do vídeo: a recapitulação, a abertura e as partes
     const ordem = [...partes.filter(h => h.recap).map(daParte), ...abertura, ...partes.filter(h => !h.recap).map(daParte)];
@@ -286,8 +305,8 @@ const etapasDoConteudo = (c, itens, det, P) => {
   // debaixo do capítulo, as partes na ordem do vídeo: a recapitulação (a parte 0) vem primeiro, mesmo com o número de narração maior
   const soltas = c.historias.filter(h => !h.capitulo || !caps.some(x => x.id === h.capitulo));
   const linhas = caps.length ? [...caps.flatMap(x => [linhaDoCapitulo(x), ...c.historias.filter(h => h.capitulo === x.id).sort((p, q) => (q.recap ? 1 : 0) - (p.recap ? 1 : 0)).map(linhaDaHistoria)]), ...soltas.map(linhaDaHistoria)] : c.historias.map(linhaDaHistoria);
-  return el('section', { class: 'conteudo' }, el('h3', {}, P.caminho), el('ol', { class: `etapas-c n${P.etapas.length}` }, P.etapas.map((e, i) => etapa(e, i + 1))), pastaRecado,
-    det('conteudo', caps.length ? 'capítulo por capítulo' : 'história por história', textoRecado, el('table', { class: `historias${caps.length ? ' com-capitulos' : ''}` }, el('tr', {}, [caps.length ? 'parte' : 'história', ...dasPartes.map(e => e.rotulo)].map(x => el('th', {}, x))), linhas)),
+  return el('section', { class: 'conteudo' }, el('h3', {}, P.caminho), el('ol', { class: `etapas-c n${P.etapas.length}` }, P.etapas.map((e, i) => etapa(e, i + 1))), pastaRecado, textoRecado,
+    det('conteudo', caps.length ? 'capítulo por capítulo' : 'história por história', el('table', { class: `historias${caps.length ? ' com-capitulos' : ''}` }, el('tr', {}, [caps.length ? 'parte' : 'história', ...dasPartes.map(e => e.rotulo)].map(x => el('th', {}, x))), linhas)),
     caps.map(finalizacao));
 };
 async function atualizarSerie(agora = false) {

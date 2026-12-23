@@ -3,6 +3,15 @@
 Uma seção por versão, a mais nova em cima, em linguagem de quem usa. A versão de cima é a `versao` do módulo no
 `modulos.json` (o `ferramentas/checar.sh` confere).
 
+## 0.27.0
+
+- **Ouvir e Aprovado, lado a lado.** O mp3 que espera você deixou de ser a frase "espera você ouvir e aprovar": na
+  tabela e na finalização do capítulo ele tem dois botões, o **Ouvir** e o **Aprovado**. No computador da série o
+  Ouvir toca a narração na própria página (o botão vira Parar); no app, que só vê a cópia do andamento, ele abre a
+  pasta dos áudios no Finder e mostra o nome do mp3.
+- **O recado dos botões fica sempre à vista.** Ele saiu de dentro da dobra da tabela: com a tabela fechada, o clique
+  num botão da finalização respondia onde ninguém via. Agora a página rola até o recado.
+
 ## 0.26.0
 
 - **Finalização do vídeo longo.** Debaixo da tabela, cada capítulo ganhou o bloco da finalização: a ordem em que os
