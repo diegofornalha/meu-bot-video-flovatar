@@ -106,81 +106,24 @@
    "video": "v002",
    "slug": "mosias-01-o-rei-passa-o-reino",
    "mp4": true,
-   "estado": "andamento",
-   "producao": {
-    "etapa": "aprovado",
-    "porcento": 95,
-    "nota": "chat do app: rodada 2",
-    "em": "2026-12-23T06:44:07.887Z",
-    "marcada": true,
-    "tempos": {
-     "inicio": "2026-12-23T04:27:10.864Z",
-     "revisoes": 1,
-     "trechos": [
-      {
-       "etapa": "planos",
-       "de": "2026-12-23T04:27:10.864Z",
-       "ate": "2026-12-23T04:30:06.125Z"
-      },
-      {
-       "etapa": "construindo",
-       "de": "2026-12-23T04:30:06.125Z",
-       "ate": "2026-12-23T05:16:08.509Z"
-      },
-      {
-       "etapa": "auditoria",
-       "de": "2026-12-23T05:16:08.509Z",
-       "ate": "2026-12-23T05:53:04.483Z"
-      },
-      {
-       "etapa": "render",
-       "de": "2026-12-23T05:53:04.483Z",
-       "ate": "2026-12-23T06:10:54.276Z"
-      },
-      {
-       "etapa": "conferencias",
-       "de": "2026-12-23T06:10:54.276Z",
-       "ate": "2026-12-23T06:11:34.081Z"
-      },
-      {
-       "etapa": "revisao",
-       "de": "2026-12-23T06:11:34.081Z",
-       "ate": "2026-12-23T06:19:44.674Z"
-      },
-      {
-       "etapa": "correcao",
-       "de": "2026-12-23T06:19:44.674Z",
-       "ate": "2026-12-23T06:27:39.450Z"
-      },
-      {
-       "etapa": "render",
-       "de": "2026-12-23T06:27:39.450Z",
-       "ate": "2026-12-23T06:44:07.887Z"
-      },
-      {
-       "etapa": "aprovado",
-       "de": "2026-12-23T06:44:07.887Z",
-       "ate": null
-      }
-     ]
-    }
-   },
-   "titulo": null,
+   "estado": "pronto",
+   "producao": null,
+   "titulo": "Mosias 1: a esfera que guiava conforme a atenção (aprovado na rodada 2)",
    "historia": "002-mosias-01",
-   "handoff": "# v002: Mosias 1, a esfera que guiava conforme a atenção\n\nEtapa: correção da rodada 1 pronta e renderizada; aguardando a revisão da rodada 2\nmain.js md5 fff7629e47c7061c620c3d6d7088dad0; mp4 md5 3e4c6c732e3f6818e38384e169b8ef65 (77,97 s)\nPassou nessa versão: audit (21 cenas, 2339 quadros), conferir, med (-14.0 LUFS, pico -1.4 dBFS); olhar --antes e quadros do mp4 vistos\nEntrega (caminho novo): ~/Desktop/vídeos/flovatar/entregas/3-videos/mosias/cap-01/mosias-01-o-rei-passa-o-reino.mp4\nReprovado na r1: md5 880bb41c169696666078a33e76879c09 (cópia em ~/.cache/videos-flovatar-chat/v002/reprovado_r1.mp4; código em main_r1.js e usa_r1.json)\nFalta: a revisão da rodada 2\n\nPeças novas desta história: mosias01-coroa-luz (só luz, sem contorno), mosias01-banco (entrega2), mosias01-bordao, mosias01-placas-nefi e mosias01-placas-latao (chapas gravadas, sem argola de caderno).\nPasta de trabalho: ~/.cache/videos-flovatar-chat/v002/ (cópias em r1/, folhas em olhar*/).\n\n## Decisão de fundo\n3D em tudo: `palacio` (salão), `zaraenla` (praça e templo) e `deserto` (trilha de Leí). Luz dramática:\nsem as placas (\"ignorância\"); nos infiéis a esfera apaga com poeira e vento; a esfera acende no fim. Nenhum voo de câmera.\n\n## Regra visual\nA esfera é sempre a mesma peça, na mão de alguém, e acende com a atenção. O reino prometido é uma coroa de luz sobre\nMosias (gancho, \"você é o rei\", fim): Benjamim segue com a coroa dele, porque a proclamação só vem em Mosias 2.\n\n## Plano de cenas (corte sem",
+   "handoff": "# v002: Mosias 1, a esfera que guiava conforme a atenção\n\nEtapa: APROVADO na rodada 2\nmain.js md5 fff7629e47c7061c620c3d6d7088dad0; mp4 md5 3e4c6c732e3f6818e38384e169b8ef65 (77,97 s)\nPassou nessa versão: audit (21 cenas, 2339 quadros), conferir, med (-14.0 LUFS, pico -1.4 dBFS); olhar --antes e quadros do mp4 vistos\nEntrega (caminho novo): ~/Desktop/vídeos/flovatar/entregas/3-videos/mosias/cap-01/mosias-01-o-rei-passa-o-reino.mp4\nReprovado na r1: md5 880bb41c169696666078a33e76879c09 (cópia em ~/.cache/videos-flovatar-chat/v002/reprovado_r1.mp4; código em main_r1.js e usa_r1.json)\nFalta: nada (o commit fecha o vídeo)\n\nPeças novas desta história: mosias01-coroa-luz (só luz, sem contorno), mosias01-banco (entrega2), mosias01-bordao, mosias01-placas-nefi e mosias01-placas-latao (chapas gravadas, sem argola de caderno).\nPasta de trabalho: ~/.cache/videos-flovatar-chat/v002/ (cópias em r1/, folhas em olhar*/).\n\n## Decisão de fundo\n3D em tudo: `palacio` (salão), `zaraenla` (praça e templo) e `deserto` (trilha de Leí). Luz dramática:\nsem as placas (\"ignorância\"); nos infiéis a esfera apaga com poeira e vento; a esfera acende no fim. Nenhum voo de câmera.\n\n## Regra visual\nA esfera é sempre a mesma peça, na mão de alguém, e acende com a atenção. O reino prometido é uma coroa de luz sobre\nMosias (gancho, \"você é o rei\", fim): Benjamim segue com a coroa dele, porque a proclamação só vem em Mosias 2.\n\n## Plano de cenas (corte sempre no começo de palavra)\n| cena | tempo | o que se vê | que",
    "youtube": null
   }
  ],
  "resumo": {
   "total": 2,
-  "prontos": 0,
-  "andamento": 2,
+  "prontos": 1,
+  "andamento": 1,
   "comVideo": 0,
   "fila": 0,
-  "ultimoPronto": null,
+  "ultimoPronto": "v002",
   "buracos": [],
-  "feitos": 0,
-  "porcento": 0,
+  "feitos": 1,
+  "porcento": 50,
   "inicio": "2026-12-22T23:44:22.942Z",
   "youtube": {
    "total": 0,
@@ -194,24 +137,93 @@
     "2026-12-23T22:00:00.000Z"
    ],
    "faltam": 2,
-   "aProgramar": []
+   "aProgramar": [
+    "v002"
+   ]
   },
   "ritmo": {
-   "ultimos7": 0,
-   "porDia": 0,
-   "diasParaAcabar": null
+   "ultimos7": 1,
+   "porDia": 0.1,
+   "diasParaAcabar": 10
   },
   "tempos": {
-   "videos": 0,
+   "videos": 1,
    "ms": {
-    "mediana": null,
-    "media": null,
-    "soma": 0
+    "mediana": 8253484,
+    "media": 8253484,
+    "soma": 8253484
    },
-   "revisoes": null,
-   "porMinuto": null,
-   "etapas": {},
-   "lista": []
+   "revisoes": 1,
+   "porMinuto": 106.9921831451498,
+   "etapas": {
+    "planos": {
+     "mediana": 175261,
+     "soma": 175261,
+     "parte": 2.1,
+     "videos": 1
+    },
+    "construindo": {
+     "mediana": 2762384,
+     "soma": 2762384,
+     "parte": 33.5,
+     "videos": 1
+    },
+    "auditoria": {
+     "mediana": 2215974,
+     "soma": 2215974,
+     "parte": 26.8,
+     "videos": 1
+    },
+    "render": {
+     "mediana": 2058230,
+     "soma": 2058230,
+     "parte": 24.9,
+     "videos": 1
+    },
+    "conferencias": {
+     "mediana": 39805,
+     "soma": 39805,
+     "parte": 0.5,
+     "videos": 1
+    },
+    "correcao": {
+     "mediana": 474776,
+     "soma": 474776,
+     "parte": 5.8,
+     "videos": 1
+    },
+    "revisao": {
+     "mediana": 490593,
+     "soma": 490593,
+     "parte": 5.9,
+     "videos": 1
+    },
+    "aprovado": {
+     "mediana": 36461,
+     "soma": 36461,
+     "parte": 0.4,
+     "videos": 1
+    }
+   },
+   "lista": [
+    {
+     "v": "v002",
+     "inicio": "2026-12-23T04:27:10.864Z",
+     "fim": "2026-12-23T06:44:44.348Z",
+     "ms": 8253484,
+     "revisoes": 1,
+     "etapas": {
+      "planos": 175261,
+      "construindo": 2762384,
+      "auditoria": 2215974,
+      "render": 2058230,
+      "conferencias": 39805,
+      "revisao": 490593,
+      "correcao": 474776,
+      "aprovado": 36461
+     }
+    }
+   ]
   }
  },
  "conteudo": {
@@ -224,15 +236,18 @@
    "gerar": 28
   },
   "audio": {
-   "aprovar": 2,
+   "aprovar": 1,
+   "aprovado": 1,
    "falta": 28
   },
   "video": {
-   "andamento": 2,
+   "andamento": 1,
+   "pronto": 1,
    "espera": 28
   },
   "short": {
-   "espera": 30
+   "espera": 29,
+   "agendar": 1
   },
   "historias": [
    {
@@ -254,9 +269,9 @@
     "etapas": {
      "tema": "definido",
      "texto": "gerado",
-     "audio": "aprovar",
-     "video": "andamento",
-     "short": "espera"
+     "audio": "aprovado",
+     "video": "pronto",
+     "short": "agendar"
     }
    },
    {
@@ -632,11 +647,11 @@
   "deAudio": 1,
   "proximoAudio": 3,
   "pendencias": [
-   "2 em andamento",
+   "1 em andamento",
    "2 sem data no YouTube"
   ]
  },
  "anteriores": [],
  "fonte": "copia",
- "geradoEm": "2026-12-23T06:44:07.963Z"
+ "geradoEm": "2026-12-23T06:44:44.428Z"
 }
