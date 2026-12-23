@@ -1,6 +1,6 @@
 # Manual da cena (Vídeo Flovatar)
 
-O vídeo é vertical (1080×1920), curto, e conta um capítulo na voz da narração, com legenda presa a cada palavra.
+O vídeo curto é vertical (1080×1920) e conta um capítulo na voz da narração, com legenda presa a cada palavra.
 Os personagens são montados com peças no traço do Flovatar (corpo, roupa, cabelo, olhos, nariz, boca) sobre um palco
 SVG; tudo é função do tempo. O contrato está em `CONTRATO.md`; as lições, em `REGRAS-CURTAS.md`; o ponto de partida,
 em `modelo/main.js` (com mundo 3D, `modelo/main-3d.js`); o motor, em `lib/flov.js` (leia os comentários: cada função
@@ -8,8 +8,13 @@ diz o que recebe).
 
 ## 1. Os espaços
 
-- A **tela** tem 1080×1920. O **cenário** de cada cena é o quadrado 3000×3000 do fundo.
-- `c.camera(cx, cy, h)`: `h` é a altura visível do cenário; a largura visível é `h × 0,5625`. A câmera não mostra além
+- A **tela** tem o tamanho do **formato** da cena: 1080×1920 no vertical (o padrão, dos vídeos curtos) e 1920×1080 no
+  horizontal (dos vídeos longos). A cena pede o horizontal no `usa.json`: `"formato": "horizontal"`. A tabela dos dois
+  (tela, legenda, planos prontos) é o `lib/formato.js`; `W`, `H`, `LEGENDA`, `PLANOS` e `PLANOS3D` já vêm do formato da
+  cena, e a legenda se põe sozinha no lugar (não passe `y` nem `tam`). O **cenário** de cada cena é o quadrado
+  3000×3000 do fundo, nos dois formatos.
+- `c.camera(cx, cy, h)`: `h` é a altura visível do cenário; a largura visível é `h × W/H` (`h × 0,5625` no vertical,
+  `h × 1,7778` no horizontal, em que `h` passa de 1687 já mostra o cenário de lado a lado). A câmera não mostra além
   do cenário (prende `cx` e `cy`).
 - Camadas da cena: `fundo`, `atras`, `meio`, `frente` (andam com a câmera) e `tela` (presa à tela: etiquetas, véus).
 - `c.naTela(x, y)` leva um ponto do cenário para px da tela; `c.vista()` diz o pedaço visível; `c.piso(s)` devolve o

@@ -5,9 +5,9 @@ AQUI=$(cd "$(dirname "$0")" && pwd)
 export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
 MODULO_DIR=${MODULO_DIR:-$HOME/.local/share/meu-bot/modulos/video-flovatar}
 . "$AQUI/config.sh"
-printf 'ferramenta\testudio-flovatar\tEstúdio Flovatar (o andamento da série) em 127.0.0.1:%s\n' "$PORTA"
+printf 'ferramenta\testudio-flovatar\tEstúdio Flovatar · Curtos (o andamento da série dos vídeos verticais) em 127.0.0.1:%s\n' "$PORTA"
 printf 'ferramenta\tauditoria\tConferência quadro a quadro da cena: cortes, bordas e legenda (tools/audit.mjs)\n'
-printf 'ferramenta\trender\tRender 1080x1920 com o áudio (tools/render.sh, um por vez na máquina)\n'
+printf 'ferramenta\trender\tRender com o áudio na tela da cena, 1080x1920 (vertical) ou 1920x1080 (horizontal) (tools/render.sh, um por vez na máquina)\n'
 command -v node >/dev/null 2>&1 || { echo "teste=erro falta o Node (20 ou mais novo)"; exit 0; }
 command -v ffmpeg >/dev/null 2>&1 || { echo "teste=erro falta o ffmpeg (no Mac: brew install ffmpeg)"; exit 0; }
 command -v claude >/dev/null 2>&1 || { echo "teste=erro falta o Claude Code (comando claude)"; exit 0; }

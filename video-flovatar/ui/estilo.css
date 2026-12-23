@@ -8,7 +8,7 @@
    --accent, --ok, --warn e --bad. A borda dos campos é mais clara que a --line-strong do app para dar 3:1 (tests/tema.test.mjs). */
 @media (prefers-color-scheme: dark) { :root { --fundo: #111317; --cartao: #1a1d23; --tinta: #e8eaed; --sutil: #9aa3ad; --linha: #2a2f37; --campo: #20242b; --borda-campo: #6a737d; --titulo: #e8eaed; --ouro: #f0b24a; --sobre-ouro: #111317; --acao: #6c9cff; --sobre-acao: #0b1020; --aviso: #f0b24a; --leve: #3a414b; --sobre-leve: #e8eaed; --perigo: #ff6b6b; --sobre-perigo: #111317; --erro: #ff6b6b; --ok: #4ccb7f; --link: #6c9cff; color-scheme: dark; } }
 body { margin: 0; background: var(--fundo); color: var(--tinta); }
-header { padding: 18px 24px 6px; } h1 { margin: 0; font-size: 22px; color: var(--titulo); } h2 { margin: 0 0 8px; font-size: 18px; }
+header { padding: 18px 24px 6px; } h1 { margin: 0; font-size: 22px; color: var(--titulo); } h1 .formato { font-weight: 400; color: var(--sutil); white-space: nowrap; } h2 { margin: 0 0 8px; font-size: 18px; }
 main { padding: 0 24px 40px; max-width: 1100px; }
 .cartao { background: var(--cartao); border: 1px solid var(--linha); border-radius: 12px; padding: 16px 18px; margin: 14px 0; }
 .sutil { color: var(--sutil); font-size: 13px; } code { font-size: 12px; } a { color: var(--link); }

@@ -2,7 +2,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { linhaDoTempo, norm } from '../video-flovatar/lib/tempos.js';
-import { lugares, kf, rampa, clamp, ajeitarTempos, pulinho, MED, PLANOS, EXPRESSOES, LEGENDA, W, H } from '../video-flovatar/lib/flov.js';
+import { lugares, kf, rampa, clamp, ajeitarTempos, pulinho, MED, PLANOS, EXPRESSOES, LEGENDA, W, H, FORMATO } from '../video-flovatar/lib/flov.js';
+import { FORMATOS, NOME, F } from '../video-flovatar/lib/formato.js';
 import { temposDe } from './ajuda.mjs';
 
 test('tempos: palavra, ocorrência, fim, DUR e as recusas', () => {
@@ -28,12 +29,31 @@ test('flov: lugares não corta ninguém e avisa quando não cabe', () => {
   assert.ok(lugares(5, { de: 825, ate: 2175, s }).folga < 0, 'cinco de 0,36 não cabem: a folga sai negativa');
 });
 
-test('flov: os planos prontos cabem na tela e ficam acima da legenda', () => {
-  for (const [nome, p] of Object.entries(PLANOS)) { const [cx, cy, h] = p.cam, z = H / h, larg = W / z;
+test('flov: os planos prontos cabem na tela e ficam acima da legenda, nos dois formatos', () => {
+  for (const [fmt, F] of Object.entries(FORMATOS)) for (const [nome, p] of Object.entries(F.PLANOS)) { const [cx, cy, h] = p.cam, z = F.H / h, larg = F.W / z, onde = `${fmt}: ${nome}`;
+    // a câmera não sai do cenário (o quadrado 3000 × 3000 das peças de fundo): fora dele não há desenho
+    assert.ok(cx - larg / 2 >= 0 && cx + larg / 2 <= 3000 && cy - h / 2 >= 0 && cy + h / 2 <= 3000, `${onde}: a câmera mostra fora do cenário`);
     for (const [k, a] of Object.entries(p)) { if (k === 'cam') continue; const dir = a.dir || 1;
       const x0 = a.x - (dir === 1 ? MED.esq : MED.dir) * a.s, x1 = a.x + (dir === 1 ? MED.dir : MED.esq) * a.s;
-      assert.ok(x0 >= cx - larg / 2 - 30 / z && x1 <= cx + larg / 2 + 30 / z, `${nome}.${k} cortado`);
-      assert.ok((a.y - MED.queixo * a.s - cy) * z + H / 2 <= LEGENDA.topo, `${nome}.${k} com o queixo na legenda`); } }
+      assert.ok(x0 >= cx - larg / 2 - 30 / z && x1 <= cx + larg / 2 + 30 / z, `${onde}.${k} cortado`);
+      assert.ok((a.y - MED.queixo * a.s - cy) * z + F.H / 2 <= F.LEGENDA.topo, `${onde}.${k} com o queixo na legenda`);
+      assert.ok((a.y - MED.alt * a.s - cy) * z + F.H / 2 >= 0, `${onde}.${k} com a cabeça cortada em cima`); } }
+});
+
+test('formato: o vertical é o de sempre, o horizontal é a tela deitada, e o motor lê os dois da mesma tabela', () => {
+  const v = FORMATOS.vertical, h = FORMATOS.horizontal;
+  // os números do vertical não mudam: toda cena já feita depende deles
+  assert.deepEqual([v.W, v.H, v.legenda, v.LEGENDA, v.QUEIXO3D], [1080, 1920, { y: 1520, tam: 112, larg: 940 }, { topo: 1425, base: 1535, esq: 150, dir: 930 }, 1330]);
+  assert.deepEqual(v.PLANOS.dupla, { cam: [1500, 1800, 2400], a: { x: 1074, y: 2600, s: 0.36 }, b: { x: 1926, y: 2600, s: 0.36, dir: -1 } });
+  assert.deepEqual(v.PLANOS3D, { rosto: 1400, solo: 900, dupla: 600, grupo: 480, aberto: 380, geral: 240 });
+  assert.deepEqual([h.W, h.H], [1920, 1080]);
+  assert.deepEqual(Object.keys(h.PLANOS), Object.keys(v.PLANOS), 'os mesmos planos prontos nos dois: a cena troca de formato sem trocar de nome'); assert.deepEqual(Object.keys(h.PLANOS3D), Object.keys(v.PLANOS3D));
+  for (const [nome, f] of Object.entries(FORMATOS)) { const L = f.LEGENDA;
+    assert.ok(L.topo < L.base && L.base < f.H && L.esq >= 0 && L.dir <= f.W && Math.abs((L.esq + L.dir) / 2 - f.W / 2) < 1, `${nome}: a faixa da legenda fica dentro da tela, no meio`);
+    assert.ok(f.legenda.y > L.topo && f.legenda.y <= L.base && f.legenda.larg <= f.W - 100, `${nome}: a linha da legenda cai na faixa dela`);
+    assert.ok(f.QUEIXO3D < L.topo, `${nome}: o queixo do plano 3D fica acima da legenda`); }
+  // sem escolha, o motor está no vertical (o montar troca a linha do NOME na pasta da cena)
+  assert.equal(NOME, 'vertical'); assert.equal(F, FORMATOS.vertical); assert.deepEqual([W, H, FORMATO], [1080, 1920, 'vertical']); assert.equal(PLANOS, v.PLANOS); assert.equal(LEGENDA, v.LEGENDA);
 });
 
 test('flov: ajeitarTempos reparte palavras empilhadas no mesmo instante; toda expressão tem olhos e boca', () => {

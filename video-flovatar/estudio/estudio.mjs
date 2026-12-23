@@ -239,7 +239,7 @@ export function criarEstudio(deps) {
   async function renderizar(id) {
     const p = ler(id); if (!p.teste) throw new Error('falta a folha de teste aprovada');
     muda(id, x => { x.etapa = 'renderizando'; x.aprovado = true; });
-    anota(id, 'renderizando 1080×1920 a 30 fps (um render por vez na máquina: pode esperar a vez)');
+    anota(id, 'renderizando a 30 fps na tela da cena (um render por vez na máquina: pode esperar a vez)');
     const versao = (p.versao || 0) + 1, arquivo = `v${versao}.mp4`, saida = pasta(id, arquivo);
     const r = await rodar(id, 'render', [cenaDe(id), pasta(id, 'voz.mp3'), saida]);
     if (r.codigo !== 0 || !fs.existsSync(saida)) throw new Error(`o render falhou: ${r.saida.trim().split('\n').slice(-2).join(' · ').slice(0, 300)}`);

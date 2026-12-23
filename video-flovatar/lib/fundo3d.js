@@ -10,8 +10,9 @@
 // a 1,6 m do chão, e quem está no plano `dupla` do flov.js pisa a uns 6,5 m dela.
 // Nada aqui toca no DOM ao importar (os testes rodam no Node): renderizador, foto do céu e filme nascem no mundo3d().
 import * as THREE from './vendor/three.module.js';
+import { F } from './formato.js';
 export { THREE };
-export const W = 1080, H = 1920;
+export const W = F.W, H = F.H;
 
 // —— números puros ——
 export const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -381,7 +382,7 @@ let R = null, FILME = null;
 /** Quanto o mundo precisa estar na frente do personagem (metros) para cobri-lo: menos que isso é o chão onde ele pisa. */
 export const FOLGA_FRENTE = 0.12;
 /** O tamanho de um personagem na tela (px de altura) em cada plano pronto do Mundo.plano(): os mesmos da série em 2D. */
-export const PLANOS3D = { rosto: 1400, solo: 900, dupla: 600, grupo: 480, aberto: 380, geral: 240 };
+export const PLANOS3D = F.PLANOS3D;
 export function renderizador() {
   if (R) return R;
   const cv = typeof document !== 'undefined' && document.getElementById('gl');
@@ -701,8 +702,8 @@ export class Mundo {
    *  plano: 'rosto' | 'solo' | 'dupla' | 'grupo' | 'aberto' | 'geral' (PLANOS3D: o tamanho do personagem na tela), ou dist
    *  em metros. giro: graus em volta dele (0 = a câmera do lado +z, olhando para −z; + = vai para a direita dele na tela).
    *  olho: a altura da câmera (padrão: o meio do rosto). queixo: em que px da tela cai o queixo de quem tem `alt` metros
-   *  (padrão 1330: logo acima da legenda). lado: px que ele fica para a direita (+) ou esquerda (−) do meio da tela. */
-  plano(x, z, { plano = 'solo', dist = null, giro = 0, fov = 40, alt = 1.7, olho = null, queixo = 1330, lado = 0, y = null } = {}) {
+   *  (padrão: logo acima da legenda, 1330 no vertical). lado: px que ele fica para a direita (+) ou esquerda (−) do meio da tela. */
+  plano(x, z, { plano = 'solo', dist = null, giro = 0, fov = 40, alt = 1.7, olho = null, queixo = F.QUEIXO3D, lado = 0, y = null } = {}) {
     if (dist == null && !PLANOS3D[plano]) throw new Error(`plano "${plano}" não existe (há: ${Object.keys(PLANOS3D).join(', ')})`);
     const f = H / 2 / Math.tan(fov * Math.PI / 360), d = dist ?? alt * f / PLANOS3D[plano], chao = y ?? this.altura(x, z), g = giro * Math.PI / 180;
     const hq = alt * QUEIXO, hc = olho ?? alt * (QUEIXO + 1) / 2, sobe = Math.atan((hq - hc) / d) + Math.atan((queixo - H / 2) / f), vira = Math.atan(lado / f);

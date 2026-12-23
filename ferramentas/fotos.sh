@@ -8,7 +8,7 @@ if [ "$1" = "auto" ]; then python3 "$R/ferramentas/conferir.py" "$(basename "$H"
 node "$R/ferramentas/montar.mjs" "$H" >/dev/null
 cp "$H/main.js" "$H/main.js.orig"; trap 'mv "$H/main.js.orig" "$H/main.js"' EXIT
 sed -i '' 's/palco.conferir = false/palco.conferir = true/' "$H/main.js"
-rm -rf "$H/stills"; (cd "$L" && node core/render/still.mjs "$H" "$@" --size 1080x1920 --out "$H/stills" 2>&1 | grep -v "jpg \|tempos.json" || true)
+rm -rf "$H/stills"; (cd "$L" && node core/render/still.mjs "$H" "$@" --size "$(node "$R/video-flovatar/tools/formato.mjs" "$H")" --out "$H/stills" 2>&1 | grep -v "jpg \|tempos.json" || true)
 n=0; lote=""; k=0
 for t in "$@"; do lote="$lote $H/stills/t_$t.jpg"; k=$((k+1)); if [ $k -eq 8 ]; then n=$((n+1)); sh "$R/ferramentas/folha.sh" "$H/stills/folha-$n.jpg" $lote; lote=""; k=0; fi; done
 if [ $k -gt 0 ]; then n=$((n+1)); sh "$R/ferramentas/folha.sh" "$H/stills/folha-$n.jpg" $lote; fi

@@ -5,7 +5,7 @@ Esta é a versão em vigor: vale mais que qualquer cópia (a da skill importada,
 repositório, com as narrações em `audio/` e o catálogo em `referencia/`). `$SCRATCH` é a pasta de trabalho que o
 orquestrador passou (no chat do app, `~/.cache/videos-flovatar-chat`).
 
-Vídeos verticais (1080×1920, 30 fps), de uns 60 a 90 s, em linguagem de bate-papo: personagens montados com peças no
+Vídeos curtos verticais (1080×1920, 30 fps), de uns 60 a 90 s, em linguagem de bate-papo: personagens montados com peças no
 traço do Flovatar sobre um palco SVG, com a legenda presa a cada palavra da narração.
 
 - **Onde fica cada coisa de um vídeo:** `node $M/ferramentas/onde.mjs vNNN` (narração, tempos, frases, roteiro, texto

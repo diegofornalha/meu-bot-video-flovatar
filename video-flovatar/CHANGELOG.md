@@ -3,6 +3,17 @@
 Uma seção por versão, a mais nova em cima, em linguagem de quem usa. A versão de cima é a `versao` do módulo no
 `modulos.json` (o `ferramentas/checar.sh` confere).
 
+## 0.21.0
+
+- **O motor faz dois formatos de tela**: o vertical de sempre (1080 × 1920, o dos vídeos curtos) e o **horizontal**
+  (1920 × 1080, o dos vídeos longos). A cena pede o horizontal no `usa.json` (`"formato": "horizontal"`); sem pedir,
+  nada muda. Tela, lugar e tamanho da legenda, faixa que o rosto não pode invadir e planos prontos (2D e 3D) de cada
+  formato estão numa tabela só, o `lib/formato.js`.
+- Montar, auditoria, folha de fotos, render e a conferência do MP4 leem o formato da cena. Os vídeos verticais saem
+  iguais aos de antes (as fotos de duas histórias, antes e depois, são idênticas).
+- O módulo passa a se chamar **Vídeo Flovatar · Curtos** e a página, **Estúdio Flovatar · Curtos (vertical)**: os vídeos
+  longos, horizontais, terão o módulo deles, com este mesmo motor.
+
 ## 0.20.0
 
 - **O Tema virou etapa de verdade**: o tema de cada história sai do texto completo do capítulo. A tabela ganhou a coluna

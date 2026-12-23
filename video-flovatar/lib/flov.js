@@ -1,17 +1,18 @@
 // flov.js: palco em SVG para personagens no traço do Flovatar.
 // Tudo é função pura do tempo: a história chama as poses dentro de window.render(t) e o mesmo t dá sempre o mesmo quadro.
-// Espaços: a TELA tem 1080×1920; o CENÁRIO de cada cena é o quadrado 3000×3000 das peças de fundo do Flovatar, e a câmera
+// Espaços: a TELA tem o tamanho do formato da cena (formato.js: 1080×1920 no vertical, 1920×1080 no horizontal); o CENÁRIO de cada cena é o quadrado 3000×3000 das peças de fundo do Flovatar, e a câmera
 // escolhe que pedaço dele aparece. Personagens e objetos pisam no cenário em (x, y), com `s` = tamanho (1 = o tamanho
 // que o personagem tem no builder, onde ocupa o fundo quase inteiro).
+import { F, NOME } from './formato.js';
 const NS = 'http://www.w3.org/2000/svg';
-export const W = 1080, H = 1920;
+export const W = F.W, H = F.H, FORMATO = NOME;
 export const PE = [1335, 2690];        // onde o personagem pisa, no espaço da peça
 export const BASE = [1500, 2690];      // onde os objetos de pecas/*.svg se apoiam
 // Quanto um personagem ocupa em volta do ponto onde pisa, em unidades de s (medido com ferramentas/medir.sh):
 // o corpo tem os braços abertos, por isso é mais largo que a cabeça. Virado (dir = -1), esquerda e direita trocam.
 export const MED = { esq: 609, dir: 1022, alt: 2050, queixo: 750, cabeca: 206 };   // queixo: altura do queixo/barba acima do pé; cabeca: centro da cabeça a partir do pé
-// A faixa da tela que a legenda ocupa (texto de 112 px com a linha de base em y = 1520): nenhum rosto pode cair nela.
-export const LEGENDA = { topo: 1425, base: 1535, esq: 150, dir: 930 };
+// A faixa da tela que a legenda ocupa (no vertical, texto de 112 px com a linha de base em y = 1520): nenhum rosto pode cair nela.
+export const LEGENDA = F.LEGENDA;
 
 export function el(tag, attrs = {}, pai = null) {
   const e = document.createElementNS(NS, tag);
@@ -79,13 +80,7 @@ export async function carregar() {
 // —— expressões: nome → [olhos, boca] ——
 /** Planos prontos: câmera + lugares já conferidos contra a legenda (queixo acima dela) e as bordas. `y` é onde pisam.
  *  Uso: c.camera(...PLANOS.dupla.cam); rei.pose({ ...PLANOS.dupla.a, e: 'feliz' }, t). */
-export const PLANOS = {
-  solo: { cam: [1500, 1900, 2200], a: { x: 1397, y: 2700, s: 0.5 } },
-  dupla: { cam: [1500, 1800, 2400], a: { x: 1074, y: 2600, s: 0.36 }, b: { x: 1926, y: 2600, s: 0.36, dir: -1 } },
-  trio: { cam: [1500, 1800, 2400], tras: { x: 1430, y: 2210, s: 0.34 }, a: { x: 1062, y: 2600, s: 0.34 }, b: { x: 1938, y: 2600, s: 0.34, dir: -1 } },
-  umEtres: { cam: [1500, 1800, 2400], a: { x: 1040, y: 2570, s: 0.3 }, tras: { x: 1830, y: 2240, s: 0.25, dir: -1 }, b: { x: 1640, y: 2530, s: 0.25, dir: -1 }, c: { x: 2020, y: 2530, s: 0.25, dir: -1 } },
-  aberto: { cam: [1500, 1500, 3000], a: { x: 1174, y: 2420, s: 0.3 }, b: { x: 1826, y: 2420, s: 0.3, dir: -1 } },
-};
+export const PLANOS = F.PLANOS;
 
 /** Multidão em fileiras entre x0 e x1; a fileira de trás fica uma cabeça acima da da frente (ninguém tapa o rosto de ninguém).
  *  nomes: fichas, da fileira da frente para a de trás; y: onde pisa a da frente. Devolve (t, extra) => posa todo mundo;
@@ -332,7 +327,7 @@ function escrever(t, texto) {
 }
 /** Legenda em blocos curtos, presa ao tempo de cada palavra; a palavra dita fica amarela. */
 export class Legenda {
-  constructor(palavras, pai, { y = 1470, tam = 112, maxLetras = 15, maxPalavras = 3 } = {}) {
+  constructor(palavras, pai, { y = F.legenda.y, tam = F.legenda.tam, maxLetras = 15, maxPalavras = 3 } = {}) {
     this.y = y; this.tam = tam; this.blocos = []; this.cortes = []; let b = [];
     const FRACA = /^(a|o|as|os|um|uma|de|da|do|das|dos|e|em|na|no|nas|nos|com|por|pra|pro|para|que|se|sua|seu|ao|à|é|mais)$/i;
     for (let i = 0; i < palavras.length; i++) {
@@ -344,7 +339,7 @@ export class Legenda {
       this.blocos.push(b); b = [];
     }
     if (b.length) this.blocos.push(b);
-    this.g = el('g', {}, pai); this.texto = el('text', { class: 'letreiro', x: W / 2, y, 'stroke-width': 20, fill: '#fff' }, this.g);
+    this.g = el('g', {}, pai); this.texto = el('text', { class: 'letreiro', x: W / 2, y, 'stroke-width': Math.round(tam * 20 / 112), fill: '#fff' }, this.g);
     this.atual = -1;
   }
   mostrar(t) {
@@ -364,12 +359,13 @@ export class Legenda {
     if (i !== this.atual) {
       this.atual = i; this.texto.textContent = ''; this.spans = b.map((w, k) => { const s = el('tspan', {}, this.texto); s.textContent = (k ? ' ' : '') + w.word.replace(/[.,;:…]+$/, '').toUpperCase(); return s; });
       this.texto.setAttribute('font-size', this.tam);
-      const larg = this.texto.getComputedTextLength(); if (larg > 940) this.texto.setAttribute('font-size', Math.floor(this.tam * 940 / larg));
+      const larg = this.texto.getComputedTextLength(); if (larg > F.legenda.larg) this.texto.setAttribute('font-size', Math.floor(this.tam * F.legenda.larg / larg));
     }
     let dita = 0; for (let k = 0; k < b.length; k++) if (t >= b[k].start - 0.04) dita = k;
     this.spans.forEach((s, k) => s.setAttribute('fill', k === dita ? AMARELO : '#fff'));
     const z = lerp(0.82, 1, rampa(t, b[0].start - 0.04, b[0].start + 0.1, mola));
-    this.g.setAttribute('transform', `translate(${W / 2} ${this.y - 36}) scale(${z}) translate(${-W / 2} ${-(this.y - 36)})`);
+    const meio = this.y - Math.round(this.tam * 0.32);   // o meio da letra: a legenda cresce a partir dele
+    this.g.setAttribute('transform', `translate(${W / 2} ${meio}) scale(${z}) translate(${-W / 2} ${-meio})`);
   }
 }
 

@@ -72,7 +72,7 @@ A página precisa definir, nesta ordem:
 | `DUR` = áudio + 0,8 s (±0,06) e nunca antes da última palavra | `DUR = …, mas o áudio + 0,8 s = …` |
 | `palco.conferir` desligado | `palco.conferir está ligado` |
 | ninguém cortado na borda esquerda ou direita (folga de 30 px), a não ser com `sai: true` | `nome cortado na borda direita` |
-| queixo de todo mundo acima da faixa da legenda (y de 1425 a 1535 px) | `nome com o rosto na faixa da legenda` |
+| queixo de todo mundo acima da faixa da legenda (y de 1425 a 1535 px no vertical; de 910 a 1000 no horizontal) | `nome com o rosto na faixa da legenda` |
 | cena com mundo 3D chama `palco.pintar()` em todo quadro | `a cena X tem vale 3D e o render(t) não chamou palco.pintar()` |
 | história com mundo 3D chama `await palco.pronto()` antes do `window.READY = true` | `a cena X tem mundo 3D e a história não chamou await palco.pronto()` |
 | em cena com mundo 3D, todo personagem pisa no mundo (`...c.pe(x, z)`) ou leva `solto: true` | `nome está na cena X, que tem mundo 3D, sem pisar nele` |

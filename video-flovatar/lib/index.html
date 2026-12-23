@@ -12,5 +12,11 @@ canvas#gl{position:absolute;left:0;top:0;width:1080px;height:1920px;display:none
 </style></head><body>
 <canvas id="gl" width="1080" height="1920"></canvas>
 <svg id="palco" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920"></svg>
+<script type="module">
+// o tamanho da tela é o do formato da cena (formato.js): o palco e o canvas do 3D tomam esse tamanho antes de a cena rodar
+import { F } from './formato.js';
+const palco = document.getElementById('palco'); palco.setAttribute('viewBox', `0 0 ${F.W} ${F.H}`);
+for (const e of [palco, document.getElementById('gl')]) { e.setAttribute('width', F.W); e.setAttribute('height', F.H); e.style.width = F.W + 'px'; e.style.height = F.H + 'px'; }
+</script>
 <script type="module" src="main.js"></script>
 </body></html>

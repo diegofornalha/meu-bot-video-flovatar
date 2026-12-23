@@ -3,9 +3,9 @@
   "modulos": [
     {
       "id": "video-flovatar",
-      "rotulo": "Vídeo Flovatar",
-      "descricao": "O Livro de Mórmon em vídeo vertical (1080 × 1920) no traço do Flovatar: personagens montados com peças, legenda presa a cada palavra e cada evento da tela no segundo da narração. A série é feita em rodadas pela skill gerar-videos-flovatar (um construtor, um revisor independente, até o aprovado), e o Estúdio mostra o andamento: o que está pronto, o que está em produção e o que falta programar no YouTube.",
-      "versao": "0.20.0",
+      "rotulo": "Vídeo Flovatar · Curtos",
+      "descricao": "O Livro de Mórmon em vídeo curto vertical (1080 × 1920) no traço do Flovatar: personagens montados com peças, legenda presa a cada palavra e cada evento da tela no segundo da narração. A série é feita em rodadas pela skill gerar-videos-flovatar (um construtor, um revisor independente, até o aprovado), e o Estúdio mostra o andamento: o que está pronto, o que está em produção e o que falta programar no YouTube.",
+      "versao": "0.21.0",
       "pasta": "video-flovatar",
       "instalar": "instalar.sh",
       "desinstalar": "desinstalar.sh",
@@ -29,7 +29,7 @@
           "rotulo": "Formato",
           "tipo": "texto",
           "padrao": "vertical",
-          "ajuda": "Por enquanto só vertical (9:16, 1080 × 1920: Reels, Shorts, TikTok)."
+          "ajuda": "Os vídeos curtos são verticais (9:16, 1080 × 1920: Shorts, Reels, TikTok). O motor também faz a tela horizontal (16:9, 1920 × 1080, a dos vídeos longos): cada cena pede a sua no usa.json dela (\"formato\": \"horizontal\")."
         },
         {
           "chave": "SERIE_DIR",
@@ -47,7 +47,7 @@
         }
       ],
       "pagina": {
-        "rotulo": "Estúdio Flovatar",
+        "rotulo": "Estúdio Flovatar · Curtos",
         "porta": 8884,
         "caminho": "/"
       },

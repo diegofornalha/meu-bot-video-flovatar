@@ -7,14 +7,15 @@
 //   opções: --largura 180 (cada quadro), --colunas 6, --fiscais (liga as faixas de conferência: vermelha = cortado, laranja = rosto sob a legenda)
 import fs from 'node:fs';
 import path from 'node:path';
-import { lemoDir, pastaDaCena, argumentos } from './comum.mjs';
+import { lemoDir, pastaDaCena, argumentos, formatoDe } from './comum.mjs';
 import { montar, SemCatalogo } from './montar.mjs';
 
 const { opt, pos } = argumentos(process.argv.slice(2), ['--fiscais']);
 const dir = pastaDaCena(pos[0]);
 try { montar(dir); } catch (e) { console.error(e.message); process.exit(e instanceof SemCatalogo ? 2 : 1); }
 const { openDemo, closeServer } = await import(path.join(lemoDir(), 'core/render/page.mjs'));
-const { browser, page } = await openDemo(dir, { w: 1080, h: 1920, warnings: true, gl: false });
+const fmt = formatoDe(dir);   // a tela da cena: vertical ou horizontal (usa.json)
+const { browser, page } = await openDemo(dir, { w: fmt.W, h: fmt.H, warnings: true, gl: false });
 try {
   const DUR = await page.evaluate(() => window.DUR);
   let ts;
@@ -31,14 +32,14 @@ try {
     fotos.push({ t, cena, url: 'data:image/jpeg;base64,' + (await page.screenshot({ type: 'jpeg', quality: 80 })).toString('base64') }); }
   // a grade é desenhada numa página em branco do mesmo navegador (um canvas), para escrever o tempo sem depender do ffmpeg
   const grade = await browser.newPage();
-  const url = await grade.evaluate(async ({ fotos, larg, col }) => {
-    const alt = Math.round(larg * 1920 / 1080), rot = 26, lin = Math.ceil(fotos.length / col);
+  const url = await grade.evaluate(async ({ fotos, larg, col, W, H }) => {
+    const alt = Math.round(larg * H / W), rot = 26, lin = Math.ceil(fotos.length / col);
     const F = document.createElement('canvas'); F.width = col * larg; F.height = lin * (alt + rot); const g = F.getContext('2d');
     g.fillStyle = '#1b1030'; g.fillRect(0, 0, F.width, F.height); g.font = '15px sans-serif'; g.textBaseline = 'middle';
     for (const [i, f] of fotos.entries()) { const im = new Image(); im.src = f.url; await im.decode(); const x = (i % col) * larg, y = Math.floor(i / col) * (alt + rot);
       g.drawImage(im, x, y, larg, alt); g.fillStyle = '#ffe14d'; g.fillText(`${f.t.toFixed(2)} s ${f.cena}`.slice(0, Math.max(8, Math.floor(larg / 8))), x + 4, y + alt + rot / 2); }
     return F.toDataURL('image/jpeg', 0.85);
-  }, { fotos, larg, col });
+  }, { fotos, larg, col, W: fmt.W, H: fmt.H });
   fs.mkdirSync(path.dirname(saida), { recursive: true });
   fs.writeFileSync(saida, Buffer.from(url.split(',')[1], 'base64'));
   console.log(`folha: ${saida} (${ts.length} quadros: ${ts.map(t => t.toFixed(2)).join(', ')})`);

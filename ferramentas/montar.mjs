@@ -76,6 +76,7 @@ for (const ref of usa.pecas || []) usar(ref);
 fs.writeFileSync(path.join(H, 'pecas.json'), JSON.stringify({ pecas, personagens }));
 if (usa.audio) fs.copyFileSync(path.join(RAIZ, 'audio', usa.audio + '_timestamps.json'), path.join(H, 'tempos.json'));
 for (const f of ['flov.js', 'index.html']) fs.copyFileSync(path.join(RAIZ, 'motor', f), path.join(H, f));
+fs.copyFileSync(path.join(RAIZ, 'video-flovatar/lib/formato.js'), path.join(H, 'formato.js'));   // esta montagem antiga só faz vertical; o formato da cena é do video-flovatar/tools/montar.mjs
 fs.copyFileSync(path.join(RAIZ, 'motor/fontes/Staatliches-Regular.ttf'), path.join(H, 'Staatliches-Regular.ttf'));
 for (const a of avisos) console.log('aviso: ' + a);
 console.log(`${path.basename(H)}: ${Object.keys(pecas).length} peças (${Math.round(fs.statSync(path.join(H, 'pecas.json')).size / 1024)} KB), ${Object.keys(personagens).length} personagens`);
