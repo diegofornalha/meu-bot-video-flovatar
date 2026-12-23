@@ -3,6 +3,15 @@
 Uma seção por versão, a mais nova em cima, em linguagem de quem usa. A versão de cima é a `versao` do módulo no
 `modulos.json` (o `ferramentas/checar.sh` confere).
 
+## 0.20.0
+
+- **O Tema virou etapa de verdade**: o tema de cada história sai do texto completo do capítulo. A tabela ganhou a coluna
+  "tema", com o título escolhido, e cada linha tem o link "texto completo", que abre o capítulo no site oficial.
+- Botão **Criar** (ou **trocar**) no tema: leva ao chat o pedido para a conversa ler o capítulo inteiro, propor três
+  temas e esperar você escolher. O tema escolhido fica na nota do capítulo, no motor dos Roteiros virais.
+- **O texto parte do tema e do capítulo**: o pedido do Gerar do texto leva junto o tema escolhido e o link do capítulo.
+- O cartão 1 conta os temas definidos. O link de cada livro fica no `serie.json` dos roteiros (`"fontes"`).
+
 ## 0.19.0
 
 - **"História por história" mais bonita e padronizada**: cada linha tem o número do vídeo, o nome da história por extenso

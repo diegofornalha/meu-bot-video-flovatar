@@ -452,9 +452,16 @@ export function lerConteudo(dir, motor, rodada, itens) {
   const roteiros = d => lista(d).map(f => [/^(\d{3})_(.+)\.txt$/.exec(f), path.join(d, f)]).filter(([m]) => m && Number(m[1]) >= rodada.deAudio).map(([m, f]) => [Number(m[1]), { slug: m[2], texto: textoLimpo(ler(f)) }]);
   const novos = new Map([textos, ...colecoesDe(textos)].flatMap(roteiros)), rascunhos = textos === trabalho ? new Map() : new Map(colecoesDe(trabalho).flatMap(roteiros));
   const emUso = new Map(roteiros(path.join(motor, 'roteiros'))), porAudio = new Map(itens.map(i => [i.audio, i]));
+  // o tema (a primeira etapa) é a nota do capítulo no motor dos roteiros: o título dela, sem o rótulo do fim. Ele nasce do texto
+  // completo do capítulo, e o link desse texto sai do serie.json dos roteiros ("fontes": por livro, o endereço https com {cap})
+  const fontes = lerJson(path.join(trabalho, 'serie.json')).fontes || {};
+  const temaDe = n => { const m = /^\s*t[ií]tulo\s*:\s*(.+)$/im.exec(ler(path.join(trabalho, 'notas', `${String(n).padStart(3, '0')}.md`), 2000) || ''), t = m ? limpar(m[1].split('|')[0]).trim().slice(0, 140) : ''; return t || null; };
+  const fonteDe = slug => { const m = /^(.+?)-(\d{2})(?:-|$)/.exec(slug || ''), u = m ? fontes[m[1]] : null; return typeof u === 'string' && /^https:\/\/[^\s"'<>\\]+$/.test(u) && u.includes('{cap}') ? u.replace('{cap}', String(Number(m[2]))) : null; };
   const historias = [...new Set([...porAudio.keys(), ...emUso.keys(), ...rascunhos.keys(), ...novos.keys()])].sort((a, b) => a - b).map(n => {
     const i = porAudio.get(n), novo = novos.get(n), atual = emUso.get(n), e = estado[String(n).padStart(3, '0')], adotado = !!novo && novo.texto === atual?.texto;
     const texto = novo ? 'gerado' : 'gerar';
+    // história que já tem texto gerado ou narração tinha tema, mesmo sem a nota: só espera o tema quem ainda não saiu do zero
+    const titulo = temaDe(n), tema = titulo || novo || i ? 'definido' : 'criar', fonte = fonteDe(novo?.slug ?? rascunhos.get(n)?.slug ?? atual?.slug ?? i?.slug);
     // a narração que existe é a do texto que vale agora? Pelas palavras que ela fala; sem o _timestamps.json, pelo roteiro em uso
     const mp3 = i ? audioDe(motor, n) : null, faladas = mp3 ? faladasDe(mp3) : null;
     const doTexto = !!mp3 && (novo && faladas ? narra(novo.texto, faladas) : !novo || adotado);
@@ -467,10 +474,10 @@ export function lerConteudo(dir, motor, rodada, itens) {
     // a quinta etapa, o Short no YouTube: o vídeo pronto espera a data ("agendar"); removido do canal volta a esperar
     const y = i?.youtube && i.youtube.estado !== 'removido' ? i.youtube.estado : null, short = y || (feito === 'pronto' ? 'agendar' : 'espera');
     // o nome só vai aqui quando a história ainda não tem narração: nas outras ele já está em `itens`
-    return { video: vDe(n), ...(i ? {} : { slug: novo?.slug ?? rascunhos.get(n)?.slug ?? atual.slug }), etapas: { texto, audio, video, short } };
+    return { video: vDe(n), ...(i ? {} : { slug: novo?.slug ?? rascunhos.get(n)?.slug ?? atual.slug }), ...(titulo ? { tema: titulo } : {}), ...(fonte ? { fonte } : {}), etapas: { tema, texto, audio, video, short } };
   });
   const conta = k => historias.reduce((o, h) => { o[h.etapas[k]] = (o[h.etapas[k]] || 0) + 1; return o; }, {});
-  return { total: historias.length, texto: conta('texto'), audio: conta('audio'), video: conta('video'), short: conta('short'), historias };
+  return { total: historias.length, tema: conta('tema'), texto: conta('texto'), audio: conta('audio'), video: conta('video'), short: conta('short'), historias };
 }
 
 /**

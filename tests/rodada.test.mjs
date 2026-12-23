@@ -181,7 +181,7 @@ test('do tema ao vídeo: a aprovação vem depois do áudio (a pessoa ouve o mp3
   const { d, motor } = serieComGit(1);   // 001 feito; 002 e 003 só narrados
   try {
     const { lerSerie, marcarAudio, marcarEtapa, exportar, narra } = await import('../video-flovatar/serie.mjs');
-    const md5 = t => crypto.createHash('md5').update(t).digest('hex'), por = () => Object.fromEntries(lerSerie(d).conteudo.historias.map(({ video, etapas: { short, ...e } }) => [video, e]));
+    const md5 = t => crypto.createHash('md5').update(t).digest('hex'), por = () => Object.fromEntries(lerSerie(d).conteudo.historias.map(({ video, etapas: { tema, short, ...e } }) => [video, e]));
     const rot = path.join(motor, 'roteiros'), vir = path.join(d, 'roteiros-virais'); fs.mkdirSync(rot); fs.mkdirSync(path.join(vir, 'mosias'), { recursive: true }); fs.mkdirSync(path.join(vir, 'notas'));
     const aud = (n, nome) => path.join(motor, 'audio', `${n}_${nome}`), estado = o => fs.writeFileSync(path.join(vir, 'estado.json'), JSON.stringify(o));
     const fala = (n, slug, texto) => fs.writeFileSync(aud(n, `${slug}_timestamps.json`), JSON.stringify({ timestamps: texto.split(' ').map((word, k) => ({ word, start: k, end: k + 1 })) }));
@@ -220,6 +220,26 @@ test('do tema ao vídeo: a aprovação vem depois do áudio (a pessoa ouve o mp3
   } finally { fs.rmSync(d, { recursive: true, force: true }); }
 });
 
+test('a primeira etapa, o tema: sai da nota do capítulo no motor dos roteiros, com o link do texto completo; sem nota e sem texto, espera', { skip: !temGit }, async () => {
+  const { d, motor } = serieComGit(1);   // 001 feito; 002 e 003 só narrados
+  try {
+    const { lerSerie, exportar } = await import('../video-flovatar/serie.mjs');
+    const trab = path.join(d, 'roteiros-virais'), hist = () => Object.fromEntries(lerSerie(d).conteudo.historias.map(h => [h.video, h]));
+    fs.mkdirSync(path.join(trab, 'mosias'), { recursive: true }); fs.mkdirSync(path.join(trab, 'notas'));
+    for (const n of ['002', '004']) fs.writeFileSync(path.join(trab, 'mosias', `${n}_mosias-0${Number(n) - 1}.txt`), 'texto');
+    fs.mkdirSync(path.join(motor, 'roteiros')); fs.writeFileSync(path.join(motor, 'roteiros', '005_mosias-04-o-mendigo.txt'), 'só o roteiro antigo');
+    fs.writeFileSync(path.join(trab, 'notas', '004.md'), 'título: Por que um anjo acordou o rei | Mosias 3\nforma: por que\ngancho: versículo 2\nfecho: versículo 3\n');
+    assert.equal(hist().v001.etapas.tema, 'definido', 'história feita tinha tema, mesmo sem a nota'); assert.equal(hist().v001.tema, undefined);
+    assert.equal(hist().v004.etapas.tema, 'definido'); assert.equal(hist().v004.tema, 'Por que um anjo acordou o rei', 'o título vai sem o rótulo do fim');
+    assert.equal(hist().v005.etapas.tema, 'criar', 'sem nota, sem texto gerado e sem narração: falta o tema'); assert.equal(hist().v005.fonte, undefined, 'sem "fontes", não há link');
+    fs.writeFileSync(path.join(trab, 'serie.json'), JSON.stringify({ fontes: { mosias: 'https://exemplo.org/mosias/{cap}?lang=por', hist2: 'http://sem-https.org/{cap}' } }));
+    assert.equal(hist().v004.fonte, 'https://exemplo.org/mosias/3?lang=por'); assert.equal(hist().v005.fonte, 'https://exemplo.org/mosias/4?lang=por');
+    assert.equal(hist().v003.fonte, undefined, 'livro sem endereço não ganha link');
+    fs.writeFileSync(path.join(trab, 'serie.json'), JSON.stringify({ fontes: { mosias: 'javascript:alert(1)//{cap}' } })); assert.equal(hist().v004.fonte, undefined, 'só https vira link');
+    const c = exportar(d).conteudo; assert.deepEqual(c.tema, { definido: 4, criar: 1 }, 'a cópia leva a contagem da etapa'); assert.equal(c.historias[3].tema, 'Por que um anjo acordou o rei');
+  } finally { fs.rmSync(d, { recursive: true, force: true }); }
+});
+
 test('a quinta etapa, o Short: vídeo pronto sem data espera o agendamento; com data conta; removido do canal volta a esperar', { skip: !temGit }, async () => {
   const { d, motor } = serieComGit(2);   // 001 e 002 feitos e programados para 2030; 003 só narrado
   try {
@@ -240,7 +260,7 @@ test('um por vez: o Gerar põe o rascunho do roteiro em entregas/1-textos, e o p
     const { lerSerie, gerarTexto, pastaDe } = await import('../video-flovatar/serie.mjs');
     for (const f of fs.readdirSync(path.join(motor, 'audio'))) fs.rmSync(path.join(motor, 'audio', f));   // a série começa do zero: nenhum mp3
     fs.mkdirSync(path.join(d, 'entregas', '2-audios'), { recursive: true }); fs.mkdirSync(path.join(d, 'entregas', '3-videos'));
-    const trab = path.join(d, 'roteiros-virais'), textos = path.join(d, 'entregas', '1-textos'), por = () => Object.fromEntries(lerSerie(d).conteudo.historias.map(({ video, etapas: { short, ...e } }) => [video, e]));
+    const trab = path.join(d, 'roteiros-virais'), textos = path.join(d, 'entregas', '1-textos'), por = () => Object.fromEntries(lerSerie(d).conteudo.historias.map(({ video, etapas: { tema, short, ...e } }) => [video, e]));
     assert.throws(() => gerarTexto(d, 'v002'), /não achei a pasta de trabalho/);
     fs.mkdirSync(path.join(trab, 'mosias'), { recursive: true }); fs.mkdirSync(path.join(trab, 'revisoes')); fs.mkdirSync(path.join(trab, 'notas'));
     fs.writeFileSync(path.join(trab, 'mosias', '002_mosias-01.txt'), 'o rei passa o reino'); fs.writeFileSync(path.join(trab, 'mosias', '003_mosias-02.txt'), 'o discurso da torre');
