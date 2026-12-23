@@ -515,6 +515,265 @@
    "lista": []
   }
  },
+ "conteudo": {
+  "total": 30,
+  "texto": {
+   "falta": 1,
+   "aprovado": 2,
+   "aprovar": 27
+  },
+  "audio": {
+   "aprovado": 2,
+   "narrar": 1,
+   "antigo": 27
+  },
+  "video": {
+   "andamento": 2,
+   "espera": 28
+  },
+  "historias": [
+   {
+    "video": "v001",
+    "etapas": {
+     "texto": "falta",
+     "audio": "aprovado",
+     "video": "andamento"
+    }
+   },
+   {
+    "video": "v002",
+    "etapas": {
+     "texto": "aprovado",
+     "audio": "aprovado",
+     "video": "andamento"
+    }
+   },
+   {
+    "video": "v003",
+    "etapas": {
+     "texto": "aprovado",
+     "audio": "narrar",
+     "video": "espera"
+    }
+   },
+   {
+    "video": "v004",
+    "etapas": {
+     "texto": "aprovar",
+     "audio": "antigo",
+     "video": "espera"
+    }
+   },
+   {
+    "video": "v005",
+    "etapas": {
+     "texto": "aprovar",
+     "audio": "antigo",
+     "video": "espera"
+    }
+   },
+   {
+    "video": "v006",
+    "etapas": {
+     "texto": "aprovar",
+     "audio": "antigo",
+     "video": "espera"
+    }
+   },
+   {
+    "video": "v007",
+    "etapas": {
+     "texto": "aprovar",
+     "audio": "antigo",
+     "video": "espera"
+    }
+   },
+   {
+    "video": "v008",
+    "etapas": {
+     "texto": "aprovar",
+     "audio": "antigo",
+     "video": "espera"
+    }
+   },
+   {
+    "video": "v009",
+    "etapas": {
+     "texto": "aprovar",
+     "audio": "antigo",
+     "video": "espera"
+    }
+   },
+   {
+    "video": "v010",
+    "etapas": {
+     "texto": "aprovar",
+     "audio": "antigo",
+     "video": "espera"
+    }
+   },
+   {
+    "video": "v011",
+    "etapas": {
+     "texto": "aprovar",
+     "audio": "antigo",
+     "video": "espera"
+    }
+   },
+   {
+    "video": "v012",
+    "etapas": {
+     "texto": "aprovar",
+     "audio": "antigo",
+     "video": "espera"
+    }
+   },
+   {
+    "video": "v013",
+    "etapas": {
+     "texto": "aprovar",
+     "audio": "antigo",
+     "video": "espera"
+    }
+   },
+   {
+    "video": "v014",
+    "etapas": {
+     "texto": "aprovar",
+     "audio": "antigo",
+     "video": "espera"
+    }
+   },
+   {
+    "video": "v015",
+    "etapas": {
+     "texto": "aprovar",
+     "audio": "antigo",
+     "video": "espera"
+    }
+   },
+   {
+    "video": "v016",
+    "etapas": {
+     "texto": "aprovar",
+     "audio": "antigo",
+     "video": "espera"
+    }
+   },
+   {
+    "video": "v017",
+    "etapas": {
+     "texto": "aprovar",
+     "audio": "antigo",
+     "video": "espera"
+    }
+   },
+   {
+    "video": "v018",
+    "etapas": {
+     "texto": "aprovar",
+     "audio": "antigo",
+     "video": "espera"
+    }
+   },
+   {
+    "video": "v019",
+    "etapas": {
+     "texto": "aprovar",
+     "audio": "antigo",
+     "video": "espera"
+    }
+   },
+   {
+    "video": "v020",
+    "etapas": {
+     "texto": "aprovar",
+     "audio": "antigo",
+     "video": "espera"
+    }
+   },
+   {
+    "video": "v021",
+    "etapas": {
+     "texto": "aprovar",
+     "audio": "antigo",
+     "video": "espera"
+    }
+   },
+   {
+    "video": "v022",
+    "etapas": {
+     "texto": "aprovar",
+     "audio": "antigo",
+     "video": "espera"
+    }
+   },
+   {
+    "video": "v023",
+    "etapas": {
+     "texto": "aprovar",
+     "audio": "antigo",
+     "video": "espera"
+    }
+   },
+   {
+    "video": "v024",
+    "etapas": {
+     "texto": "aprovar",
+     "audio": "antigo",
+     "video": "espera"
+    }
+   },
+   {
+    "video": "v025",
+    "etapas": {
+     "texto": "aprovar",
+     "audio": "antigo",
+     "video": "espera"
+    }
+   },
+   {
+    "video": "v026",
+    "etapas": {
+     "texto": "aprovar",
+     "audio": "antigo",
+     "video": "espera"
+    }
+   },
+   {
+    "video": "v027",
+    "etapas": {
+     "texto": "aprovar",
+     "audio": "antigo",
+     "video": "espera"
+    }
+   },
+   {
+    "video": "v028",
+    "etapas": {
+     "texto": "aprovar",
+     "audio": "antigo",
+     "video": "espera"
+    }
+   },
+   {
+    "video": "v029",
+    "etapas": {
+     "texto": "aprovar",
+     "audio": "antigo",
+     "video": "espera"
+    }
+   },
+   {
+    "video": "v030",
+    "etapas": {
+     "texto": "aprovar",
+     "audio": "antigo",
+     "video": "espera"
+    }
+   }
+  ]
+ },
  "fila": null,
  "rodada": {
   "numero": 2,
@@ -529,5 +788,5 @@
  },
  "anteriores": [],
  "fonte": "copia",
- "geradoEm": "2026-12-23T04:37:49.284Z"
+ "geradoEm": "2026-12-23T04:47:01.161Z"
 }
