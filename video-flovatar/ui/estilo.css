@@ -48,7 +48,7 @@ h3 { margin: 12px 0 4px; font-size: 15px; } [hidden] { display: none; }
 /* Do tema ao vídeo: quatro cartões em linha; em tela estreita, um embaixo do outro. */
 .conteudo { margin: 4px 0 14px; padding-bottom: 8px; border-bottom: 1px solid var(--linha); }
 .etapas-c { list-style: none; margin: 8px 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
-.etapa-c { border: 1px solid var(--linha); border-radius: 10px; padding: 10px 12px; } .etapa-c p { margin: 6px 0; font-size: 13px; }
+.etapa-c { border: 1px solid var(--linha); border-radius: 10px; padding: 10px 12px; } .etapa-c p { margin: 6px 0; font-size: 13px; } .etapa-c { display: flex; flex-direction: column; } .etapa-pasta { margin-top: auto; padding-top: 8px; }
 .etapa-c.vez { border-color: var(--aviso); } .etapa-c.feita { border-color: var(--ok); }
 .etapa-nome { display: flex; align-items: center; gap: 8px; } .etapa-n { flex: none; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 50%; font-size: 12px; font-weight: 700; background: var(--leve); color: var(--sobre-leve); }
 .etapa-c.feita .etapa-n { background: var(--ok); color: var(--cartao); }

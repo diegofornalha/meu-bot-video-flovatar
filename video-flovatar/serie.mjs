@@ -364,6 +364,8 @@ export function lerSerie(dir, deps = {}) {
     anteriores: (deps.fechadas || lerRodadasFechadas(motor)).map(j => rodadaFechada(j, postados, agoraYt)) };
 }
 
+/** As pastas que os botões "Abrir a pasta" mostram, dentro da pasta da série: entregas/, na ordem das etapas (e, onde ela ainda não existe, o lugar de antes). */
+export const PASTAS = { textos: ['entregas/1-textos', 'roteiros-virais'], audios: ['entregas/2-audios', 'motor/audio'], videos: ['entregas/3-videos', 'LDM'] };
 // ——— a produção de conteúdo: tema → texto viral → áudio → vídeo ———
 // Cada história da rodada passa por quatro etapas, cada uma com o seu motor: a pessoa escolhe o tema; o motor dos roteiros
 // virais escreve o título e o texto (<série>/roteiros-virais); a skill pictory-mp3 narra o texto aprovado; o Flovatar anima o áudio
