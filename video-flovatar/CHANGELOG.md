@@ -3,6 +3,13 @@
 Uma seção por versão, a mais nova em cima, em linguagem de quem usa. A versão de cima é a `versao` do módulo no
 `modulos.json` (o `ferramentas/checar.sh` confere).
 
+## 0.22.2
+
+- **Os rascunhos e os vereditos são de cada série.** A pasta deles (`~/.cache/videos-flovatar-chat` nos vídeos curtos)
+  passou a vir do perfil (`"cache"`). Os números vNNN se repetem de uma série para outra: sem isso, o veredito do v001
+  dos vídeos longos se misturaria com o do v001 dos curtos. Outra série tem de dizer a pasta e o cache dela; o perfil
+  que herda os da base é recusado. `SERIE_CACHE` continua valendo por cima.
+
 ## 0.22.1
 
 - Os scripts do módulo (ligar, desligar, testar) aceitam o nome e a porta de outro módulo que use este motor

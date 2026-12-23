@@ -130,7 +130,7 @@ const origemRepo = () => { try { return JSON.parse(fs.readFileSync(path.join(pro
 // O perfil (perfil.mjs) diz de que série esta página cuida: a dos vídeos curtos (a base) ou a de outro módulo (o perfil.json dele).
 // A página recebe o perfil junto com o andamento, com as pastas das entregas (as do motor: PASTAS).
 const pastaDaSerie = () => String(opcao('SERIE_DIR', lerPerfil().serie));
-const perfilDaPagina = () => { const { serie, ...p } = lerPerfil(); return { ...p, pastas: Object.fromEntries(Object.entries(PASTAS).map(([k, v]) => [k, v[0]])) }; };
+const perfilDaPagina = () => { const { serie, cache, ...p } = lerPerfil(); return { ...p, pastas: Object.fromEntries(Object.entries(PASTAS).map(([k, v]) => [k, v[0]])) }; };
 async function serie(agora = false) {
   const dir = pastaDaSerie(), url = String(opcao('SERIE_URL', '') || urlDaCopia(origemRepo()) || ''), chave = `${dir}|${url}`;
   const local = lerSerie(dir);

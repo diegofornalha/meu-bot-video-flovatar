@@ -13,14 +13,15 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { SERIE_PADRAO, pastaDoVideo, pastaDe, vDe } from '../video-flovatar/serie.mjs';
+import { lerPerfil } from '../video-flovatar/perfil.mjs';
 
 const casa = (p) => String(p).replace(/^~/, os.homedir());
 /** Este clone (a raiz do repositório): é onde se faz commit. */
 export const M = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 /** A pasta da série. */
 export const serieDaqui = () => casa(process.env.SERIE_DIR || process.env.VIDEOS_DIR || (path.basename(M) === 'motor' ? path.dirname(M) : SERIE_PADRAO));
-/** Os rascunhos, os vereditos e as medidas da produção (fora do repositório). */
-export const cacheDaqui = () => casa(process.env.SERIE_CACHE || '~/.cache/videos-flovatar-chat');
+/** Os rascunhos, os vereditos e as medidas da produção (fora do repositório): SERIE_CACHE, ou a pasta que o perfil da série diz ("cache"). */
+export const cacheDaqui = () => casa(process.env.SERIE_CACHE || lerPerfil().cache);
 /** "v9" ou "v009" → "v009"; null se não é um vídeo (o "v" é obrigatório: 9 sozinho pode ser rodada ou narração). */
 export const idDe = (v) => (/^v\d{1,4}$/.test(String(v || '')) ? vDe(v) : null);
 

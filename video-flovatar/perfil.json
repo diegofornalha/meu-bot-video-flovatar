@@ -5,6 +5,7 @@
   "formato": "vertical",
   "serie": "~/Desktop/vídeos/flovatar",
   "nomeDaSerie": "da série do Flovatar (O Livro de Mórmon)",
+  "cache": "~/.cache/videos-flovatar-chat",
   "caminho": "Do tema ao vídeo",
   "contagem": "vídeos feitos",
   "completa": "Os {n} vídeos estão feitos e com data no YouTube.",
