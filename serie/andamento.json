@@ -88,12 +88,13 @@
  "conteudo": {
   "total": 30,
   "texto": {
-   "gerar": 29,
-   "gerado": 1
+   "gerado": 2,
+   "gerar": 28
   },
   "audio": {
-   "falta": 29,
-   "aprovar": 1
+   "narrar": 1,
+   "aprovar": 1,
+   "falta": 28
   },
   "video": {
    "espera": 29,
@@ -104,8 +105,8 @@
     "video": "v001",
     "slug": "1nefi-01",
     "etapas": {
-     "texto": "gerar",
-     "audio": "falta",
+     "texto": "gerado",
+     "audio": "narrar",
      "video": "espera"
     }
    },
@@ -384,5 +385,5 @@
  },
  "anteriores": [],
  "fonte": "copia",
- "geradoEm": "2026-12-23T05:42:01.281Z"
+ "geradoEm": "2026-12-23T05:42:18.591Z"
 }
