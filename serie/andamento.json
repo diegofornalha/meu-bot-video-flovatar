@@ -108,10 +108,10 @@
    "mp4": false,
    "estado": "andamento",
    "producao": {
-    "etapa": "planos",
-    "porcento": 10,
+    "etapa": "construindo",
+    "porcento": 25,
     "nota": "chat do app",
-    "em": "2026-12-23T04:27:10.864Z",
+    "em": "2026-12-23T04:30:06.125Z",
     "marcada": true,
     "tempos": {
      "inicio": "2026-12-23T04:27:10.864Z",
@@ -120,6 +120,11 @@
       {
        "etapa": "planos",
        "de": "2026-12-23T04:27:10.864Z",
+       "ate": "2026-12-23T04:30:06.125Z"
+      },
+      {
+       "etapa": "construindo",
+       "de": "2026-12-23T04:30:06.125Z",
        "ate": null
       }
      ]
@@ -605,5 +610,5 @@
   }
  ],
  "fonte": "copia",
- "geradoEm": "2026-12-23T04:27:10.931Z"
+ "geradoEm": "2026-12-23T04:30:06.192Z"
 }
