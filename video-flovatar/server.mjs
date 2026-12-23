@@ -10,7 +10,7 @@ import { criarEstudio, Cortado } from './estudio/estudio.mjs';
 import { argsDoAgente } from './estudio/prompts.mjs';
 import { catalogoCaminho } from './tools/comum.mjs';
 import { lista } from './tools/montar.mjs';
-import { SERIE_PADRAO, lerSerie, novaRodada, urlDaCopia } from './serie.mjs';
+import { SERIE_PADRAO, lerSerie, apagarRodada, novaRodada, urlDaCopia } from './serie.mjs';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url)), UI = path.join(AQUI, 'ui');
 const PORTA = Number(process.env.PORTA || 8884);
@@ -139,6 +139,22 @@ async function serie(agora = false) {
   return serieCache.valor;
 }
 
+/** Publica a cópia do andamento pelo motor da série. Devolve { publicado, aviso }: o que já foi gravado no disco vale mesmo se não publicar. */
+function publicarAndamento(dir, msg, feito) {
+  const sh = path.join(casa(dir), 'motor', 'ferramentas', 'andamento.sh');
+  if (!fs.existsSync(sh)) return { publicado: false, aviso: 'a cópia publicada não foi atualizada (o motor desta pasta não tem o ferramentas/andamento.sh)' };
+  const p = spawnSync('sh', [sh], { encoding: 'utf8', timeout: 90000, env: { ...process.env, PATH, SERIE_DIR: casa(dir), VIDEOS_DIR: casa(dir), ANDAMENTO_MSG: msg } }), publicado = p.status === 0;
+  return { publicado, aviso: publicado ? '' : `${feito}, mas a cópia não foi publicada: ${String(p.stdout || p.stderr || p.error?.message || '').trim().split('\n').pop().slice(0, 200)}` };
+}
+// Excluir por definitivo o registro de uma rodada fechada: como a rodada nova, só na máquina que tem a pasta da série.
+function rodadaApagar(numero) {
+  const dir = String(opcao('SERIE_DIR', SERIE_PADRAO));
+  if (!lerSerie(dir).ok) throw Object.assign(new Error('Esta máquina só vê a cópia do andamento. A rodada se apaga no computador da série: sh ferramentas/rodada.sh apagar N'), { status: 409 });
+  let r; try { r = apagarRodada(dir, numero); } catch (e) { throw Object.assign(e, { status: 400 }); }
+  log(`rodada ${numero}: registro apagado`);
+  return { ok: true, ...r, ...publicarAndamento(dir, `rodada ${numero} da série: registro apagado`, 'o registro foi apagado neste computador') };
+}
+
 // A rodada nova (o botão "Começar nova rodada"): só na máquina que tem a pasta da série. Fecha a rodada no disco e publica
 // a cópia pelo ferramentas/andamento.sh do motor da série, se ele existe. Numa máquina que só vê a cópia, a página manda
 // o pedido para a caixa do chat do app (/__meu-bot/acao), e quem fecha é o computador da série.
@@ -146,12 +162,7 @@ function rodadaNova(fecha) {
   const dir = String(opcao('SERIE_DIR', SERIE_PADRAO));
   if (!lerSerie(dir).ok) throw Object.assign(new Error('Esta máquina só vê a cópia do andamento. A rodada nova começa no computador da série: sh ferramentas/rodada.sh nova'), { status: 409 });
   if (!Number.isInteger(fecha)) throw Object.assign(new Error('diga qual rodada fechar (fecha: o número da rodada atual)'), { status: 400 });
-  const r = novaRodada(dir, { fecha }), sh = path.join(casa(dir), 'motor', 'ferramentas', 'andamento.sh');
-  let publicado = false, aviso = 'a cópia publicada não foi atualizada (o motor desta pasta não tem o ferramentas/andamento.sh)';
-  if (fs.existsSync(sh)) {
-    const p = spawnSync('sh', [sh], { encoding: 'utf8', timeout: 90000, env: { ...process.env, PATH, SERIE_DIR: casa(dir), VIDEOS_DIR: casa(dir), ANDAMENTO_MSG: `rodada ${r.rodada.numero} da série: começa (a ${r.fechada.numero} fechou com ${r.fechada.total} vídeos)` } });
-    publicado = p.status === 0; aviso = publicado ? '' : `a rodada começou neste computador, mas a cópia não foi publicada: ${String(p.stdout || p.stderr || p.error?.message || '').trim().split('\n').pop().slice(0, 200)}`;
-  }
+  const r = novaRodada(dir, { fecha }), { publicado, aviso } = publicarAndamento(dir, `rodada ${r.rodada.numero} da série: começa (a ${r.fechada.numero} fechou com ${r.fechada.total} vídeos)`, 'a rodada começou neste computador');
   log(`rodada ${r.fechada.numero} fechada (${r.fechada.total} vídeos); rodada ${r.rodada.numero} começou${publicado ? ' e a cópia foi publicada' : ''}`);
   return { ok: true, ...r, publicado, aviso };
 }
@@ -207,6 +218,7 @@ export const servidor = http.createServer(async (req, res) => {
     if (rota === '/api/estado') return json(res, 200, estado());
     if (rota === '/api/serie') return json(res, 200, { ...await serie(u.searchParams.get('agora') === '1'), ocultas: lerOcultas() });
     if (rota === '/api/rodada/ocultar' && req.method === 'POST') { const b = await corpo(req); if (!Number.isInteger(b?.numero) || b.numero < 1 || typeof b.oculta !== 'boolean') return json(res, 400, { erro: 'diga o número da rodada e se ela fica oculta' }); return json(res, 200, { ocultas: gravarOculta(b.numero, b.oculta) }); }
+    if (rota === '/api/rodada/apagar' && req.method === 'POST') { const b = await corpo(req); try { const r = rodadaApagar(b?.numero); serieCache = { em: 0, chave: null, valor: null }; return json(res, 200, r); } catch (e) { return erroHttp(res, e); } }
     if (rota === '/api/rodada/nova' && req.method === 'POST') { const b = await corpo(req); try { const r = rodadaNova(b?.fecha); serieCache = { em: 0, chave: null, valor: null }; return json(res, 201, r); } catch (e) { return erroHttp(res, e); } }
     // dentro do app, quem atende este endereço é o próprio app (põe o texto na caixa do chat); aqui só chega fora dele
     if (rota === '/__meu-bot/acao') return json(res, 404, { erro: 'Esta ação só funciona dentro do app meu-bot. Pelo terminal, no motor da série: sh ferramentas/rodada.sh nova' });

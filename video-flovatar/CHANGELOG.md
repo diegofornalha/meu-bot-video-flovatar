@@ -3,6 +3,12 @@
 Uma seção por versão, a mais nova em cima, em linguagem de quem usa. A versão de cima é a `versao` do módulo no
 `modulos.json` (o `ferramentas/checar.sh` confere).
 
+## 0.12.0
+
+- **Excluir uma rodada por definitivo**: ao lado de "Excluir da visualização", o botão apaga o registro da rodada fechada,
+  depois de confirmar. No computador da série ele apaga na hora; nas outras máquinas, deixa o pedido pronto na caixa do
+  chat. Pelo terminal: `sh ferramentas/rodada.sh apagar N`. Vídeos, narrações e YouTube não são apagados.
+
 ## 0.11.0
 
 - **Você escolhe o que ver em "Rodadas anteriores"**: o bloco voltou, e cada rodada tem o botão **Excluir da

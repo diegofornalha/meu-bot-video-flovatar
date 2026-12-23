@@ -393,6 +393,17 @@ export function novaRodada(dir, { forcar = false, fecha = null, ...deps } = {}) 
   fs.writeFileSync(passagem, passagemDaRodada(nova, fechada, guardada));
   return { fechada: { numero: fechada.numero, total, de: primeiro.video, ate: ultimo.video, arquivo: `serie/rodadas/${dois(r.numero)}.json` }, rodada: nova };
 }
+/** Apaga de vez o registro de uma rodada fechada (serie/rodadas/NN.json). A atual não se apaga; áudio, vídeo, história e YouTube ficam. */
+export function apagarRodada(dir, numero, deps = {}) {
+  const s = lerSerie(dir, deps); if (!s.ok) throw new Error(s.erro);
+  const motor = path.join(s.dir, 'motor');
+  if (!Number.isInteger(numero) || numero < 1) throw new Error('diga o número da rodada a apagar');
+  if (numero === s.rodada.numero) throw new Error(`a rodada ${numero} é a atual: só dá para apagar uma rodada fechada`);
+  const arq = path.join(pastaRodadas(motor), `${dois(numero)}.json`);
+  if (!fs.existsSync(arq)) throw new Error(`não achei a rodada ${numero} entre as anteriores`);
+  fs.unlinkSync(arq);
+  return { apagada: numero };
+}
 /** O ESTADO-FILA.md de uma rodada que acabou de começar. */
 export function passagemDaRodada(nova, fechada, guardada) {
   const a = String(nova.deAudio).padStart(3, '0'), dia = iso => new Date(iso).toLocaleDateString('pt-BR');
@@ -529,13 +540,16 @@ if (naLinha && process.argv[2] === 'rodada') {
       const r = novaRodada(dir, { forcar: process.argv.includes('--forcar') });
       console.log(`rodada ${r.fechada.numero} fechada: ${r.fechada.total} vídeos (${r.fechada.de} a ${r.fechada.ate}), retrato em ${r.fechada.arquivo}`);
       console.log(`rodada ${r.rodada.numero} começou: as narrações entram a partir do áudio ${String(r.rodada.deAudio).padStart(3, '0')} (vídeo ${vDe(r.rodada.deAudio)})`);
+    } else if (process.argv[3] === 'apagar') {
+      if (real(path.join(casa(dir), 'motor')) !== real(MOTOR_AQUI)) throw new Error(`este não é o motor da pasta da série (${path.join(dir, 'motor')}): rode de dentro dele`);
+      console.log(`rodada ${apagarRodada(dir, Number(process.argv[4])).apagada} apagada: saiu o registro dela; vídeos, narrações e YouTube continuam`);
     } else if (process.argv[3] === undefined) {
       const s = lerSerie(dir); if (!s.ok) throw new Error(s.erro);
       const r = s.rodada, m = s.resumo;
       console.log(`rodada ${r.numero}: ${m.feitos} de ${m.total} vídeos feitos${r.inicio ? `, desde ${new Date(r.inicio).toLocaleDateString('pt-BR')}` : ''} · ${r.pendencias.length ? `falta para fechar: ${r.pendencias.join('; ')}` : 'completa: pode começar a próxima (rodada nova)'}`);
       console.log(`próxima narração: áudio ${String(r.proximoAudio).padStart(3, '0')} (vídeo ${vDe(r.proximoAudio)})`);
       for (const a of s.anteriores) console.log(`rodada ${a.numero}: ${a.total} vídeos${a.fim ? `, fechada em ${new Date(a.fim).toLocaleDateString('pt-BR')}` : ''} · no YouTube: ${a.youtube.publicados} publicados, ${a.youtube.programados} programados${a.youtube.ate ? `, agenda até ${new Date(a.youtube.ate).toLocaleDateString('pt-BR')}` : ''}`);
-    } else throw new Error('uso: serie.mjs rodada [nova [--forcar]]');
+    } else throw new Error('uso: serie.mjs rodada [nova [--forcar] | apagar N]');
   } catch (e) { console.error(e.message); process.exit(2); }
 }
 if (naLinha && process.argv[2] === 'fila') {
