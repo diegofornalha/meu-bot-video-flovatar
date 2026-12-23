@@ -3,6 +3,11 @@
 Uma seção por versão, a mais nova em cima, em linguagem de quem usa. A versão de cima é a `versao` do módulo no
 `modulos.json` (o `ferramentas/checar.sh` confere).
 
+## 0.17.0
+
+- **Cartões das etapas mais claros de ler**: cada etapa tem uma barra com um quadrado por história, na cor da situação dela
+  (feito, sua vez, andando, esperando), o número grande e a legenda embaixo. A etapa que espera você fica em destaque.
+
 ## 0.16.0
 
 - **Abrir as pastas**: os cartões Texto viral, Áudio e Vídeo animado têm um botão que abre a pasta de cada um no Finder
