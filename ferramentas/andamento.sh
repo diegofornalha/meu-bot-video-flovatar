@@ -10,7 +10,7 @@ M=$(cd "$(dirname "$0")/.." && pwd); V="${SERIE_DIR:-${VIDEOS_DIR:-$HOME/Desktop
 cd "$M"
 [ -z "$(git diff --cached --name-only)" ] || { echo "há arquivos em stage no motor: publique o andamento depois do commit deles"; exit 1; }
 node video-flovatar/serie.mjs exportar "$V" serie/andamento.json
-git add serie/andamento.json; for f in serie/postados.json serie/etapas.json serie/etapas-historico.jsonl serie/rodada.json serie/rodadas; do [ -e "$f" ] && git add "$f"; done
+git add serie/andamento.json; for f in serie/audios-aprovados.json serie/postados.json serie/etapas.json serie/etapas-historico.jsonl serie/rodada.json serie/rodadas; do [ -e "$f" ] && git add "$f"; done
 if git diff --cached --quiet; then echo "andamento: sem mudança"; exit 0; fi
 n=$(git diff --cached | grep -icE '(api[_-]?key|secret|password|sk-[a-z0-9]{10,}|@[a-z0-9-]+\.(com|br)|/Us''ers/|/home/|/private/tmp)' || true)
 [ "$n" = "0" ] || { git reset -q -- serie; echo "PARADO: a cópia do andamento tem algo que não pode sair ($n linhas)"; exit 1; }

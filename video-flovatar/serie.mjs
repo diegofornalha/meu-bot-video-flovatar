@@ -8,7 +8,7 @@
 // fechadas ficam em serie/rodadas/NN.json. Só "rodada nova" escreve (veja novaRodada).
 // (O mesmo desenho do serie.mjs da série das Histórias da Bíblia; o que muda é a pasta, o número do vídeo e onde fica o mp4.)
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
-import { spawnSync } from 'node:child_process';
+import crypto from 'node:crypto'; import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const casa = p => String(p).replace(/^~(?=$|\/)/, os.homedir());
@@ -359,9 +359,52 @@ export function lerSerie(dir, deps = {}) {
   resumo.tempos = resumoTempos(caminhos, { desde: rodada.inicio, agora: agoraYt, duracoes: deps.duracoes || duracoesDasNarracoes(audios, comFim) });
   // o que falta para a rodada poder fechar (vazio = completa: tudo feito e com data no YouTube)
   const pendencias = resumo.total === 0 ? ['ainda não tem narrações'] : [resumo.andamento ? `${resumo.andamento} em andamento` : '', resumo.fila ? `${resumo.fila} na fila` : '', resumo.youtube.faltam ? `${resumo.youtube.faltam} sem data no YouTube` : ''].filter(Boolean);
-  return { ok: true, dir: D, itens, resumo, fila: ler(path.join(D, 'ESTADO-FILA.md')),
+  return { ok: true, dir: D, itens, resumo, conteudo: lerConteudo(D, motor, rodada, itens), fila: ler(path.join(D, 'ESTADO-FILA.md')),
     rodada: { numero: rodada.numero, inicio: rodada.inicio || resumo.inicio, deAudio: rodada.deAudio, proximoAudio: maiorAudio + 1, pendencias },
     anteriores: (deps.fechadas || lerRodadasFechadas(motor)).map(j => rodadaFechada(j, postados, agoraYt)) };
+}
+
+// ——— a produção de conteúdo: tema → texto viral → áudio → vídeo ———
+// Cada história da rodada passa por quatro etapas, cada uma com o seu motor: a pessoa escolhe o tema; o motor dos roteiros
+// virais escreve o título e o texto (<série>/roteiros-virais); a skill pictory-mp3 narra o texto aprovado; o Flovatar anima o áudio
+// aprovado. Aqui só se lê em que ponto cada história está. A única coisa gravada é a aprovação do áudio (marcarAudio).
+const textoLimpo = t => String(t ?? '').replace(/^\uFEFF/, '').replace(/\s+/g, ' ').trim();
+const md5 = x => crypto.createHash('md5').update(x).digest('hex');
+const lerJson = f => { try { return JSON.parse(fs.readFileSync(f, 'utf8')) || {}; } catch { return {}; } };
+const arqAudios = motor => path.join(motor, 'serie', 'audios-aprovados.json');
+const audioDe = (motor, n) => { const f = lista(path.join(motor, 'audio')).find(a => new RegExp(`^0*${n}_.+\\.mp3$`).test(a)); return f ? path.join(motor, 'audio', f) : null; };
+/** Marca (ou desmarca) a aprovação da pessoa para a narração de um vídeo. Vale para aquele mp3: narração refeita volta a pedir aprovação. */
+export function marcarAudio(motor, v, sim = true, agora = new Date()) {
+  const n = Number(String(v).replace(/^v/, '')); if (!Number.isInteger(n) || n < 1) throw new Error('diga o vídeo, por exemplo v009');
+  const o = lerJson(arqAudios(motor)), mp3 = audioDe(motor, n);
+  if (sim) { if (!mp3) throw new Error(`não achei a narração do ${vDe(n)} em motor/audio`); o[vDe(n)] = { em: agora.toISOString(), md5: md5(fs.readFileSync(mp3)) }; } else delete o[vDe(n)];
+  fs.mkdirSync(path.dirname(arqAudios(motor)), { recursive: true }); fs.writeFileSync(`${arqAudios(motor)}.tmp`, JSON.stringify(o, null, 1) + '\n'); fs.renameSync(`${arqAudios(motor)}.tmp`, arqAudios(motor));
+  return { video: vDe(n), aprovado: sim };
+}
+/**
+ * As etapas de cada história da rodada:
+ *   texto  aprovado (a pessoa aprovou, ou o texto viral já é o que está em uso) · aprovar (escrito, espera a pessoa) · falta
+ *   audio  aprovado (marcado, ou o vídeo já começou com ele) · aprovar (narrado, espera a pessoa) · narrar (o texto foi aprovado e ainda não há
+ *          narração dele) · antigo (só há a narração do texto de antes) · falta
+ *   video  pronto · andamento · falta (na fila) · espera (o áudio ainda não foi aprovado)
+ */
+export function lerConteudo(dir, motor, rodada, itens) {
+  const virais = path.join(dir, 'roteiros-virais'), estado = lerJson(path.join(virais, 'estado.json')), audios = lerJson(arqAudios(motor));
+  const roteiros = d => lista(d).map(f => [/^(\d{3})_(.+)\.txt$/.exec(f), path.join(d, f)]).filter(([m]) => m && Number(m[1]) >= rodada.deAudio).map(([m, f]) => [Number(m[1]), { slug: m[2], texto: textoLimpo(ler(f)) }]);
+  const novos = new Map(lista(virais).filter(p => !['notas', 'piloto', 'revisoes'].includes(p)).flatMap(p => roteiros(path.join(virais, p))));
+  const emUso = new Map(roteiros(path.join(motor, 'roteiros'))), porAudio = new Map(itens.map(i => [i.audio, i]));
+  const historias = [...new Set([...porAudio.keys(), ...emUso.keys(), ...novos.keys()])].sort((a, b) => a - b).map(n => {
+    const i = porAudio.get(n), novo = novos.get(n), atual = emUso.get(n), e = estado[String(n).padStart(3, '0')], adotado = !!novo && novo.texto === atual?.texto;
+    const texto = !novo ? 'falta' : adotado || (e?.aprovado && e.md5 === md5(novo.texto)) ? 'aprovado' : 'aprovar';
+    const feito = i?.estado === 'pronto' || i?.estado === 'com-video' ? 'pronto' : i?.estado === 'andamento' ? 'andamento' : null;
+    const marca = audios[vDe(n)], mp3 = i && marca ? audioDe(motor, n) : null;
+    const doTexto = !!i && (!novo || adotado);   // a narração que existe é a do texto que vale agora
+    const audio = feito || (doTexto && mp3 && marca.md5 === md5(fs.readFileSync(mp3))) ? 'aprovado' : doTexto ? 'aprovar' : texto === 'aprovado' ? 'narrar' : i ? 'antigo' : 'falta';
+    const video = feito || (audio === 'aprovado' ? 'falta' : 'espera');
+    return { video: vDe(n), slug: i?.slug ?? atual?.slug ?? novo.slug, etapas: { texto, audio, video } };
+  });
+  const conta = k => historias.reduce((o, h) => { o[h.etapas[k]] = (o[h.etapas[k]] || 0) + 1; return o; }, {});
+  return { total: historias.length, texto: conta('texto'), audio: conta('audio'), video: conta('video'), historias };
 }
 
 /**
@@ -449,6 +492,7 @@ export function urlDaCopia(repoUrl) {
 //   node video-flovatar/serie.mjs postado vN removido ["AAAA-MM-DD HH:MM"]            (saiu do canal; espera data nova)
 //   node video-flovatar/serie.mjs postado vN desmarcar                                (apaga o registro, para engano)
 //   node video-flovatar/serie.mjs etapa vN <planos|construindo|auditoria|render|conferencias|correcao|revisao|aprovado|limpar> ["nota"]
+//   node video-flovatar/serie.mjs audio vN <aprovado|desmarcar>                       (a pessoa ouviu e aprovou a narração: ela pode virar vídeo)
 //   node video-flovatar/serie.mjs tempos [vN]                                          (o tempo de cada etapa: a mediana dos fechados na rodada, cada vídeo e quem está em produção; com vN, o caminho dele)
 //   node video-flovatar/serie.mjs postados                                            (a lista, os removidos e os próximos horários livres)
 //   node video-flovatar/serie.mjs faltam                                              (quantos faltam programar no YouTube e quais já estão prontos)
@@ -525,6 +569,12 @@ if (naLinha && process.argv[2] === 'postados') {
   console.log(`removidos esperando data nova: ${rem.join(', ') || 'nenhum'}`);
   console.log(`próximos horários livres: ${horariosLivres(ps, Math.max(4, rem.length)).map(t => new Date(t).toLocaleString('pt-BR')).join(' · ')}`);
   const falta = linhaDoQueFalta(serieDaqui()); if (falta !== null) console.log(falta);
+}
+if (naLinha && process.argv[2] === 'audio') {
+  try {
+    const [v, oque] = process.argv.slice(3); if (!v || !['aprovado', 'desmarcar'].includes(oque)) throw new Error('uso: serie.mjs audio vN <aprovado|desmarcar>');
+    const r = marcarAudio(MOTOR_AQUI, v, oque === 'aprovado'); console.log(`${r.video}: áudio ${r.aprovado ? 'aprovado, pode virar vídeo' : 'sem aprovação'}`);
+  } catch (e) { console.error(e.message); process.exit(2); }
 }
 if (naLinha && process.argv[2] === 'exportar') {
   const r = exportar(process.argv[3]); if (!r.ok) { console.error(r.erro); process.exit(1); }
