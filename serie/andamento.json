@@ -105,6 +105,9 @@
    "espera": 29,
    "andamento": 1
   },
+  "short": {
+   "espera": 30
+  },
   "historias": [
    {
     "video": "v001",
@@ -112,7 +115,8 @@
     "etapas": {
      "texto": "gerado",
      "audio": "narrar",
-     "video": "espera"
+     "video": "espera",
+     "short": "espera"
     }
    },
    {
@@ -120,7 +124,8 @@
     "etapas": {
      "texto": "gerado",
      "audio": "aprovar",
-     "video": "andamento"
+     "video": "andamento",
+     "short": "espera"
     }
    },
    {
@@ -129,7 +134,8 @@
     "etapas": {
      "texto": "gerar",
      "audio": "falta",
-     "video": "espera"
+     "video": "espera",
+     "short": "espera"
     }
    },
    {
@@ -138,7 +144,8 @@
     "etapas": {
      "texto": "gerar",
      "audio": "falta",
-     "video": "espera"
+     "video": "espera",
+     "short": "espera"
     }
    },
    {
@@ -147,7 +154,8 @@
     "etapas": {
      "texto": "gerar",
      "audio": "falta",
-     "video": "espera"
+     "video": "espera",
+     "short": "espera"
     }
    },
    {
@@ -156,7 +164,8 @@
     "etapas": {
      "texto": "gerar",
      "audio": "falta",
-     "video": "espera"
+     "video": "espera",
+     "short": "espera"
     }
    },
    {
@@ -165,7 +174,8 @@
     "etapas": {
      "texto": "gerar",
      "audio": "falta",
-     "video": "espera"
+     "video": "espera",
+     "short": "espera"
     }
    },
    {
@@ -174,7 +184,8 @@
     "etapas": {
      "texto": "gerar",
      "audio": "falta",
-     "video": "espera"
+     "video": "espera",
+     "short": "espera"
     }
    },
    {
@@ -183,7 +194,8 @@
     "etapas": {
      "texto": "gerar",
      "audio": "falta",
-     "video": "espera"
+     "video": "espera",
+     "short": "espera"
     }
    },
    {
@@ -192,7 +204,8 @@
     "etapas": {
      "texto": "gerar",
      "audio": "falta",
-     "video": "espera"
+     "video": "espera",
+     "short": "espera"
     }
    },
    {
@@ -201,7 +214,8 @@
     "etapas": {
      "texto": "gerar",
      "audio": "falta",
-     "video": "espera"
+     "video": "espera",
+     "short": "espera"
     }
    },
    {
@@ -210,7 +224,8 @@
     "etapas": {
      "texto": "gerar",
      "audio": "falta",
-     "video": "espera"
+     "video": "espera",
+     "short": "espera"
     }
    },
    {
@@ -219,7 +234,8 @@
     "etapas": {
      "texto": "gerar",
      "audio": "falta",
-     "video": "espera"
+     "video": "espera",
+     "short": "espera"
     }
    },
    {
@@ -228,7 +244,8 @@
     "etapas": {
      "texto": "gerar",
      "audio": "falta",
-     "video": "espera"
+     "video": "espera",
+     "short": "espera"
     }
    },
    {
@@ -237,7 +254,8 @@
     "etapas": {
      "texto": "gerar",
      "audio": "falta",
-     "video": "espera"
+     "video": "espera",
+     "short": "espera"
     }
    },
    {
@@ -246,7 +264,8 @@
     "etapas": {
      "texto": "gerar",
      "audio": "falta",
-     "video": "espera"
+     "video": "espera",
+     "short": "espera"
     }
    },
    {
@@ -255,7 +274,8 @@
     "etapas": {
      "texto": "gerar",
      "audio": "falta",
-     "video": "espera"
+     "video": "espera",
+     "short": "espera"
     }
    },
    {
@@ -264,7 +284,8 @@
     "etapas": {
      "texto": "gerar",
      "audio": "falta",
-     "video": "espera"
+     "video": "espera",
+     "short": "espera"
     }
    },
    {
@@ -273,7 +294,8 @@
     "etapas": {
      "texto": "gerar",
      "audio": "falta",
-     "video": "espera"
+     "video": "espera",
+     "short": "espera"
     }
    },
    {
@@ -282,7 +304,8 @@
     "etapas": {
      "texto": "gerar",
      "audio": "falta",
-     "video": "espera"
+     "video": "espera",
+     "short": "espera"
     }
    },
    {
@@ -291,7 +314,8 @@
     "etapas": {
      "texto": "gerar",
      "audio": "falta",
-     "video": "espera"
+     "video": "espera",
+     "short": "espera"
     }
    },
    {
@@ -300,7 +324,8 @@
     "etapas": {
      "texto": "gerar",
      "audio": "falta",
-     "video": "espera"
+     "video": "espera",
+     "short": "espera"
     }
    },
    {
@@ -309,7 +334,8 @@
     "etapas": {
      "texto": "gerar",
      "audio": "falta",
-     "video": "espera"
+     "video": "espera",
+     "short": "espera"
     }
    },
    {
@@ -318,7 +344,8 @@
     "etapas": {
      "texto": "gerar",
      "audio": "falta",
-     "video": "espera"
+     "video": "espera",
+     "short": "espera"
     }
    },
    {
@@ -327,7 +354,8 @@
     "etapas": {
      "texto": "gerar",
      "audio": "falta",
-     "video": "espera"
+     "video": "espera",
+     "short": "espera"
     }
    },
    {
@@ -336,7 +364,8 @@
     "etapas": {
      "texto": "gerar",
      "audio": "falta",
-     "video": "espera"
+     "video": "espera",
+     "short": "espera"
     }
    },
    {
@@ -345,7 +374,8 @@
     "etapas": {
      "texto": "gerar",
      "audio": "falta",
-     "video": "espera"
+     "video": "espera",
+     "short": "espera"
     }
    },
    {
@@ -354,7 +384,8 @@
     "etapas": {
      "texto": "gerar",
      "audio": "falta",
-     "video": "espera"
+     "video": "espera",
+     "short": "espera"
     }
    },
    {
@@ -363,7 +394,8 @@
     "etapas": {
      "texto": "gerar",
      "audio": "falta",
-     "video": "espera"
+     "video": "espera",
+     "short": "espera"
     }
    },
    {
@@ -372,7 +404,8 @@
     "etapas": {
      "texto": "gerar",
      "audio": "falta",
-     "video": "espera"
+     "video": "espera",
+     "short": "espera"
     }
    }
   ]
@@ -390,5 +423,5 @@
  },
  "anteriores": [],
  "fonte": "copia",
- "geradoEm": "2026-12-23T05:53:04.555Z"
+ "geradoEm": "2026-12-23T05:59:54.091Z"
 }
