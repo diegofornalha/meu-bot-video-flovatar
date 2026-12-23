@@ -85,6 +85,123 @@ capim, uma coluna) passa na frente dele. O ponto de partida é `modelo/main-3d.j
 - A sombra chapada do corpo do Flovatar (`body_ground`) some sozinha em cena com mundo: quem lança a sombra é a luz
   do lugar.
 
+### 5.1 A luz do lugar
+
+Cada mundo traz a luz dele: os ambientes, o sol, as tochas. A cena escolhe o ambiente e, se quiser, anima uma luz.
+
+- **Ambientes do próprio mundo:** `vale.ambiente('tochas')` procura primeiro nos ambientes do mundo (`vale.ambientes`)
+  e depois nos gerais; a mistura vale entre quaisquer dois (`vale.ambiente('salao', 'tochas', k)` anoitece o salão). Aos
+  seis gerais juntou-se o `estrelada`: noite de verdade, com o céu escuro, as estrelas e a lua (o `noite` continua
+  como era).
+- **O que um ambiente pode trazer**, além de `tom`, `ceu`, `sol`, `forca`, `amb`, `fog`, `luz`, `top` e `hor`: `foto:
+  false` (o céu vira o degradê `top` → `hor` em vez da foto: interior e noite), `estrelas` (0 a 1), `astro` (0 a 1: o
+  disco da lua, ou do sol num céu sem foto), `nuvens` (0 a 1: nuvens por código no céu sem foto), `dens` (a névoa),
+  `exp` (a exposição do filme: num interior o olho se acostuma), `fogo` (0 a 1: quanto as tochas e os braseiros estão
+  acesos) e `raios` (0 a 1: a força da luz do dia que entra). Na mistura, cada uma anda de um valor ao outro.
+- **O sol (ou a lua):** `vale.solDe(azimute, altura)`, em graus: azimute 0 = do fundo, 90 = da direita, 180 = de trás
+  da câmera. A direção fica em `vale.dirSol`; a foto do céu gira junto e a sombra acompanha.
+- **Fogo:** `vale.tocha(x, y, z, { giro })` (tocha de parede: o cabo, a chama e a luz), `vale.braseiro(x, y, z)` (a
+  bacia de barro com as brasas, a chama e a luz) e `vale.luz(x, y, z, { cor, forca, alcance, treme })` (uma luz
+  solta, sem sombra). A chama é desenhada a cada quadro pelo tempo do vídeo: treme sempre igual para o mesmo `t`.
+  Um mundo aguenta umas 10 luzes; a tocha com `luz: false` traz só a chama e o clarão pintado na parede atrás dela,
+  sem gastar uma.
+- **Holofote:** `vale.holofote(de, para, { cor, forca, angulo, penumbra, alcance })` é a luz principal de um interior
+  ou de uma noite, com sombra. O primeiro fica em `vale.luzDeSombra` (é para ele que a sombra dos personagens se vira;
+  sem holofote, para o sol). Uma luz principal por plano: as outras só enchem.
+- **Facho de luz no ar:** `vale.facho3d(de, para, { larg, cor, forca })`: a luz da janela, da fresta, e também Deus
+  ou uma visão, que aparecem só como luz (o facho nasce fora do quadro). A cena anima com `facho.forca = k`.
+- **Chão com degrau:** `vale.altura(x, z)` diz a altura do chão naquele ponto (o estrado do trono, os degraus do
+  altar, o pátio mais baixo que o salão).
+- **Mexer numa luz depois:** `luz.userData.forca`, `tocha.chama.userData.forca` (0 apaga a chama) e `facho.forca`.
+- Atrás de um rosto, o fundo mais calmo e mais escuro: no salão, o pano liso atrás do trono existe para isso.
+
+### 5.2 Os mundos prontos
+
+| mundo (`"vale3d"`) | o que é | ambientes dele |
+|---|---|---|
+| `zaraenla` | o vale de Zaraenla, com a praça, o templo e a torre | os gerais |
+| `palacio` | o salão do rei Lími na terra de Néfi (adobe, madeira e palha) e o pátio murado na frente | `salao`, `tochas`, `dia`, `tarde`, `noite` |
+| `ruinas` | a terra desolada de Mosias 8: colunas caídas, muros, armas velhas e as 24 placas de ouro | `tarde`, `dia`, `porDoSol`, `crepusculo` |
+
+Os lugares de cada mundo ficam em `vale.lugares.<nome>` (`[x, y, z]`, em metros; os de pisar já vêm na altura do
+chão). As câmeras abaixo enquadram bem com gente de 1,7 m a uns 5 a 8 m; a lista completa está no alto de `lib/vales/<mundo>.js`.
+
+**`palacio`** — o salão tem 12 × 16 m em volta de (0, 0, 0), com o trono no fundo e a porta em z = 8; o patamar e os
+dois degraus dão no pátio (0,45 m mais baixo), que vai até o portão, em z = 30. Lugares: `trono`, `estrado`, `meio`,
+`naveEsquerda`, `naveDireita`, `porta`, `patamar`, `patio`, `portao`, `fogoEsquerdo`, `fogoDireito`.
+
+| plano | `de` | `para` | fov | ambiente |
+|---|---|---|---|---|
+| salão, geral | `[0, 1.7, 7.2]` | `[0, 2.3, -7]` | 48 | `salao` ou `tochas` |
+| o rei no trono | `[0.9, 1.6, 0.2]` | `[0, 1.55, -6.9]` | 36 | `salao` ou `tochas` |
+| conversa, olhos a 1,6 m | `[-1.6, 1.6, 4.6]` | `[1.2, 1.5, -3]` | 40 | `salao` ou `tochas` |
+| detalhe (braseiro e potes) | `[1.3, 1.25, -1.4]` | `[4.7, 0.75, -6.6]` | 40 | `salao` ou `tochas` |
+| do trono para a porta | `[0, 1.6, -3.6]` | `[0, 1.6, 8]` | 44 | `salao` ou `tochas` |
+| pátio, geral | `[0, 1.7, 27.5]` | `[0, 3.2, 8]` | 50 | `dia`, `tarde` ou `noite` |
+| o rei no patamar | `[1.4, 1.3, 17.5]` | `[0, 1.9, 9.6]` | 40 | `dia`, `tarde` ou `noite` |
+| do patamar para o povo | `[1.6, 2.0, 9.0]` | `[0, 0.5, 21]` | 46 | `dia`, `tarde` ou `noite` |
+
+Dentro do salão use `salao` (de dia: a luz entra pelas janelas do nascente e pela porta) ou `tochas` (de noite: fogo
+e luar); no pátio, `dia`, `tarde` ou `noite`. A luz principal do salão (`vale.luzDeSombra`) muda de lugar sozinha
+entre o dia e a noite.
+
+**`ruinas`** — o altar fica em (0, 0, -7), com as placas a 1,4 m do chão; as colunas, em x = ±3,3; o portal, em
+z = -20. Lugares: `placas`, `altar`, `peDoAltar`, `chegada`, `colunas`, `portal`, `muro`, `armas`, `colunaCaida`.
+
+| plano | `de` | `para` | fov |
+|---|---|---|---|
+| geral (a chegada) | `[0, 1.7, 10]` | `[0, 2.4, -8]` | 48 |
+| médio, o altar ao fundo | `[1.6, 1.6, 1.4]` | `[-0.2, 1.5, -7]` | 40 |
+| olhos a 1,6 m, as placas | `[-1.5, 1.6, -2.6]` | `[0.3, 1.45, -7]` | 36 |
+| detalhe das placas | `[0.55, 1.78, -5.7]` | `[0, 1.44, -7]` | 30 |
+| detalhe das armas | `[-3.4, 0.85, 5.1]` | `[-2.35, 0.45, 2.5]` | 38 |
+| de lado, contra o sol | `[7.5, 1.5, 2.5]` | `[-3, 1.9, -9]` | 46 |
+
+O facho que desce sobre as placas é `vale.fachoDasPlacas` (`.forca` de 0 a 1; nasce em 0,2) e o brilho dourado em
+volta delas, `vale.luzDasPlacas` (`.userData.forca`). Nada ali lembra violência: só metal velho, pedra e mato.
+
+### 5.3 Um mundo novo, com o kit de peças
+
+Um mundo é um arquivo em `lib/vales/<nome>.js` que monta o lugar com as peças de `lib/pecas3d.js`, como um cenário de
+teatro. Medidas em metros (uma pessoa tem 1,7 m); a câmera de sempre olha para -z. O `montar` leva o kit para a pasta
+da cena quando o mundo pedido o usa.
+
+```js
+// Casa de Fulano (Livro 1): a primeira linha diz o que o mundo é (sai no `montar --lista`).
+import { AMB } from '../fundo3d.js';
+import { chao, parede, esteira, pote } from '../pecas3d.js';
+export const altura = (x, z) => 0;                       // onde os personagens pisam
+export default function casa(m) {
+  m.altura = altura; m.solDe(120, 35); m.sombraEm(0, 0, 20);
+  m.ambientes = { dentro: { ...AMB.dia, exp: 1.5, fogo: 0.4 }, noite: { ...AMB.estrelada, fogo: 1, raios: 0 } };
+  chao(m.scene, { solo: () => ({ terra: 1, tom: [1, 1, 1] }) });                             // terra batida
+  parede(m.scene, 0, 0, -4, { larg: 8, alt: 3, vaos: [{ x: 2, y: 1.4, w: 0.8, h: 1 }] });   // a parede do fundo, com uma janela
+  esteira(m.scene, 0, 0, -1.5); pote(m.scene, -3, 0, -3.2, { tipo: 'jarro' });
+  m.tocha(-2, 2, -3.7); m.facho3d([2, 1.9, -3.7], [0.5, 0, -1], { larg: 1.2 });               // o fogo e a luz da janela
+  return { meio: [0, 0, 0] };                            // os lugares ([x, y, z])
+}
+```
+
+- **O lugar:** `chao` (o terreno, com a altura e o que o cobre), `manchas` (a sombra de contato embaixo do que é
+  pesado) e `abrigar` (lugar coberto: lá dentro a luz do céu só entra pelos vãos).
+- **Arquitetura:** `parede` (com vãos de porta e janela, rodapé de pedra, friso e vergas), `paredeGeo`, `empenaGeo`,
+  `colunaDeMadeira`, `viga` (viga, tirante, escora ou caibro entre dois pontos), `telhadoDePalha`, `degraus`,
+  `estrado`, `casaDeAdobe` (a vila ao longe).
+- **Móveis e coisas:** `trono`, `esteira`, `banco`, `mesaBaixa`, `pote` e `poteGeo` (bojudo, jarro, tigela), `cesto`
+  (vazio, com milho ou com frutas), `pano` (liso, pendurado numa vara). A tocha de parede e o braseiro são do mundo
+  (`m.tocha`, `m.braseiro`), porque trazem a chama e a luz.
+- **Ruínas:** `colunaDePedra`, `tocoDeColuna`, `colunaCaida`, `muroEmRuina`; e, para a história das 24 placas,
+  `espadaGeo` e `peitoralGeo` (ferro carcomido e cobre com azinhavre: sem sangue e sem ossos) e `placasDeOuro`.
+- **Plantas e pedras:** `tufo` (capim verde ou seco), `peDeMilho`, `flores`, `copa` e `tronco` (com as `ARVORES`
+  prontas), `palmeiraGeo`, `arbustoSecoGeo`, `arvoreSecaGeo`, `tendaGeo`, `pedraGeo`.
+- **Superfícies:** `matKit(nome)` com `reboco`, `cantaria`, `laje`, `palha`, `esteira`, `ferrugem`, `azinhavre` ou
+  `ouro` (e as do motor: `terra`, `grama`, `pedra`, `adobe`, `madeira`, `pano`, `casca`); `matBarro`, `matOuro`.
+- O que termina em `Geo` devolve só a forma (para `instancias` e `juntar` do `fundo3d.js`: muitas cópias num desenho
+  só); o resto põe a peça no grupo dado e devolve o grupo dela. Cada construtor diz as medidas no comentário.
+- Regras do mundo: tudo por código (sem modelo nem imagem de fora), sempre igual (sorteio só com `rnd(semente)`),
+  nada de tocar na página ao importar (os testes montam o mundo sem navegador) e nada que o tempo do vídeo não mande.
+  Palácio do Livro de Mórmon é simples: pedra, adobe, madeira e palha, sem estandarte, vitral ou cara de castelo.
+
 ## 6. A forma da história
 
 1. **Gancho**: no quadro zero já tem gente em tamanho cheio e a legenda; os objetos da frase já estão em silhueta.

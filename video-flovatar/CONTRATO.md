@@ -95,3 +95,46 @@ fora do quadro. Por isso o revisor olha as folhas de quadros e a pessoa aprova a
 - Deus, Jesus, anjos e visões aparecem só como luz (`facho`, `halo`), nunca como personagem.
 - Nenhuma peça com marca de terceiros; nada anacrônico; sem a palavra "FLOVATAR" escrita no vídeo.
 - Roteiro próprio (paráfrase conferida contra o capítulo), tom leve e respeitoso.
+
+## 7. O mundo 3D: luz, lugares e peças
+
+O que a cena pode contar que todo mundo 3D (`lib/vales/<nome>.js`) cumpre, e o que um mundo novo precisa cumprir.
+
+**O arquivo do mundo**
+
+- A primeira linha é um comentário que diz o que o mundo é (sai no `node tools/montar.mjs --lista`); o comentário do
+  alto traz a planta, os ambientes e as câmeras sugeridas (`[de]`, `[para]`, fov), com gente de 1,7 m a uns 5 a 8 m.
+- `export default function mundo(m)` monta o lugar em `m.scene` e devolve os lugares: `{ nome: [x, y, z] }`, em metros,
+  que a cena lê em `mundo.lugares`. Os lugares de pisar vêm na altura do chão.
+- `export function altura(x, z)` (ou `m.altura = …`) dá a altura do chão em cada ponto: é onde os personagens pisam.
+  Sem ela, o chão é plano em zero.
+- Só importa de `../fundo3d.js` e de `../pecas3d.js`. O `montar` copia para a pasta da cena o mundo pedido, o motor,
+  o three.js, as fotos de céu e, se o mundo o importa, o `pecas3d.js`; nada além disso.
+- Nada toca na página ao importar nem ao montar (os testes montam cada mundo sem navegador, duas vezes, e comparam).
+  Nada de `Date` nem de `Math.random`: o sorteio é `rnd(semente)`, e o que se mexe (chama, vento, tremor da luz) é
+  função do tempo do vídeo. Quem precisa de um passo a cada quadro usa `m.aCadaQuadro.push(t => …)`.
+- No máximo umas 10 luzes pontuais por mundo (`m.luz`, e as de `m.tocha` e `m.braseiro`); uma luz principal com
+  sombra (o sol, ou o primeiro `m.holofote`).
+
+**A luz (nomes com que a cena conta)**
+
+| nome | o que é |
+|---|---|
+| `m.ambientes` | `{ nome: preset }` do próprio mundo; `m.ambiente(nome)` e a mistura `m.ambiente(a, b, k)` procuram aqui antes dos gerais (`AMB`: `manha`, `dia`, `tarde`, `porDoSol`, `crepusculo`, `noite`, `estrelada`) e devolvem a cor da luz |
+| chaves do preset | as de sempre (`tom`, `ceu`, `sol`, `forca`, `amb`, `fog`, `luz`, `top`, `hor`) e as opcionais `foto`, `estrelas`, `astro`, `astroCor`, `astroRaio`, `nuvens`, `dens`, `exp`, `fogo`, `raios` |
+| `m.solDe(azimute, altura)` | a direção da luz direcional, em graus; fica em `m.dirSol` (vetor unitário que aponta para a luz) |
+| `m.luz(x, y, z, { cor, forca, alcance, treme, fogo, raio })` | luz pontual sem sombra; `luz.userData.forca` para mudar depois |
+| `m.tocha(x, y, z, { giro, luz, clarao })`, `m.braseiro(x, y, z)` | a peça, a chama e a luz; devolvem `{ grupo, chama, luz, fogo }` |
+| `m.holofote(de, para, { cor, forca, angulo, penumbra, alcance, sombra })` | cone de luz com sombra; o primeiro fica em `m.luzDeSombra` (sem holofote, `null`: a sombra vem do sol) |
+| `m.facho3d(de, para, { larg, cor, forca })` | o feixe de luz no ar; `facho.forca` para animar |
+| `m.altura(x, z)` | a altura do chão |
+| `m.expo`, `m.fogo`, `m.raios` | o que o ambiente pôs: exposição do filme, fogo aceso e luz do dia que entra |
+
+O mesmo `t` dá sempre a mesma luz: o tremor do fogo é `tremeluz(t, fase)`.
+
+**O kit (`lib/pecas3d.js`)**
+
+- Medidas em metros; a peça nasce com o pé em `(x, y, z)` e a frente para +z; `giro` em radianos em volta de y.
+- Construtor que termina em `Geo` devolve só a forma; os outros põem a peça no grupo dado e devolvem o grupo dela.
+- Tudo por código: nenhuma peça usa modelo, imagem ou fonte de fora, e nenhuma traz marca.
+- Conteúdo: nada de sangue, de ossos ou de coisa que lembre violência; nada de estandarte, brasão, vitral ou castelo.
