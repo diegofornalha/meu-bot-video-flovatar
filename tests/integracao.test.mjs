@@ -75,21 +75,20 @@ test('mundo 3D: quem fica preso à tela de propósito leva solto: true e passa',
   assert.equal(r.status, 0, r.stdout + r.stderr); assert.match(r.stdout, /^OK: 2 cenas/m);
 });
 
-// os mundos feitos com o kit de peças (lib/pecas3d.js): o mundo atrás da primeira cena, na câmera geral que o alto do
-// arquivo dele sugere, com a luz passando de um ambiente dele ao outro (as tochas, os fachos e o céu andam com o tempo)
-const comMundo = (nome, de, para, a, b) => em(
-  troca("import { linhaDoTempo } from './tempos.js';", "import { linhaDoTempo } from './tempos.js';\nimport { mundo3d } from './fundo3d.js';"),
-  troca('const DUR = TL.DUR;', `const DUR = TL.DUR; const vale = await mundo3d('${nome}', { ambiente: '${a}' });`),
-  troca("cena('gancho', 0, CORTE, 'fundo-zaraenla', c => {", "cena('gancho', 0, CORTE, vale, c => {"),
-  troca('    c.camera(...PLANOS.dupla.cam);', `    c.camera(...PLANOS.dupla.cam); vale.camera(${JSON.stringify(de)}, ${JSON.stringify(para)}, 48); vale.ambiente('${a}', '${b}', t / CORTE);`),
-  troca('  legenda.mostrar(t);', '  palco.pintar();\n  legenda.mostrar(t);'));
+// os mundos feitos com o kit de peças (lib/pecas3d.js): o modelo 3D com o mundo trocado. Os dois pisam nele (c.pe), e a
+// luz passa de um ambiente dele ao outro (as tochas, os fachos e o céu andam com o tempo)
+const noMundo = (nome, a, b) => s => [
+  ["mundo3d('zaraenla', { ambiente: 'manha' })", `mundo3d('${nome}', { ambiente: '${a}' })`],
+  ["vale.ambiente('manha')", `vale.ambiente('${a}', '${b}', t / CORTE)`],
+  ["vale.ambiente('manha', 'dia', ", `vale.ambiente('${b}', '${a}', `],
+].reduce((x, [de, para]) => troca(de, para)(x), s);
 
-for (const [nome, de, para, a, b] of [['palacio', [0, 1.7, 7.2], [0, 2.3, -7], 'salao', 'tochas'], ['ruinas', [0, 1.7, 10], [0, 2.4, -8], 'tarde', 'crepusculo']])
-  test(`mundo ${nome}: a cena com ele atrás passa na auditoria e vira folha (o montar leva o kit de peças)`, opts, () => {
-    const c = cena(`mundo-${nome}`, comMundo(nome, de, para, a, b), { vale3d: nome }), r = roda('audit.mjs', c, '--dur', '11');
+for (const [nome, a, b] of [['palacio', 'salao', 'tochas'], ['ruinas', 'tarde', 'crepusculo']])
+  test(`mundo ${nome}: o modelo 3D pisando nele passa na auditoria e vira folha (o montar leva o kit de peças)`, opts, () => {
+    const c = cena3d(`mundo-${nome}`, noMundo(nome, a, b), u => ({ ...u, vale3d: nome })), r = roda('audit.mjs', c, '--dur', '11');
     assert.equal(r.status, 0, r.stdout + r.stderr); assert.match(r.stdout, /^OK: 2 cenas/m);
     for (const f of ['fundo3d.js', 'pecas3d.js', `vales/${nome}.js`]) assert.ok(fs.existsSync(path.join(c, f)), f);
-    const folha = path.join(d, `folha-${nome}.jpg`), f = roda('folha.mjs', c, '--tempos', '0.5,2.5,4.5', '--saida', folha);
+    const folha = path.join(d, `folha-${nome}.jpg`), f = roda('folha.mjs', c, '--tempos', '0.5,2.5,4.5,8', '--saida', folha);
     assert.equal(f.status, 0, f.stdout + f.stderr); assert.ok(fs.statSync(folha).size > 20000, 'a folha tem desenho (não é um quadro vazio)');
   });
 
