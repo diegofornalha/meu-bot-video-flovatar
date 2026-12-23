@@ -3,6 +3,32 @@
 Uma seção por versão, a mais nova em cima, em linguagem de quem usa. A versão de cima é a `versao` do módulo no
 `modulos.json` (o `ferramentas/checar.sh` confere).
 
+## 0.8.0
+
+- **Mundo 3D de verdade atrás e em volta dos personagens.** A cena pode ter um mundo 3D como fundo (`await mundo3d(nome)`
+  no `main.js` e `"vale3d": "<nome>"` no `usa.json`) e os personagens passam a pisar **dentro** dele: a pose recebe
+  `...c.pe(x, z)`, em metros, e o tamanho de cada um sai da distância até a câmera. Cada personagem lança no chão a
+  sombra com o próprio desenho, quem está mais longe é desenhado atrás, e o que o mundo tem mais perto da câmera
+  (coluna, mureta, capim) passa na frente dele. Antes do `window.READY = true` a história chama `await palco.pronto()`.
+- **Enquadramentos prontos da câmera do mundo**: `mundo.plano(x, z, { plano: 'dupla', giro })` devolve a câmera para quem
+  pisa em (x, z), com o queixo acima da legenda (rosto, solo, dupla, grupo, aberto, geral); `mundo.cameraMove` anda de um
+  enquadramento ao outro.
+- **A luz do lugar.** Cada mundo traz os seus ambientes (manhã, dia, tarde, noite, salão, tochas…) e a cena mistura um
+  no outro com o tempo (`mundo.ambiente('salao', 'tochas', k)`). Novos: noite estrelada, tocha de parede e braseiro com
+  chama animada (`mundo.tocha`, `mundo.braseiro`), holofote com sombra (`mundo.holofote`) e facho de luz no ar
+  (`mundo.facho3d`).
+- **Três mundos prontos**: `zaraenla` (a praça, o templo e a torre), `palacio` (o salão de adobe, madeira e palha do rei
+  Lími, com o trono, e o pátio murado) e `ruinas` (a terra desolada de Mosias 8, com as colunas caídas e as 24 placas de
+  ouro). O alto do arquivo de cada um diz onde fica cada coisa, os ambientes e as câmeras sugeridas.
+- **Kit de peças para montar mundos novos** (`lib/pecas3d.js`): chão, paredes e muros de adobe e de pedra, colunas,
+  telhado de palha, degraus, estrado, trono, esteira, banco, potes, cestos, panos, tendas, árvores, palmeiras, capim e
+  flores. O `montar` leva o kit para a pasta da cena quando o mundo pedido usa.
+- **A auditoria confere o mundo 3D**: reprova a cena com mundo que não chama `palco.pintar()` em todo quadro, a história
+  que não chama `await palco.pronto()` e o personagem que está numa cena com mundo sem pisar nele (quem fica preso à
+  tela de propósito leva `solto: true`).
+- Modelo novo para começar uma história com mundo: `modelo/main-3d.js` e `modelo/usa-3d.json`. As histórias com fundo
+  desenhado (2D) continuam funcionando como antes: nada muda para elas.
+
 ## 0.7.2
 
 - **Tempo por etapa.** Cada mudança de etapa de um vídeo (planos, construindo, auditoria, render, conferências, revisão,
