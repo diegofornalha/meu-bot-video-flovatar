@@ -145,7 +145,8 @@ const tituloDaRodada = n => {
 };
 // a produção de conteúdo, do tema ao vídeo: um cartão por etapa, com o motor dela, quantas histórias já passaram e o que espera a pessoa
 const SITUACAO = { texto: { aprovado: 'aprovado', aprovar: 'espera você aprovar', falta: 'falta escrever' }, audio: { aprovado: 'aprovado', aprovar: 'espera você ouvir', narrar: 'pronto para narrar', antigo: 'narra o texto antigo', falta: 'espera o texto' }, video: { pronto: 'pronto', andamento: 'em produção', falta: 'na fila', espera: 'espera o áudio' } };
-const etapasDoConteudo = (c, det) => {
+const etapasDoConteudo = (c, itens, det) => {
+  const nome = h => (h.slug ?? itens.find(i => i.video === h.video)?.slug ?? '').replace(/-/g, ' ');
   const qtd = (n, um, varios) => (n ? `${n} ${n === 1 ? um : varios}` : null);
   const etapa = (n, nome, motor, oque, feitos, vez, resto) => el('li', { class: `etapa-c${feitos === c.total ? ' feita' : vez ? ' vez' : ''}` },
     el('div', { class: 'etapa-nome' }, el('span', { class: 'etapa-n' }, n), el('b', {}, nome)), el('div', { class: 'sutil' }, motor), el('p', {}, oque),
@@ -158,7 +159,7 @@ const etapasDoConteudo = (c, det) => {
     etapa(3, 'Áudio', 'motor: pictory-mp3', 'O texto aprovado é narrado; você ouve e aprova.', a.aprovado || 0, qtd(a.aprovar, 'áudio para ouvir e aprovar', 'áudios para ouvir e aprovar'), [qtd(a.narrar, 'pronto para narrar', 'prontos para narrar'), qtd((a.antigo || 0) + (a.falta || 0), 'espera o texto novo', 'esperam o texto novo')]),
     etapa(4, 'Vídeo animado', 'motor: Flovatar', 'O áudio aprovado vira animação.', v.pronto || 0, null, [qtd(v.andamento, 'em produção', 'em produção'), qtd(v.falta, 'na fila', 'na fila'), qtd(v.espera, 'espera o áudio', 'esperam o áudio')])),
   det('conteudo', 'história por história', el('table', {}, el('tr', {}, ['história', 'texto', 'áudio', 'vídeo'].map(x => el('th', {}, x))),
-    c.historias.map(h => el('tr', {}, el('td', {}, el('b', {}, h.video), ` ${h.slug.replace(/-/g, ' ')}`), ['texto', 'audio', 'video'].map(k => el('td', { class: `sit-${h.etapas[k]}` }, SITUACAO[k][h.etapas[k]])))))));
+    c.historias.map(h => el('tr', {}, el('td', {}, el('b', {}, h.video), ` ${nome(h)}`), ['texto', 'audio', 'video'].map(k => el('td', { class: `sit-${h.etapas[k]}` }, SITUACAO[k][h.etapas[k]])))))));
 };
 async function atualizarSerie(agora = false) {
   const topo = (n = null) => el('div', { class: 'serie-topo' }, n ? tituloDaRodada(n) : el('h2', {}, 'Andamento da série'), serieBotao, serieHora);
@@ -191,7 +192,7 @@ async function atualizarSerie(agora = false) {
   for (const [k, n] of [['pronto', r.prontos], ['com-video', r.comVideo], ['andamento', r.andamento]]) { const w = r.total ? (n / r.total) * 1000 : 0, q = document.createElementNS(NS, 'rect'); q.setAttribute('class', `parte ${k}`); q.setAttribute('x', x); q.setAttribute('y', 0); q.setAttribute('width', w); q.setAttribute('height', 10); barra.append(q); x += w; }
   const rt = r.ritmo || {}, prev = rt.diasParaAcabar ? ` · no ritmo de ${String(rt.porDia).replace('.', ',')} por dia (${rt.ultimos7} na última semana), faltam uns ${rt.diasParaAcabar} dias` : '';
   // replaceChildren escreveria "null" na tela: os pedaços que não se aplicam saem antes
-  $('#serie').replaceChildren(...[h, s.conteudo?.total ? etapasDoConteudo(s.conteudo, det) : null,
+  $('#serie').replaceChildren(...[h, s.conteudo?.total ? etapasDoConteudo(s.conteudo, s.itens, det) : null,
     el('div', { class: 'nums' }, num(r.prontos, 'prontos', 'pronto'), num(r.andamento, 'em andamento', 'andamento'), semAntigos ? null : num(r.comVideo, 'feitos antes do registro', 'com-video'), num(r.fila, 'na fila', 'fila'), num(r.total, 'áudios', '')),
     el('div', { class: 'progresso' }, el('b', {}, `${String(r.porcento ?? 0).replace('.', ',')}%`), ` · ${r.feitos ?? 0} de ${r.total} vídeos feitos`), barra,
     // rodada aberta e ainda sem vídeo em produção: o tempo fica parado no zero e só corre a partir da primeira etapa marcada

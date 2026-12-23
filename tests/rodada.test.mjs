@@ -182,6 +182,6 @@ test('do tema ao vídeo: a etapa de cada história sai dos arquivos, e a narraç
     fs.writeFileSync(path.join(motor, 'audio', '002_hist2.mp3'), 'refeito'); assert.equal(por().v002.audio, 'aprovar');
     marcarAudio(motor, 'v002'); marcarAudio(motor, 'v002', false); assert.equal(por().v002.audio, 'aprovar');
     assert.throws(() => marcarAudio(motor, 'v009'), /não achei a narração/);
-    const c = exportar(d).conteudo; assert.equal(c.total, 4); assert.deepEqual(c.texto, { falta: 1, aprovado: 2, aprovar: 1 });
+    const c = exportar(d).conteudo; assert.equal(c.total, 4); assert.deepEqual(c.historias.map(h => h.slug), [undefined, undefined, undefined, 'mosias-03'], 'o nome não se repete na cópia'); assert.deepEqual(c.texto, { falta: 1, aprovado: 2, aprovar: 1 });
   } finally { fs.rmSync(d, { recursive: true, force: true }); }
 });
