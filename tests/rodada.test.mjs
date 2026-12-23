@@ -181,7 +181,7 @@ test('do tema ao vídeo: a aprovação vem depois do áudio (a pessoa ouve o mp3
   const { d, motor } = serieComGit(1);   // 001 feito; 002 e 003 só narrados
   try {
     const { lerSerie, marcarAudio, marcarEtapa, exportar, narra } = await import('../video-flovatar/serie.mjs');
-    const md5 = t => crypto.createHash('md5').update(t).digest('hex'), por = () => Object.fromEntries(lerSerie(d).conteudo.historias.map(h => [h.video, h.etapas]));
+    const md5 = t => crypto.createHash('md5').update(t).digest('hex'), por = () => Object.fromEntries(lerSerie(d).conteudo.historias.map(({ video, etapas: { short, ...e } }) => [video, e]));
     const rot = path.join(motor, 'roteiros'), vir = path.join(d, 'roteiros-virais'); fs.mkdirSync(rot); fs.mkdirSync(path.join(vir, 'mosias'), { recursive: true }); fs.mkdirSync(path.join(vir, 'notas'));
     const aud = (n, nome) => path.join(motor, 'audio', `${n}_${nome}`), estado = o => fs.writeFileSync(path.join(vir, 'estado.json'), JSON.stringify(o));
     const fala = (n, slug, texto) => fs.writeFileSync(aud(n, `${slug}_timestamps.json`), JSON.stringify({ timestamps: texto.split(' ').map((word, k) => ({ word, start: k, end: k + 1 })) }));
@@ -220,13 +220,27 @@ test('do tema ao vídeo: a aprovação vem depois do áudio (a pessoa ouve o mp3
   } finally { fs.rmSync(d, { recursive: true, force: true }); }
 });
 
+test('a quinta etapa, o Short: vídeo pronto sem data espera o agendamento; com data conta; removido do canal volta a esperar', { skip: !temGit }, async () => {
+  const { d, motor } = serieComGit(2);   // 001 e 002 feitos e programados para 2030; 003 só narrado
+  try {
+    const { lerSerie, marcarPostado, exportar } = await import('../video-flovatar/serie.mjs');
+    const shorts = (deps = {}) => Object.fromEntries(lerSerie(d, deps).conteudo.historias.map(h => [h.video, h.etapas.short]));
+    assert.deepEqual(shorts(), { v001: 'programado', v002: 'programado', v003: 'espera' }, 'vídeo que não está pronto não tem o que agendar');
+    assert.equal(shorts({ agora: new Date('2030-01-01T16:00:00Z') }).v001, 'publicado', 'a data passou: saiu');
+    marcarPostado(motor, 'v002', null, 'desmarcar'); assert.equal(shorts().v002, 'agendar', 'pronto e sem data: é a vez de agendar');
+    marcarPostado(motor, 'v001', null, 'removido'); assert.equal(shorts().v001, 'agendar', 'saiu do canal: espera data nova');
+    marcarPostado(motor, 'v001', '2031-02-03 12:00'); assert.equal(shorts().v001, 'programado');
+    assert.deepEqual(exportar(d).conteudo.short, { programado: 1, agendar: 1, espera: 1 }, 'a cópia leva a contagem da etapa');
+  } finally { fs.rmSync(d, { recursive: true, force: true }); }
+});
+
 test('um por vez: o Gerar põe o rascunho do roteiro em entregas/1-textos, e o painel só conta o que está nas pastas', { skip: !temGit }, async () => {
   const { d, motor } = serieComGit(0);
   try {
     const { lerSerie, gerarTexto, pastaDe } = await import('../video-flovatar/serie.mjs');
     for (const f of fs.readdirSync(path.join(motor, 'audio'))) fs.rmSync(path.join(motor, 'audio', f));   // a série começa do zero: nenhum mp3
     fs.mkdirSync(path.join(d, 'entregas', '2-audios'), { recursive: true }); fs.mkdirSync(path.join(d, 'entregas', '3-videos'));
-    const trab = path.join(d, 'roteiros-virais'), textos = path.join(d, 'entregas', '1-textos'), por = () => Object.fromEntries(lerSerie(d).conteudo.historias.map(h => [h.video, h.etapas]));
+    const trab = path.join(d, 'roteiros-virais'), textos = path.join(d, 'entregas', '1-textos'), por = () => Object.fromEntries(lerSerie(d).conteudo.historias.map(({ video, etapas: { short, ...e } }) => [video, e]));
     assert.throws(() => gerarTexto(d, 'v002'), /não achei a pasta de trabalho/);
     fs.mkdirSync(path.join(trab, 'mosias'), { recursive: true }); fs.mkdirSync(path.join(trab, 'revisoes')); fs.mkdirSync(path.join(trab, 'notas'));
     fs.writeFileSync(path.join(trab, 'mosias', '002_mosias-01.txt'), 'o rei passa o reino'); fs.writeFileSync(path.join(trab, 'mosias', '003_mosias-02.txt'), 'o discurso da torre');

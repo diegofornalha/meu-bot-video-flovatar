@@ -3,6 +3,20 @@
 Uma seção por versão, a mais nova em cima, em linguagem de quem usa. A versão de cima é a `versao` do módulo no
 `modulos.json` (o `ferramentas/checar.sh` confere).
 
+## 0.19.0
+
+- **"História por história" mais bonita e padronizada**: cada linha tem o número do vídeo, o nome da história por extenso
+  ("Mosias 01: O rei passa o reino") e, em cada etapa, um quadradinho da cor da situação (gerado, ouvido e aprovado, em
+  produção), um traço quando ela ainda não chegou, ou o botão **Gerar**.
+- O recado do Gerar virou uma caixa com a frase principal em destaque; o pedido para o chat fica dobrado em "Ou envie o
+  pedido no chat". O caminho da pasta aparece numa etiqueta.
+- **Botão Gerar também no áudio**: onde aparecia "falta o mp3" agora há um botão **Gerar** (ou **Gerar de novo**, quando o
+  mp3 é de um texto antigo). Ele leva ao chat o pedido de narração já com as instruções: a skill da narração, o texto de
+  `entregas/1-textos`, a voz, o aviso dos créditos do Pictory e onde o mp3 tem de ficar.
+- **Etapa 5, o Short**: o cartão novo conta os vídeos que já têm data no YouTube, e a tabela ganhou a coluna "short", com
+  "publicado", "programado" e a data, ou o botão **Agendar**, que leva ao chat o pedido para a skill `agendar-shorts`.
+- O pedido do Gerar do texto agora pede a skill `gerar-roteiros-virais`.
+
 ## 0.18.1
 
 - **O painel acompanha as pastas sozinho**: `node ferramentas/vigia.mjs` fica olhando a série e publica o andamento quando

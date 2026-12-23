@@ -464,11 +464,13 @@ export function lerConteudo(dir, motor, rodada, itens) {
     // verde só o mp3 ouvido e aprovado (ou o de um vídeo já feito): vídeo em produção não aprova o áudio sozinho
     const audio = feito === 'pronto' || ouvido ? 'aprovado' : doTexto ? 'aprovar' : i ? 'antigo' : novo ? 'narrar' : 'falta';
     const video = feito || (audio === 'aprovado' ? 'falta' : 'espera');
+    // a quinta etapa, o Short no YouTube: o vídeo pronto espera a data ("agendar"); removido do canal volta a esperar
+    const y = i?.youtube && i.youtube.estado !== 'removido' ? i.youtube.estado : null, short = y || (feito === 'pronto' ? 'agendar' : 'espera');
     // o nome só vai aqui quando a história ainda não tem narração: nas outras ele já está em `itens`
-    return { video: vDe(n), ...(i ? {} : { slug: novo?.slug ?? rascunhos.get(n)?.slug ?? atual.slug }), etapas: { texto, audio, video } };
+    return { video: vDe(n), ...(i ? {} : { slug: novo?.slug ?? rascunhos.get(n)?.slug ?? atual.slug }), etapas: { texto, audio, video, short } };
   });
   const conta = k => historias.reduce((o, h) => { o[h.etapas[k]] = (o[h.etapas[k]] || 0) + 1; return o; }, {});
-  return { total: historias.length, texto: conta('texto'), audio: conta('audio'), video: conta('video'), historias };
+  return { total: historias.length, texto: conta('texto'), audio: conta('audio'), video: conta('video'), short: conta('short'), historias };
 }
 
 /**
