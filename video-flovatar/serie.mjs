@@ -400,12 +400,12 @@ export function lerSerie(dir, deps = {}) {
   // série de vídeos longos: quem ganha data no YouTube é o vídeo completo do capítulo, não cada parte; e a rodada só fecha com tudo juntado
   if (perfil.youtube === 'capitulo') {
     const caps = conteudo.capitulos || [], e = k => caps.filter(c => c.etapas.publicar === k), prog = e('programado').sort((a, b) => a.youtube.quando.localeCompare(b.youtube.quando));
-    const comData = [...e('publicado'), ...prog], semJuntar = caps.filter(c => c.etapas.juntar !== 'pronto').length, semDividir = caps.filter(c => c.etapas.versiculos !== 'definido').length;
+    const comData = [...e('publicado'), ...prog], semJuntar = caps.filter(c => !['pronto', 'aprovar'].includes(c.etapas.juntar)).length, semAprovar = caps.filter(c => c.etapas.juntar === 'aprovar').length, semDividir = caps.filter(c => c.etapas.versiculos !== 'definido').length;
     resumo.youtube = { por: 'capitulo', de: caps.length, feitos: caps.filter(c => c.etapas.juntar === 'pronto').length, total: comData.length, publicados: e('publicado').length, programados: prog.length, removidos: [],
       proximo: prog.length ? { video: prog[0].id, quando: prog[0].youtube.quando } : null, ate: comData.length ? comData.map(c => c.youtube.quando).sort().pop() : null, livres: [],
       faltam: caps.length - comData.length, aProgramar: e('agendar').map(c => c.id) };
     pendencias.splice(0, pendencias.length, ...(resumo.total === 0 && !caps.length ? ['ainda não tem narrações'] : [semDividir ? `${semDividir} ${semDividir === 1 ? 'capítulo' : 'capítulos'} sem a divisão aprovada` : '', resumo.andamento ? `${resumo.andamento} em andamento` : '', resumo.fila ? `${resumo.fila} na fila` : '',
-      semJuntar ? `${semJuntar} sem juntar` : '', resumo.youtube.faltam ? `${resumo.youtube.faltam} sem data no YouTube` : ''].filter(Boolean)));
+      semJuntar ? `${semJuntar} sem juntar` : '', semAprovar ? `${semAprovar} ${semAprovar === 1 ? 'vídeo completo' : 'vídeos completos'} para você assistir e aprovar` : '', resumo.youtube.faltam ? `${resumo.youtube.faltam} sem data no YouTube` : ''].filter(Boolean)));
   }
   return { ok: true, dir: D, tipo: perfil.id, itens, resumo, conteudo, fila: ler(path.join(D, 'ESTADO-FILA.md')),
     rodada: { numero: rodada.numero, inicio: rodada.inicio || resumo.inicio, deAudio: rodada.deAudio, proximoAudio: maiorAudio + 1, pendencias },
@@ -418,7 +418,7 @@ export function lerSerie(dir, deps = {}) {
 // texto em <série>/entregas/1-textos, que só tem os textos gerados; a skill pictory-mp3 narra esse texto (o mp3 vai para
 // entregas/2-audios); a pessoa OUVE e só então aprova (o texto e o áudio juntos, na página dos Roteiros virais); o Flovatar anima
 // o áudio aprovado (entregas/3-videos). O painel conta o que está nas pastas: sem arquivo, não conta.
-// Aqui só se lê em que ponto cada história está. O que se grava: a aprovação do áudio (marcarAudio pela linha de comando, aprovarAudio pelo botão Aprovado da página) e o Gerar (gerarTexto).
+// Aqui só se lê em que ponto cada história está. O que se grava: a aprovação do áudio (marcarAudio pela linha de comando, aprovarAudio pelo botão Aprovado da página), a do vídeo completo (marcarCompleto, aprovarCompleto) e o Gerar (gerarTexto).
 const textoLimpo = t => String(t ?? '').replace(/^\uFEFF/, '').replace(/\s+/g, ' ').trim();
 const md5 = x => crypto.createHash('md5').update(x).digest('hex');
 const lerJson = f => { try { return JSON.parse(fs.readFileSync(f, 'utf8')) || {}; } catch { return {}; } };
@@ -439,6 +439,38 @@ export function aprovarAudio(dir, v) {
   const D = casa(dir || lerPerfil().serie), n = Number(String(v).replace(/^v/, ''));
   if (!fs.existsSync(path.join(D, 'entregas')) && !fs.existsSync(pastaDe(D, 'audios'))) throw new Error('esta máquina só vê a cópia do andamento: o áudio se aprova no computador da série (serie.mjs audio vN aprovado)');
   return marcarAudio(path.join(D, 'motor'), Number.isInteger(n) ? vDe(n) : v, true);
+}
+// O vídeo completo de um capítulo (as partes juntadas) também espera a pessoa: ela assiste e aprova, e só então ele ganha data
+// no YouTube. A marca vale para aquele arquivo (tamanho e data): juntar de novo volta a pedir a aprovação.
+const arqCompletos = motor => path.join(motor, 'serie', 'completos-aprovados.json');
+const completoDe = (dir, id) => { const d = pastaDoCompleto(dir, id); return lista(d).filter(a => a.endsWith('.mp4')).map(a => { const f = path.join(d, a); try { const s = fs.statSync(f); return { f, quando: s.mtimeMs, marca: `${s.size}-${Math.round(s.mtimeMs)}` }; } catch { return null; } }).filter(Boolean).sort((a, b) => b.quando - a.quando)[0] || null; };
+/** Marca (ou desmarca) a aprovação da pessoa para o vídeo completo de um capítulo. `dir` é a pasta da série. */
+export function marcarCompleto(motor, dir, id, sim = true, agora = new Date()) {
+  if (!CAPITULO_RE.test(String(id || ''))) throw new Error('diga o capítulo: livro-CC, como mosias-01');
+  const D = casa(dir || lerPerfil().serie), o = lerJson(arqCompletos(motor)), c = completoDe(D, id);
+  if (sim) { if (!c) throw new Error(`não achei o vídeo completo de ${id} em ${path.relative(D, pastaDoCompleto(D, id))}: junte as partes antes`); o[id] = { em: agora.toISOString(), marca: c.marca }; } else delete o[id];
+  fs.mkdirSync(path.dirname(arqCompletos(motor)), { recursive: true }); fs.writeFileSync(`${arqCompletos(motor)}.tmp`, JSON.stringify(o, null, 1) + '\n'); fs.renameSync(`${arqCompletos(motor)}.tmp`, arqCompletos(motor));
+  return { capitulo: id, aprovado: sim };
+}
+/** O "Aprovado" do vídeo completo na página: a pessoa assistiu. `dir` é a pasta da série (o motor dela é <série>/motor). */
+export function aprovarCompleto(dir, id) {
+  const D = casa(dir || lerPerfil().serie);
+  if (!fs.existsSync(path.join(D, 'entregas'))) throw new Error('esta máquina só vê a cópia do andamento: o vídeo completo se aprova no computador da série (serie.mjs completo <capítulo> aprovado)');
+  return marcarCompleto(path.join(D, 'motor'), D, id, true);
+}
+/** A finalização de um capítulo, para a página: a abertura (a vinheta da série), a duração de cada narração e o vídeo completo, se já foi juntado. Sem caminhos da máquina. */
+const duracaoFalada = mp3 => { const j = lerJson(mp3.replace(/\.mp3$/, '_timestamps.json')), ws = Array.isArray(j) ? j : j.timestamps, fim = Array.isArray(ws) && ws.length ? Number(ws[ws.length - 1]?.end) : NaN; return Number.isFinite(fim) && fim > 0 ? Math.round(fim * 10) / 10 : null; };
+function finalDe(dir, motor, id, bs, perfil, juntar, aprovado) {
+  const rel = perfil.vinhetas?.abertura, arq = rel ? path.join(dir, rel) : null;
+  const abertura = !rel ? null : fs.existsSync(arq) ? { segundos: Number(lerJson(arq.replace(/\.mp4$/, '.json')).duracao) || null } : { falta: true };
+  const segundos = Object.fromEntries(bs.map(b => { const mp3 = audioDe(motor, b.audio); return [vDe(b.audio), mp3 ? duracaoFalada(mp3) : null]; }).filter(([, s]) => s !== null));
+  let completo = null;
+  if (['aprovar', 'pronto', 'antigo'].includes(juntar)) {
+    const pasta = pastaDoCompleto(dir, id), r = lerJson(path.join(pasta, `${id}.json`)), t = ler(path.join(pasta, `${id}-tempos.txt`), 6000) || '';
+    completo = { segundos: Number(r.duracao) > 0 ? Math.round(Number(r.duracao) * 10) / 10 : null, feito: typeof r.feito === 'string' && !Number.isNaN(Date.parse(r.feito)) ? r.feito : null,
+      tempos: t.split('\n').map(l => limpar(l).trim().slice(0, 160)).filter(l => /^\d+:\d{2}/.test(l)).slice(0, 60), ...(aprovado ? { aprovado } : {}) };
+  }
+  return { abertura, segundos, completo };
 }
 /** A pasta de trabalho do motor dos roteiros virais dentro da série: os rascunhos (<coleção>/NNN_….txt), as notas, os pareceres e a aprovação. */
 const PASTA_DE_TRABALHO = 'roteiros-virais';
@@ -552,8 +584,11 @@ export function aprovarBlocos(dir, id, sim = true, agora = new Date()) {
  *   texto       espera (a divisão ainda não foi aprovada), além de gerado e gerar
  * e os capítulos vêm em `capitulos`, cada um com as etapas dele:
  *   versiculos  dividir (ainda sem divisão) · conferir (a divisão está errada: `erro` diz o quê) · aprovar · definido
- *   juntar      espera (falta parte) · juntar (todas as partes prontas) · antigo (uma parte mudou depois de juntar) · pronto (o vídeo completo está em entregas/4-completos)
- *   publicar    espera · agendar (o vídeo completo espera a data) · programado · publicado
+ *   juntar      espera (falta parte) · juntar (todas as partes prontas) · antigo (uma parte mudou depois de juntar) · aprovar (o vídeo completo está em
+ *               entregas/4-completos e espera a pessoa assistir) · pronto (ela assistiu e aprovou: `serie.mjs completo <capítulo> aprovado`, ou o botão da página)
+ *   publicar    espera · agendar (o vídeo completo aprovado espera a data) · programado · publicado
+ * Cada capítulo traz também `final`, a finalização dele para a página: { abertura: null (a série não tem) | { falta } | { segundos }, segundos: { vNNN: a
+ * duração da narração }, completo: null | { segundos, feito, tempos: as linhas da lista de tempos, aprovado } }.
  */
 export function lerConteudo(dir, motor, rodada, itens, { perfil = lerPerfil(), postados = new Map(), agora = new Date() } = {}) {
   const ks = perfil.etapas.map(e => e.k), daParte = ks.filter(k => !POR_CAPITULO.includes(k)), doCapitulo = ks.filter(k => POR_CAPITULO.includes(k)), longo = ks.includes('versiculos');
@@ -600,15 +635,18 @@ export function lerConteudo(dir, motor, rodada, itens, { perfil = lerPerfil(), p
   // os capítulos: os que já têm divisão e os que a série planeja (serie.json dos roteiros: "capitulos": ["mosias-01", ...])
   const mt = f => { try { return fs.statSync(f).mtimeMs; } catch { return 0; } }, mp4s = d => lista(d).filter(a => a.endsWith('.mp4')).map(a => mt(path.join(d, a)));
   const planejados = (Array.isArray(serieJson.capitulos) ? serieJson.capitulos : []).filter(id => typeof id === 'string' && CAPITULO_RE.test(id));
+  const completosAprovados = doCapitulo.includes('juntar') ? lerJson(arqCompletos(motor)) : {};
   const capitulos = [...new Set([...blocos.keys(), ...planejados])].map(id => {
     const c = blocos.get(id), bs = c ? c.blocos.filter(b => b.audio >= rodada.deAudio) : [], hs = bs.map(b => historias.find(h => h.video === vDe(b.audio)));
     if (c && c.blocos.length && !bs.length) return null;   // capítulo de uma rodada anterior
     const versiculos = !c ? 'dividir' : c.erros.length ? 'conferir' : c.aprovado ? 'definido' : 'aprovar';
     const prontas = hs.length > 0 && hs.every(h => h?.etapas.video === 'pronto'), completo = mp4s(pastaDoCompleto(dir, id)), dasPartes = Math.max(0, ...bs.flatMap(b => mp4s(pastaDoVideo(dir, b.slug))));
-    const juntar = !prontas || versiculos !== 'definido' ? 'espera' : !completo.length ? 'juntar' : Math.max(...completo) >= dasPartes ? 'pronto' : 'antigo';
+    // juntado não é pronto: o vídeo completo espera a pessoa assistir e aprovar (a marca vale para aquele arquivo)
+    const marca = completosAprovados[id], visto = marca && marca.marca === completoDe(dir, id)?.marca ? marca.em : null;
+    const juntar = !prontas || versiculos !== 'definido' ? 'espera' : !completo.length ? 'juntar' : Math.max(...completo) < dasPartes ? 'antigo' : visto ? 'pronto' : 'aprovar';
     const y = noYoutube(postados.get(id), agora), yt = y && y.estado !== 'removido' ? y : null, publicar = yt ? yt.estado : juntar === 'pronto' ? 'agendar' : 'espera', fonte = fonteDe(id);
     return { id, versiculos: c?.versiculos ?? null, partes: bs.map(b => vDe(b.audio)), primeira: bs.length ? Math.min(...bs.map(b => b.audio)) : Infinity, ...(c?.erros.length ? { erro: c.erros[0] } : {}), ...(fonte ? { fonte } : {}), ...(yt ? { youtube: { quando: yt.quando, estado: yt.estado } } : {}),
-      etapas: { versiculos, ...Object.fromEntries(doCapitulo.map(k => [k, { juntar, publicar }[k]])) } };
+      etapas: { versiculos, ...Object.fromEntries(doCapitulo.map(k => [k, { juntar, publicar }[k]])) }, ...(doCapitulo.includes('juntar') && bs.length ? { final: finalDe(dir, motor, id, bs, perfil, juntar, visto) } : {}) };
   }).filter(Boolean).sort((a, b) => a.primeira - b.primeira).map(({ primeira, ...c }) => c);
   return { ...partes, capitulos, ...Object.fromEntries(doCapitulo.map(k => [k, conta(k, capitulos)])) };
 }
@@ -700,6 +738,7 @@ export function urlDaCopia(repoUrl) {
 //   node video-flovatar/serie.mjs etapa vN <planos|construindo|auditoria|render|conferencias|correcao|revisao|aprovado|limpar> ["nota"]
 //   node video-flovatar/serie.mjs texto vN                                            (Gerar: o rascunho do roteiro viral vai para entregas/1-textos)
 //   node video-flovatar/serie.mjs audio vN <aprovado|desmarcar>                       (a pessoa ouviu e aprovou a narração: ela pode virar vídeo)
+//   node video-flovatar/serie.mjs completo <capítulo> <aprovado|desmarcar>             (vídeo longo: a pessoa assistiu ao vídeo completo e aprovou: ele pode ganhar data)
 //   node video-flovatar/serie.mjs tempos [vN]                                          (o tempo de cada etapa: a mediana dos fechados na rodada, cada vídeo e quem está em produção; com vN, o caminho dele)
 //   node video-flovatar/serie.mjs postados                                            (a lista, os removidos e os próximos horários livres)
 //   node video-flovatar/serie.mjs faltam                                              (quantos faltam programar no YouTube e quais já estão prontos)
@@ -784,6 +823,12 @@ if (naLinha && process.argv[2] === 'audio') {
   try {
     const [v, oque] = process.argv.slice(3); if (!v || !['aprovado', 'desmarcar'].includes(oque)) throw new Error('uso: serie.mjs audio vN <aprovado|desmarcar>');
     const r = marcarAudio(MOTOR_AQUI, v, oque === 'aprovado'); console.log(`${r.video}: áudio ${r.aprovado ? 'aprovado, pode virar vídeo' : 'sem aprovação'}`);
+  } catch (e) { console.error(e.message); process.exit(2); }
+}
+if (naLinha && process.argv[2] === 'completo') {
+  try {
+    const [id, oque] = process.argv.slice(3); if (!id || !['aprovado', 'desmarcar'].includes(oque)) throw new Error('uso: serie.mjs completo <capítulo> <aprovado|desmarcar>   (capítulo: livro-CC, como mosias-01)');
+    const r = marcarCompleto(MOTOR_AQUI, casa(serieDaqui()), id, oque === 'aprovado'); console.log(`${r.capitulo}: vídeo completo ${r.aprovado ? 'aprovado, pode ganhar data no YouTube' : 'sem aprovação'}`);
   } catch (e) { console.error(e.message); process.exit(2); }
 }
 if (naLinha && process.argv[2] === 'pasta') console.log(casa(serieDaqui()));   // a pasta da série vista deste motor (o andamento.sh pergunta aqui)

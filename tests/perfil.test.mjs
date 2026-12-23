@@ -7,7 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { PERFIL_BASE, juntarPerfil, lerPerfil, preencher, valoresDoPedido, acaoDe } from '../video-flovatar/perfil.mjs';
-import { lerSerie, lerConteudo, conferirBlocos, lerBlocos, aprovarBlocos, marcarPostado, lerPostados, pastaDoVideo, pastaDoCompleto, parteDe, exportar } from '../video-flovatar/serie.mjs';
+import { lerSerie, lerConteudo, conferirBlocos, lerBlocos, aprovarBlocos, marcarCompleto, aprovarCompleto, marcarPostado, lerPostados, pastaDoVideo, pastaDoCompleto, parteDe, exportar } from '../video-flovatar/serie.mjs';
 import { tmp, copiarLeitor } from './ajuda.mjs';
 
 /** Um perfil de vídeos longos, enxuto: o de verdade mora no repositório do módulo dos longos. */
@@ -153,9 +153,21 @@ test('série dos vídeos longos: versículos → texto → áudio → vídeo por
     s = le(); assert.deepEqual(s.conteudo.video, { pronto: 3 }); assert.equal(cap(s).etapas.juntar, 'juntar'); assert.equal(cap(s).etapas.publicar, 'espera'); assert.deepEqual(s.conteudo.juntar, { juntar: 1, espera: 1 });
     // 6. juntado: pronto, e o vídeo completo espera a data. Uma parte refeita depois deixa o completo antigo
     const completo = path.join(pastaDoCompleto(d, 'mosias-01'), 'mosias-01.mp4'); escreve(completo, 'mp4');
-    s = le(); assert.equal(cap(s).etapas.juntar, 'pronto'); assert.equal(cap(s).etapas.publicar, 'agendar'); assert.deepEqual(s.resumo.youtube.aProgramar, ['mosias-01']);
+    // juntado não é pronto: o vídeo completo espera a pessoa assistir e aprovar, e só aprovado ele pode ganhar data
+    escreve(path.join(path.dirname(completo), 'mosias-01.json'), JSON.stringify({ capitulo: 'mosias-01', feito: '2027-01-10T15:00:00.000Z', duracao: 312.44, partes: [] }));
+    escreve(path.join(path.dirname(completo), 'mosias-01-tempos.txt'), '0:00 Mosias 1 · O rei ensina\n1:42 A segunda parte\nlinha que não é tempo /Users/alguem\n3:30 A terceira parte\n');
+    s = le(); assert.equal(cap(s).etapas.juntar, 'aprovar'); assert.equal(cap(s).etapas.publicar, 'espera'); assert.deepEqual(s.resumo.youtube.aProgramar, []); assert.deepEqual(s.conteudo.juntar, { aprovar: 1, espera: 1 });
+    assert.deepEqual(s.rodada.pendencias, ['1 capítulo sem a divisão aprovada', '1 sem juntar', '1 vídeo completo para você assistir e aprovar', '2 sem data no YouTube']);
+    assert.deepEqual(cap(s).final, { abertura: null, segundos: {}, completo: { segundos: 312.4, feito: '2027-01-10T15:00:00.000Z', tempos: ['0:00 Mosias 1 · O rei ensina', '1:42 A segunda parte', '3:30 A terceira parte'] } });
+    assert.throws(() => marcarCompleto(motor, d, 'mosias-02'), /não achei o vídeo completo de mosias-02.*junte as partes antes/); assert.throws(() => marcarCompleto(motor, d, 'v001'), /diga o capítulo/);
+    assert.deepEqual(marcarCompleto(motor, d, 'mosias-01', true, agora), { capitulo: 'mosias-01', aprovado: true });
+    s = le(); assert.equal(cap(s).etapas.juntar, 'pronto'); assert.equal(cap(s).etapas.publicar, 'agendar'); assert.deepEqual(s.resumo.youtube.aProgramar, ['mosias-01']); assert.equal(cap(s).final.completo.aprovado, agora.toISOString());
+    marcarCompleto(motor, d, 'mosias-01', false); assert.equal(cap(le()).etapas.juntar, 'aprovar'); marcarCompleto(motor, d, 'mosias-01', true, agora);
+    assert.throws(() => aprovarCompleto(path.join(d, 'nao-existe'), 'mosias-01'), /só vê a cópia do andamento/);
+    // uma parte refeita depois deixa o completo antigo; juntado de novo, é outro arquivo: volta a pedir a aprovação
     const depois = new Date(Date.now() + 60000); fs.utimesSync(path.join(pastaDoVideo(d, BLOCOS.blocos[1].slug), `${BLOCOS.blocos[1].slug}.mp4`), depois, depois);
-    assert.equal(cap(le()).etapas.juntar, 'antigo'); const mais = new Date(Date.now() + 120000); fs.utimesSync(completo, mais, mais); assert.equal(cap(le()).etapas.juntar, 'pronto');
+    assert.equal(cap(le()).etapas.juntar, 'antigo'); const mais = new Date(Date.now() + 120000); fs.utimesSync(completo, mais, mais); assert.equal(cap(le()).etapas.juntar, 'aprovar');
+    marcarCompleto(motor, d, 'mosias-01', true, agora); assert.equal(cap(le()).etapas.juntar, 'pronto');
     // 7. a data no YouTube é do capítulo (o vídeo completo), não de cada parte
     marcarPostado(motor, 'mosias-01', '2027-01-20 18:00', 'programado', agora); assert.deepEqual([...lerPostados(motor).keys()], ['mosias-01']);
     s = le(); assert.equal(cap(s).etapas.publicar, 'programado'); assert.equal(s.resumo.youtube.por, 'capitulo'); assert.equal(s.resumo.youtube.de, 2); assert.equal(s.resumo.youtube.total, 1); assert.equal(s.resumo.youtube.faltam, 1); assert.equal(s.resumo.youtube.proximo.video, 'mosias-01');

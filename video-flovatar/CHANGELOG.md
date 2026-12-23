@@ -3,6 +3,17 @@
 Uma seção por versão, a mais nova em cima, em linguagem de quem usa. A versão de cima é a `versao` do módulo no
 `modulos.json` (o `ferramentas/checar.sh` confere).
 
+## 0.26.0
+
+- **Finalização do vídeo longo.** Debaixo da tabela, cada capítulo ganhou o bloco da finalização: a ordem em que os
+  pedaços entram no vídeo completo (recapitulação, abertura e partes), o que falta em cada um, a duração prevista e o
+  botão Juntar quando todas as partes estão prontas. Depois de juntado, o bloco mostra a duração do vídeo, a lista de
+  tempos para a descrição do YouTube e o botão que abre a pasta.
+- **O vídeo completo espera você assistir.** Juntado não é mais "pronto": o capítulo fica em "espera você assistir e
+  aprovar" até o clique em **Aprovado** (na página, ou `node video-flovatar/serie.mjs completo <capítulo> aprovado`).
+  Só o vídeo aprovado pode ganhar data no YouTube. Se as partes forem juntadas de novo, a aprovação é pedida outra vez.
+- Os botões do juntar saíram da linha do capítulo, que agora mostra só a situação; eles ficam no bloco da finalização.
+
 ## 0.25.0
 
 - **Botão "Aprovado" no áudio.** Na tabela, o mp3 que espera você ouvir ganhou o botão **Aprovado**, debaixo de

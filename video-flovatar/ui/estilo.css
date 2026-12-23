@@ -78,6 +78,14 @@ code.chip { background: color-mix(in srgb, var(--leve) 55%, var(--cartao)); bord
 button.trocar { display: block; background: none; color: var(--sutil); padding: 0; margin: 2px 0 0 17px; font-size: 12.5px; font-weight: 400; text-decoration: underline; }
 /* o "Aprovado" do áudio fica debaixo do "espera você ouvir e aprovar", alinhado com o texto (depois do quadradinho) */
 button.aprovar { display: block; background: color-mix(in srgb, var(--ok) 14%, var(--cartao)); color: var(--ok); border-radius: 8px; padding: 5px 14px; margin: 6px 0 0 17px; font-size: 14px; min-height: 32px; }
+/* a finalização do capítulo (vídeo longo): a ordem do vídeo completo, o que falta, a duração e os botões */
+.final { margin: 14px 0 6px; padding: 14px 16px; border: 1px solid var(--linha); border-radius: 12px; background: var(--cartao); } .final.vez { border-color: var(--ouro); }
+.final-topo { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; font-size: 15.5px; } .final p { margin: 8px 0; }
+.final-ordem { margin: 6px 0 10px; padding: 0; list-style: none; counter-reset: pedaco; } .final-ordem li { counter-increment: pedaco; display: grid; grid-template-columns: 22px minmax(0, 1fr) minmax(0, auto) 52px; gap: 4px 12px; align-items: baseline; padding: 6px 0; border-top: 1px solid var(--linha); }
+.final-ordem li::before { content: counter(pedaco); color: var(--sutil); font-variant-numeric: tabular-nums; } .final-dur { text-align: right; color: var(--sutil); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.final-botoes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 10px 0 2px; } .final-botoes button { margin: 0; } button.aprovar-video { background: color-mix(in srgb, var(--ok) 14%, var(--cartao)); color: var(--ok); }
+.final-tempos { margin: 8px 0 0; padding: 10px 12px; border-radius: 8px; background: var(--campo); font-size: 13px; white-space: pre-wrap; user-select: all; }
+@media (max-width: 600px) { .final-ordem li { grid-template-columns: 22px minmax(0, 1fr) 52px; } .final-ordem li .sit { grid-column: 2 / -1; grid-row: 2; } }
 .hist-rot { display: none; }
 /* no celular cada história vira um bloco: o nome em cima e as quatro etapas em duas colunas, cada uma com o seu rótulo */
 @media (max-width: 600px) { .historias { display: block; } .historias tr { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; padding: 12px 0; border-bottom: 1px solid var(--linha); } .historias tr:first-child { display: none; }
