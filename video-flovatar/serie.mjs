@@ -737,6 +737,26 @@ export function urlDaCopia(repoUrl) {
   const m = /github\.com[/:]([\w.-]+)\/([\w.-]+?)(?:\.git)?\/?$/.exec(String(repoUrl || ''));
   return m ? `https://raw.githubusercontent.com/${m[1]}/${m[2]}/main/serie/andamento.json` : null;
 }
+/**
+ * A cópia pelo commit. O endereço cru do ramo (…/main/…) é guardado pelo caminho por até 5 minutos: a página via a
+ * aprovação minutos depois de a conversa publicar. O endereço com o commit no lugar do ramo nunca muda, então não
+ * tem cópia velha; e a lista de ramos do repositório (`refs`) é sempre a de agora. Devolve null se a URL não é a
+ * crua do GitHub (ramo de nome simples): aí a leitura é a de antes.
+ */
+export function copiaNoGit(url) {
+  const m = /^https:\/\/raw\.githubusercontent\.com\/([\w.-]+)\/([\w.-]+)\/([\w.-]+)\/([\w./-]+)$/.exec(String(url || ''));
+  if (!m || /^[0-9a-f]{40}$/.test(m[3])) return null;
+  return { ramo: m[3], refs: `https://github.com/${m[1]}/${m[2]}.git/info/refs?service=git-upload-pack`,
+    noCommit: sha => `https://raw.githubusercontent.com/${m[1]}/${m[2]}/${sha}/${m[4]}` };
+}
+/** O commit do ramo no anúncio de referências do git (a resposta de `refs`); null se o ramo não está lá. */
+export function shaDoRamo(anuncio, ramo) {
+  for (const l of String(anuncio || '').split('\n')) {
+    const m = /([0-9a-f]{40}) ([^\0\s]+)(?:\0.*)?$/.exec(l);
+    if (m && m[2] === `refs/heads/${ramo}`) return m[1];
+  }
+  return null;
+}
 
 // pelo terminal:
 //   node video-flovatar/serie.mjs exportar <pasta-da-série> <saída.json>

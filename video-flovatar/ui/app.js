@@ -433,4 +433,5 @@ function decorrido() {
   e.textContent = `${d} ${d === 1 ? 'dia' : 'dias'}, ${String(h).padStart(2, '0')}h${String(m).padStart(2, '0')}min${String(s).padStart(2, '0')}s desde o início (${new Date(serieInicio).toLocaleDateString('pt-BR')})`;
 }
 let serieInicio = null;
-atualizarSerie(); setInterval(atualizarSerie, 30000); setInterval(() => { if (haPedidas()) atualizarSerie(true); }, 10000);   // com aprovação pedida, a cópia é conferida mais vezes setInterval(decorrido, 1000);
+atualizarSerie(); setInterval(atualizarSerie, 30000); setInterval(decorrido, 1000);
+setInterval(() => { if (haPedidas()) atualizarSerie(true); }, 5000);   // com aprovação pedida, a cópia é conferida mais vezes

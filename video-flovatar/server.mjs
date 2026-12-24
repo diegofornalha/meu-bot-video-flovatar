@@ -10,7 +10,7 @@ import { criarEstudio, Cortado } from './estudio/estudio.mjs';
 import { argsDoAgente } from './estudio/prompts.mjs';
 import { catalogoCaminho } from './tools/comum.mjs';
 import { lista } from './tools/montar.mjs';
-import { lerSerie, apagarRodada, gerarTexto, aprovarAudio, audioParaOuvir, aprovarCompleto, PASTAS, novaRodada, urlDaCopia } from './serie.mjs';
+import { lerSerie, apagarRodada, gerarTexto, aprovarAudio, audioParaOuvir, aprovarCompleto, PASTAS, novaRodada, urlDaCopia, copiaNoGit, shaDoRamo } from './serie.mjs';
 import { lerPerfil } from './perfil.mjs';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url)), UI = path.join(AQUI, 'ui');
@@ -123,8 +123,10 @@ const estado = () => ({ versao: VERSAO, dados: DADOS, entregas: E.ENTREGAS, cata
 
 // o andamento da série: da pasta SERIE_DIR, se existe nesta máquina; senão, da cópia publicada no repositório
 // (serie/andamento.json, opção SERIE_URL ou a URL tirada do origem.json do módulo). Relido no máximo a cada 10 s (cópia: 30 s).
-// `agora` (o botão "Atualizar" da página) busca a cópia na hora, com um endereço novo para não cair na cópia guardada pelo caminho; no máximo 1 vez a cada 5 s.
-let serieCache = { em: 0, chave: null, valor: null };
+// `agora` (o botão "Atualizar" da página, e a página que espera uma aprovação) confere a cópia na hora; no máximo 1 vez a cada 3 s.
+// A cópia do GitHub é lida pelo commit do ramo (copiaNoGit): o endereço do ramo fica guardado pelo caminho por minutos.
+// Commit igual ao da última leitura = nada mudou, a cópia guardada serve. Sem a lista de ramos, lê pelo endereço do ramo.
+let serieCache = { em: 0, chave: null, valor: null, sha: null };
 // o origem.json é do módulo instalado (MODULO_DIR). O módulo dos vídeos longos roda este servidor de fora da pasta dele: por isso a pasta vem do ambiente
 const origemRepo = () => { try { return JSON.parse(fs.readFileSync(path.join(process.env.MODULO_DIR || path.join(AQUI, '..'), 'origem.json'), 'utf8')).url; } catch { return null; } };
 // O perfil (perfil.mjs) diz de que série esta página cuida: a dos vídeos curtos (a base) ou a de outro módulo (o perfil.json dele).
@@ -135,12 +137,30 @@ async function serie(agora = false) {
   const dir = pastaDaSerie(), url = String(opcao('SERIE_URL', '') || urlDaCopia(origemRepo()) || ''), chave = `${dir}|${url}`;
   const local = lerSerie(dir);
   if (local.ok || !url) return local.ok ? local : { ...local, erro: `${local.erro}, e não sei a URL da cópia (opção SERIE_URL)` };
-  if (serieCache.valor && serieCache.chave === chave && Date.now() - serieCache.em < (agora ? 5000 : 30000)) return serieCache.valor;
-  try {
-    const r = await fetch(`${url}${url.includes('?') ? '&' : '?'}t=${agora ? Date.now() : Math.floor(Date.now() / 30000)}`, { signal: AbortSignal.timeout(8000), headers: { 'cache-control': 'no-cache' } });
+  if (serieCache.valor && serieCache.chave === chave && Date.now() - serieCache.em < (agora ? 3000 : 30000)) return serieCache.valor;
+  const git = copiaNoGit(url); let sha = null;
+  if (git) try { const r = await fetch(git.refs, { signal: AbortSignal.timeout(6000), headers: { 'cache-control': 'no-cache' } }); if (r.ok) sha = shaDoRamo(await r.text(), git.ramo); } catch { /* sem a lista de ramos: lê pelo endereço do ramo */ }
+  if (sha && serieCache.valor && serieCache.chave === chave && serieCache.sha === sha) { serieCache.em = Date.now(); return serieCache.valor; }
+  const ler = async alvo => {
+    const r = await fetch(alvo, { signal: AbortSignal.timeout(8000), headers: { 'cache-control': 'no-cache' } });
     if (!r.ok) throw new Error(`a cópia respondeu ${r.status}`);
     const j = await r.json(); if (!j || !Array.isArray(j.itens) || !j.resumo) throw new Error('a cópia não tem o formato esperado');
-    serieCache = { em: Date.now(), chave, valor: { ...j, ok: true, fonte: 'copia', url } };
+    return j;
+  };
+  const peloRamo = () => ler(`${url}${url.includes('?') ? '&' : '?'}t=${agora ? Date.now() : Math.floor(Date.now() / 30000)}`);
+  try {
+    // o commit acabou de chegar e o arquivo dele ainda não responde: fica a cópia que já está aqui (a do ramo pode ser mais velha
+    // que ela, e a linha voltaria atrás); sem nenhuma, vale o endereço do ramo. A próxima leitura tenta o commit de novo.
+    let j, lido = sha;
+    try { j = await (sha ? ler(git.noCommit(sha)) : peloRamo()); } catch (e) {
+      if (!sha) throw e;
+      if (serieCache.valor && serieCache.chave === chave) { serieCache.em = Date.now(); return serieCache.valor; }
+      lido = null; j = await peloRamo();
+    }
+    // lida pelo ramo, a cópia pode ser mais velha que a que já está aqui (lida por um commit): a página não volta atrás
+    const tenho = serieCache.chave === chave ? serieCache.valor : null;
+    if (!lido && tenho && String(tenho.geradoEm || '') > String(j.geradoEm || '')) { serieCache.em = Date.now(); return tenho; }
+    serieCache = { em: Date.now(), chave, sha: lido, valor: { ...j, ok: true, fonte: 'copia', url } };
   } catch (e) { return { ok: false, dir: local.dir, erro: `${local.erro}, e não consegui ler a cópia em ${url} (${e.message})` }; }
   return serieCache.valor;
 }
