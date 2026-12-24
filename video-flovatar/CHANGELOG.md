@@ -3,6 +3,14 @@
 Uma seção por versão, a mais nova em cima, em linguagem de quem usa. A versão de cima é a `versao` do módulo no
 `modulos.json` (o `ferramentas/checar.sh` confere).
 
+## 0.29.0
+
+- **O Aprovado responde na hora.** Na página que só vê a cópia do andamento (o app), o Aprovado leva o pedido ao chat
+  e quem marca é a conversa: a linha continuava com os botões por um ou dois minutos, como se nada tivesse acontecido.
+  Agora ela troca na hora para "aprovação pedida no chat", com um "pedir de novo" ao lado, e fica verde sozinha quando
+  a cópia confirma (a página confere a cada 10 s enquanto espera). Vale para o mp3 e para o vídeo completo, e também
+  quando o Aprovado é o da caixa de áudio do app (o app avisa a página do clique).
+
 ## 0.28.0
 
 - **Ouvir abre uma caixa.** O botão Ouvir do mp3 que espera você abre uma caixa por cima da página, com o tocador, o
