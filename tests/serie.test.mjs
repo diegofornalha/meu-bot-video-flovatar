@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { copiarLeitor } from './ajuda.mjs';
-import { vDe, pastaDoVideo, pastaDe, lerRodada, lerRodadasFechadas, novaRodada, linhaDoQueFalta, lerSerie, prontosDoGit, andamentos, exportar, limpar, urlDaCopia, historicoDoGit, ritmo, marcarPostado, lerPostados, horariosLivres, dataPostagem, marcarEtapa, lerEtapas, etapaDosArquivos, ETAPAS, lerHistorico, passagens, resumoTempos, duracoesDasNarracoes, duracaoTxt, relatorioDosTempos } from '../video-flovatar/serie.mjs';
+import { vDe, pastaDoVideo, pastaDe, lerRodada, lerRodadasFechadas, novaRodada, linhaDoQueFalta, lerSerie, prontosDoGit, andamentos, exportar, limpar, urlDaCopia, copiaNoGit, shaDoRamo, historicoDoGit, ritmo, marcarPostado, lerPostados, horariosLivres, dataPostagem, marcarEtapa, lerEtapas, etapaDosArquivos, ETAPAS, lerHistorico, passagens, resumoTempos, duracoesDasNarracoes, duracaoTxt, relatorioDosTempos } from '../video-flovatar/serie.mjs';
 
 /** A medida do tempo por etapa de uma série sem nenhuma etapa registrada. */
 const SEM_TEMPOS = { videos: 0, ms: { mediana: null, media: null, soma: 0 }, revisoes: null, porMinuto: null, etapas: {}, lista: [] };
@@ -69,6 +69,28 @@ test('urlDaCopia: do endereço do repositório à URL crua do serie/andamento.js
   assert.equal(urlDaCopia('https://github.com/dono/repo.git'), 'https://raw.githubusercontent.com/dono/repo/main/serie/andamento.json');
   assert.equal(urlDaCopia('git@github.com:dono/repo'), 'https://raw.githubusercontent.com/dono/repo/main/serie/andamento.json');
   assert.equal(urlDaCopia('https://exemplo.com/x'), null); assert.equal(urlDaCopia(null), null);
+});
+test('copiaNoGit: a cópia crua do GitHub é lida pelo commit do ramo, que não tem cópia velha no caminho', () => {
+  const g = copiaNoGit('https://raw.githubusercontent.com/dono/repo/main/serie/andamento.json');
+  assert.equal(g.ramo, 'main');
+  assert.equal(g.refs, 'https://github.com/dono/repo.git/info/refs?service=git-upload-pack');
+  const sha = 'a'.repeat(40);
+  assert.equal(g.noCommit(sha), `https://raw.githubusercontent.com/dono/repo/${sha}/serie/andamento.json`);
+  // outra origem (o servidor de teste, a opção SERIE_URL de outro lugar) ou uma URL já presa a um commit: lê como antes
+  assert.equal(copiaNoGit('http://127.0.0.1:8897/andamento.json'), null);
+  assert.equal(copiaNoGit(`https://raw.githubusercontent.com/dono/repo/${sha}/serie/andamento.json`), null);
+  assert.equal(copiaNoGit('https://raw.githubusercontent.com/dono/repo/main/serie/andamento.json?t=1'), null);
+  assert.equal(copiaNoGit(''), null); assert.equal(copiaNoGit(null), null);
+});
+test('shaDoRamo: acha o commit do ramo no anúncio de referências do git', () => {
+  const a = 'a'.repeat(40), b = 'b'.repeat(40), c = 'c'.repeat(40);
+  const anuncio = `001e# service=git-upload-pack\n0000015a${a} HEAD\0multi_ack thin-pack symref=HEAD:refs/heads/main agent=git/x\n0040${c} refs/heads/main-antigo\n003d${b} refs/heads/main\n003e${c} refs/tags/v1\n0000`;
+  assert.equal(shaDoRamo(anuncio, 'main'), b);
+  assert.equal(shaDoRamo(anuncio, 'main-antigo'), c);
+  assert.equal(shaDoRamo(anuncio, 'outro'), null);
+  // o ramo é a primeira referência (repositório sem HEAD no anúncio): a linha traz as capacidades depois do nome
+  assert.equal(shaDoRamo(`0000009f${a} refs/heads/main\0multi_ack\n0000`, 'main'), a);
+  assert.equal(shaDoRamo('', 'main'), null); assert.equal(shaDoRamo(null, 'main'), null);
 });
 
 test('ritmo: sem pronto na semana não há previsão', () => {

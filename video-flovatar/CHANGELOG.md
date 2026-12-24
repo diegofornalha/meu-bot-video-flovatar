@@ -3,6 +3,17 @@
 Uma seção por versão, a mais nova em cima, em linguagem de quem usa. A versão de cima é a `versao` do módulo no
 `modulos.json` (o `ferramentas/checar.sh` confere).
 
+## 0.29.1
+
+- **A aprovação aparece segundos depois de a conversa concluir.** Na página que só vê a cópia do andamento (o app), a
+  linha ficava em "aprovação pedida no chat" por até cinco minutos depois de o pedido ser concluído: o GitHub guarda
+  o arquivo pelo caminho, e a página recebia a cópia velha. Agora a página pergunta ao repositório qual é o commit
+  de agora e lê a cópia daquele commit, que nunca é velha: a linha fica verde em uns cinco segundos (a página confere
+  a cada 5 s enquanto espera, antes eram 10). Se o repositório não responder, vale a leitura de antes, e a página
+  nunca volta a mostrar uma cópia mais velha que a que já tem.
+- **O contador "desde o início" voltou a andar** de segundo em segundo: tinha parado na 0.29.0 e só mudava quando a
+  página buscava os dados.
+
 ## 0.29.0
 
 - **O Aprovado responde na hora.** Na página que só vê a cópia do andamento (o app), o Aprovado leva o pedido ao chat
