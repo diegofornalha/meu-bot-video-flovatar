@@ -78,6 +78,8 @@ code.chip { background: color-mix(in srgb, var(--leve) 55%, var(--cartao)); bord
 button.trocar { display: block; background: none; color: var(--sutil); padding: 0; margin: 2px 0 0 17px; font-size: 12.5px; font-weight: 400; text-decoration: underline; }
 /* o mp3 que espera a pessoa: dois botões lado a lado, o Ouvir (abre a caixa com o tocador) e o Aprovado */
 .ouvir-aprovar { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+/* depois do Aprovado na cópia: o pedido foi ao chat, e a linha diz isso até a conversa marcar */
+.ouvir-aprovar.pedida { align-items: baseline; } .ouvir-aprovar button.trocar, .final-botoes button.trocar { display: inline; margin: 0; }
 button.aprovar, button.ouvir { border-radius: 8px; padding: 5px 14px; margin: 0; font-size: 14px; min-height: 32px; }
 button.aprovar { background: color-mix(in srgb, var(--ok) 14%, var(--cartao)); color: var(--ok); }
 button.ouvir { background: color-mix(in srgb, var(--ouro) 16%, var(--cartao)); color: var(--tinta); }

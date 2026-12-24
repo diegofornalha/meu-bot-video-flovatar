@@ -163,6 +163,22 @@ const pedir = (frase, dica, dobra, pedido) => { const naCopia = serieVista?.font
   if (naCopia) window.open(`/__meu-bot/acao?acao=chat&texto=${encodeURIComponent(pedido)}`);
   const d = el('details', {}, el('summary', {}, naCopia ? dobra : 'O pedido para o chat'), el('p', { class: 'sutil' }, naCopia ? 'O pedido já foi para a caixa do chat: é só enviar. Se a caixa ficou vazia, copie daqui:' : 'Copie e envie numa conversa do Claude neste computador:'), el('code', {}, pedido)); d.open = !naCopia;
   avisar(textoRecado, el('b', {}, frase), dica ? ` ${dica}` : null, d); };
+// A aprovação pedida pelo chat (só na cópia). Ali o "Aprovado" leva o pedido ao chat e quem marca é a conversa, no computador da
+// série: a cópia do andamento só muda um ou dois minutos depois. Para a tela responder na hora, a linha guarda que o pedido foi feito
+// e mostra "aprovação pedida no chat" no lugar dos botões, até a cópia confirmar (ou por 20 min: aí os botões voltam). Fica neste navegador.
+const PEDIDA_MS = 20 * 60000, CHAVE_PEDIDAS = 'flovatar:aprovacoes-pedidas';
+const pedidasLer = () => { try { const o = JSON.parse(localStorage.getItem(CHAVE_PEDIDAS) || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch { return {}; } };
+const pedidasGravar = o => { try { localStorage.setItem(CHAVE_PEDIDAS, JSON.stringify(o)); } catch { /* sem armazenamento: a linha só não lembra */ } };
+const chaveDaPedida = (k, id) => `${serieVista?.perfil?.id || ''}:${k}:${id}`;
+const pedida = (k, id) => { const q = pedidasLer()[chaveDaPedida(k, id)]; return serieVista?.fonte === 'copia' && typeof q === 'number' && Date.now() - q < PEDIDA_MS; };
+const marcarPedida = (k, id, sim = true) => { const o = pedidasLer(), c = chaveDaPedida(k, id); if (sim) o[c] = Date.now(); else delete o[c]; pedidasGravar(o); serieAssin = ''; atualizarSerie(true); };
+// o que a cópia já confirmou (ou o que venceu) sai da lista: uma narração refeita volta a oferecer os botões
+const limparPedidas = c => { const o = pedidasLer(), antes = Object.keys(o).length, vale = new Set([...(c.historias || []).filter(h => h.etapas.audio === 'aprovar').map(h => chaveDaPedida('audio', h.video)), ...(c.capitulos || []).filter(x => x.etapas?.juntar === 'aprovar').map(x => chaveDaPedida('juntar', x.id))]);
+  for (const [k, q] of Object.entries(o)) if (!(typeof q === 'number' && Date.now() - q < PEDIDA_MS) || (k.startsWith(`${serieVista?.perfil?.id || ''}:`) && !vale.has(k))) delete o[k];
+  if (Object.keys(o).length !== antes) pedidasGravar(o); };
+const haPedidas = () => Object.values(pedidasLer()).some(q => typeof q === 'number' && Date.now() - q < PEDIDA_MS);
+// o app avisa quando a pessoa clica em Aprovado na caixa de áudio dele (é a única resposta que a página recebe do app)
+window.addEventListener('meu-bot:resposta', ev => { const d = ev.detail; if (d && d.acao === 'audio' && d.resultado === 'aprovado' && /^v\d{1,4}$/.test(String(d.ref))) marcarPedida('audio', d.ref); });
 // Um botão de etapa: os textos (o rótulo, a frase, o pedido para o chat) são do perfil da série (perfil.json do motor, ou o do
 // módulo dos vídeos longos); aqui só se preenchem com a linha da tabela. Quase todo botão só leva o pedido ao chat: quem cria o
 // tema, narra, junta ou agenda é uma conversa. As exceções são do computador da série: ali o próprio Estúdio põe o texto na pasta e marca o áudio que a pessoa aprovou.
@@ -191,7 +207,12 @@ const executar = (etapa, nomeDaAcao, extra) => async ev => {
     return;
   }
   pedir(t(a.frase), a.dica ? t(a.dica) : null, t(a.dobra || 'Ver o pedido que foi para o chat'), t(a.pedido));
+  // na cópia, a aprovação só vale quando a conversa marcar: a linha mostra já que o pedido foi feito
+  if (s.fonte === 'copia' && nomeDaAcao === 'aprovar' && (etapa.k === 'audio' || etapa.k === 'juntar')) marcarPedida(etapa.k, etapa.k === 'audio' ? extra.video : extra.id);
 };
+// no lugar do botão Aprovado, depois do clique (na cópia): o pedido foi ao chat; "pedir de novo" leva o mesmo pedido outra vez
+const aprovacaoPedida = (etapa, extra, oQue) => [el('span', { class: 'sit sit-andamento', title: `O pedido de aprovar ${oQue} foi para a caixa do chat. A linha fica verde quando a conversa marcar.` }, 'aprovação pedida no chat'),
+  el('button', { class: 'trocar', title: 'Põe o pedido de aprovar na caixa do chat outra vez', on: { click: executar(etapa, 'aprovar', extra) } }, 'pedir de novo')];
 const botaoDaAcao = (etapa, nomeDaAcao, extra, classe = 'gerar') => { const a = acaoDe(etapa, nomeDaAcao); return a ? el('button', { class: classe, title: preencher(a.title, valoresDe(extra)), on: { click: executar(etapa, nomeDaAcao, extra) } }, a.botao) : null; };
 // "Ouvir" a narração que espera a pessoa: uma caixa por cima da página, com o tocador, o "Aprovado" e o "Fechar". Quem fecha sem
 // aprovar ainda tem o "Aprovado" da linha. No computador da série a caixa é desta página (o mp3 vem de /api/audio/ouvir). Na cópia a
@@ -204,7 +225,7 @@ const ouvir = (etapa, h, valores) => () => { const s = serieVista; if (!s?.ok) r
     const abrirPasta = () => window.open(`/__meu-bot/acao?acao=pasta&caminho=${encodeURIComponent(pasta)}`), naPasta = el('button', { class: 'leve', title: 'Abre a pasta dos áudios no Finder', on: { click: abrirPasta } }, 'Abrir a pasta dos áudios');
     // cópia publicada por um motor antigo não diz o nome do mp3: aí só dá para abrir a pasta
     if (!h.mp3) { abrirPasta(); avisar(textoRecado, el('b', {}, `A pasta dos áudios abriu no Finder: ouça o mp3 do ${h.video}.`), ' Depois volte aqui e clique em Aprovado.', el('p', { class: 'sutil' }, 'Se ela não abriu, a pasta é ', el('code', { class: 'chip' }, pasta), '.')); return; }
-    window.open(`/__meu-bot/acao?acao=audio&caminho=${encodeURIComponent(`${pasta}/${h.mp3}`)}&titulo=${encodeURIComponent(titulo)}&texto=${encodeURIComponent(a ? preencher(a.pedido, valoresDe(valores)) : '')}`);
+    window.open(`/__meu-bot/acao?acao=audio&caminho=${encodeURIComponent(`${pasta}/${h.mp3}`)}&ref=${encodeURIComponent(h.video)}&titulo=${encodeURIComponent(titulo)}&texto=${encodeURIComponent(a ? preencher(a.pedido, valoresDe(valores)) : '')}`);
     avisar(textoRecado, el('b', {}, `O áudio do ${h.video} abriu numa caixa do app.`), ' Ouça e clique em Aprovado ali mesmo. Se fechar sem aprovar, o Aprovado desta página continua valendo.',
       el('p', { class: 'sutil ouvir-senao' }, 'A caixa não abriu? Este app ainda não toca áudio: atualize-o, ou ouça pela pasta (o arquivo é ', el('code', { class: 'chip' }, h.mp3), '). ', naPasta)); return; }
   fecharOuvir();
@@ -248,7 +269,7 @@ const CONTA = {
   juntar: c => [soma(c, 'pronto'), [['vez', qtd(soma(c, 'juntar', 'antigo'), 'capítulo com as partes prontas para juntar', 'capítulos com as partes prontas para juntar')], ['vez', qtd(c.aprovar, 'vídeo completo para você assistir e aprovar', 'vídeos completos para você assistir e aprovar')]]],
   publicar: c => [soma(c, 'publicado', 'programado'), [['vez', qtd(c.agendar, 'vídeo completo para agendar', 'vídeos completos para agendar')]]],
 };
-const etapasDoConteudo = (c, itens, det, P) => {
+const etapasDoConteudo = (c, itens, det, P) => { limparPedidas(c);
   const caps = c.capitulos || [], nomeDoCapitulo = id => tituloDe(id);
   const nome = h => (h.recap ? `Recapitulação${h.titulo ? `: ${h.titulo}` : ''}` : h.parte ? `Parte ${h.parte}${h.titulo ? `: ${h.titulo}` : ''}` : tituloDe(h.slug ?? itens.find(i => i.video === h.video)?.slug ?? ''));
   const dasPartes = P.etapas.filter(e => !DO_CAPITULO.includes(e.k)), doCapitulo = P.etapas.filter(e => DO_CAPITULO.includes(e.k));
@@ -271,7 +292,8 @@ const etapasDoConteudo = (c, itens, det, P) => {
     if (k === 'tema' && st === 'definido') return td(el('span', { class: 'sit sit-definido' }, x.tema || t), botaoDaAcao(e, 'trocar', valores, 'trocar'));
     const data = st === 'programado' ? itemYt?.quando : null;
     return td(t && t !== '—' ? el('span', { class: `sit sit-${st}` }, data ? `${t} · ${quando(data)}` : t) : el('span', { class: 'sit-nada' }, '—')); };
-  const ouvirEAprovar = (e, h, valores) => el('span', { class: 'ouvir-aprovar', title: 'O mp3 espera você ouvir e aprovar' }, botaoOuvir(e, h, valores), botaoDaAcao(e, 'aprovar', valores, 'aprovar'));
+  const ouvirEAprovar = (e, h, valores) => pedida('audio', h.video) ? el('span', { class: 'ouvir-aprovar pedida' }, aprovacaoPedida(e, valores, 'o mp3'))
+    : el('span', { class: 'ouvir-aprovar', title: 'O mp3 espera você ouvir e aprovar' }, botaoOuvir(e, h, valores), botaoDaAcao(e, 'aprovar', valores, 'aprovar'));
   const valoresDaHistoria = h => { const nnn = h.video.slice(1), cap = h.capitulo ? caps.find(x => x.id === h.capitulo) : null;
     return { video: h.video, nnn, n: Number(nnn), nome: nome(h), fonte: h.fonte || '', tema: h.tema || '', id: h.capitulo || '', capitulo: h.capitulo ? nomeDoCapitulo(h.capitulo) : '', parte: h.parte || '', versos: h.versos ? (h.versos[0] === h.versos[1] ? `${h.versos[0]}` : `${h.versos[0]} a ${h.versos[1]}`) : h.recap ? 'nenhum: é a recapitulação' : '', versiculos: cap?.versiculos || '' }; };
   const linhaDaHistoria = h => { const valores = valoresDaHistoria(h);
@@ -307,7 +329,7 @@ const etapasDoConteudo = (c, itens, det, P) => {
     const resumo = f.completo
       ? el('p', {}, el('b', {}, f.completo.segundos ? `Vídeo completo: ${relogio(f.completo.segundos)}` : 'Vídeo completo juntado'), f.completo.feito ? `, juntado em ${quando(f.completo.feito)}.` : '.', f.completo.aprovado ? ` Você aprovou em ${quando(f.completo.aprovado)}.` : st === 'antigo' ? ' Uma parte mudou depois disso: junte de novo.' : ' Assista inteiro (o botão abre a pasta) e clique em Aprovado.')
       : el('p', {}, el('b', {}, previsto ? `Duração prevista: uns ${relogio(previsto)}` : 'Duração prevista: ainda sem narrações'), semDur && previsto ? ` até aqui (${qtd(semDur, 'pedaço ainda sem narração', 'pedaços ainda sem narração')})` : '', `. ${prontas} de ${partes.length} ${partes.length === 1 ? 'parte' : 'partes'} com o vídeo pronto.`);
-    const botoes = [st === 'juntar' ? botaoDaAcao(ej, 'juntar', valores) : null, st === 'antigo' ? botaoDaAcao(ej, 'deNovo', valores) : null, st === 'aprovar' ? botaoDaAcao(ej, 'aprovar', valores, 'gerar aprovar-video') : null, f.completo && ej.pasta ? botaoPasta(ej.pasta, ej.abrir) : null].filter(Boolean);
+    const botoes = [st === 'juntar' ? botaoDaAcao(ej, 'juntar', valores) : null, st === 'antigo' ? botaoDaAcao(ej, 'deNovo', valores) : null, ...(st === 'aprovar' ? (pedida('juntar', x.id) ? aprovacaoPedida(ej, valores, 'o vídeo completo') : [botaoDaAcao(ej, 'aprovar', valores, 'gerar aprovar-video')]) : []), f.completo && ej.pasta ? botaoPasta(ej.pasta, ej.abrir) : null].filter(Boolean);
     return el('section', { class: `final${cor === 'aprovar' ? ' vez' : ''}` },
       el('div', { class: 'final-topo' }, el('b', {}, `${ej.nome} · ${nomeDoCapitulo(x.id)}`), el('span', { class: `sit sit-${cor}` }, txt)),
       el('p', { class: 'sutil' }, 'O vídeo completo, na ordem em que os pedaços entram:'), el('ol', { class: 'final-ordem' }, ordem), resumo,
@@ -411,4 +433,4 @@ function decorrido() {
   e.textContent = `${d} ${d === 1 ? 'dia' : 'dias'}, ${String(h).padStart(2, '0')}h${String(m).padStart(2, '0')}min${String(s).padStart(2, '0')}s desde o início (${new Date(serieInicio).toLocaleDateString('pt-BR')})`;
 }
 let serieInicio = null;
-atualizarSerie(); setInterval(atualizarSerie, 30000); setInterval(decorrido, 1000);
+atualizarSerie(); setInterval(atualizarSerie, 30000); setInterval(() => { if (haPedidas()) atualizarSerie(true); }, 10000);   // com aprovação pedida, a cópia é conferida mais vezes setInterval(decorrido, 1000);
