@@ -134,8 +134,8 @@
    "proximo": null,
    "ate": null,
    "livres": [
-    "2026-12-23T22:00:00.000Z",
-    "2026-12-24T15:00:00.000Z"
+    "2026-12-24T22:00:00.000Z",
+    "2026-12-25T15:00:00.000Z"
    ],
    "faltam": 2,
    "aProgramar": [
@@ -254,6 +254,12 @@
    {
     "video": "v001",
     "tema": "Por que ele deixou a casa e todo o ouro pra trás",
+    "nota": {
+     "origem": "1 Néfi 1",
+     "forma": "\"por que…\" com resposta não óbvia",
+     "gancho": "capítulo 2, versículos 2 a 4 e 15 (o Senhor manda partir num sonho; ele deixa a casa, o ouro e a prata e vai morar numa tenda no deserto)",
+     "fecho": "capítulo 2, versículos 2 a 4 (o Senhor manda partir; ele obedece, deixa o ouro e leva só a família, provisões e tendas)"
+    },
     "fonte": "https://www.churchofjesuschrist.org/study/scriptures/bofm/1-ne/1?lang=por",
     "mp3": "001_lei-sai-de-jerusalem.mp3",
     "etapas": {
@@ -267,6 +273,12 @@
    {
     "video": "v002",
     "tema": "A esfera que guiava conforme a atenção que recebia",
+    "nota": {
+     "origem": "Mosias 1",
+     "forma": "objeto + o que ele causou",
+     "gancho": "versículos 15 e 16 (Benjamim encarrega Mosias do reino e da esfera, que dirigia cada um segundo o cuidado e a atenção que lhe davam)",
+     "fecho": "versículos 16 e 17 (a esfera guiava conforme a atenção; quando foram infiéis, foram impelidos para trás)"
+    },
     "fonte": "https://www.churchofjesuschrist.org/study/scriptures/bofm/mosiah/1?lang=por",
     "etapas": {
      "tema": "definido",
@@ -280,6 +292,12 @@
     "video": "v003",
     "slug": "mosias-02",
     "tema": "O rei que subiu numa torre e disse que não era melhor que ninguém",
+    "nota": {
+     "origem": "Mosias 2",
+     "forma": "contradição em uma linha",
+     "gancho": "versículos 7, 8, 10 e 26 (o rei manda construir a torre e fala dela; diz que não é mais que um homem mortal nem melhor que o povo)",
+     "fecho": "versículos 7 e 26 (da torre, ele diz que não é melhor que eles, porque também é do pó)"
+    },
     "fonte": "https://www.churchofjesuschrist.org/study/scriptures/bofm/mosiah/2?lang=por",
     "etapas": {
      "tema": "definido",
@@ -293,6 +311,12 @@
     "video": "v004",
     "slug": "mosias-03",
     "tema": "Por que um anjo acordou o rei Benjamim",
+    "nota": {
+     "origem": "Mosias 3",
+     "forma": "\"por que…\" com resposta não óbvia",
+     "gancho": "versículos 2, 5 e 8 (um anjo manda o rei despertar; o Senhor ainda descerá; o nome será Jesus Cristo e o da mãe, Maria)",
+     "fecho": "versículos 3 e 4 (o anjo veio anunciar boas novas de grande alegria, para o rei anunciá-las ao povo)"
+    },
     "fonte": "https://www.churchofjesuschrist.org/study/scriptures/bofm/mosiah/3?lang=por",
     "etapas": {
      "tema": "definido",
@@ -306,6 +330,12 @@
     "video": "v005",
     "slug": "mosias-04",
     "tema": "Por que o rei chamou todo mundo de mendigo",
+    "nota": {
+     "origem": "Mosias 4",
+     "forma": "\"por que…\" com resposta não óbvia",
+     "gancho": "versículo 19 (o rei pergunta se não somos todos mendigos)",
+     "fecho": "versículos 19, 21 e 22 (todos dependem de Deus para tudo o que têm; os bens pertencem a Deus)"
+    },
     "fonte": "https://www.churchofjesuschrist.org/study/scriptures/bofm/mosiah/4?lang=por",
     "etapas": {
      "tema": "definido",
@@ -319,6 +349,12 @@
     "video": "v006",
     "slug": "mosias-05",
     "tema": "Por que o povo inteiro ganhou o mesmo nome",
+    "nota": {
+     "origem": "Mosias 5",
+     "forma": "\"por que…\" com resposta não óbvia",
+     "gancho": "versículos 2, 7 e 8 (todos dizem que o coração mudou; naquele dia passam a ser chamados pelo nome de Cristo)",
+     "fecho": "versículos 5, 7 e 8 (por causa do convênio que fizeram, são chamados filhos e filhas de Cristo e tomam o nome dele)"
+    },
     "fonte": "https://www.churchofjesuschrist.org/study/scriptures/bofm/mosiah/5?lang=por",
     "etapas": {
      "tema": "definido",
@@ -332,6 +368,12 @@
     "video": "v007",
     "slug": "mosias-06",
     "tema": "O rei que foi cultivar a terra pra não pesar no povo",
+    "nota": {
+     "origem": "Mosias 6",
+     "forma": "contradição em uma linha",
+     "gancho": "versículos 4 e 7 (Mosias começa a reinar; ele próprio cultiva a terra para não ser uma carga para o povo)",
+     "fecho": "versículo 7 (cultivou a terra para não ser uma carga, agindo em tudo como o pai havia feito)"
+    },
     "fonte": "https://www.churchofjesuschrist.org/study/scriptures/bofm/mosiah/6?lang=por",
     "etapas": {
      "tema": "definido",
@@ -345,6 +387,12 @@
     "video": "v008",
     "slug": "mosias-07",
     "tema": "Presos pelo povo que tinham ido procurar",
+    "nota": {
+     "origem": "Mosias 7",
+     "forma": "contradição em uma linha",
+     "gancho": "versículos 2, 6 e 7 (enviados para saber dos irmãos, Amon e três companheiros são presos e amarrados pela guarda do rei)",
+     "fecho": "versículos 13, 14 e 18 (Amon vem de Zaraenla; Lími se alegra e manda o povo levantar a cabeça)"
+    },
     "fonte": "https://www.churchofjesuschrist.org/study/scriptures/bofm/mosiah/7?lang=por",
     "etapas": {
      "tema": "definido",
@@ -358,6 +406,12 @@
     "video": "v009",
     "slug": "mosias-08",
     "tema": "As 24 placas de ouro que ninguém conseguia ler",
+    "nota": {
+     "origem": "Mosias 8",
+     "forma": "objeto + o que ele causou",
+     "gancho": "versículos 7 a 9 e 11 (os quarenta e três homens, as placas, ninguém capaz de interpretar)",
+     "fecho": "versículos 13 e 14 (o rei de Zaraenla tem os intérpretes)"
+    },
     "fonte": "https://www.churchofjesuschrist.org/study/scriptures/bofm/mosiah/8?lang=por",
     "etapas": {
      "tema": "definido",
@@ -371,6 +425,12 @@
     "video": "v010",
     "slug": "mosias-09",
     "tema": "O espião que não quis atacar",
+    "nota": {
+     "origem": "Mosias 9",
+     "forma": "contradição em uma linha",
+     "gancho": "versículos 1 e 2 (enviado como espião para o exército atacar; passa a querer um tratado com eles)",
+     "fecho": "versículos 14 a 19 (arma o povo quando os lamanitas atacam; ajuda a enterrar os mortos com as próprias mãos)"
+    },
     "fonte": "https://www.churchofjesuschrist.org/study/scriptures/bofm/mosiah/9?lang=por",
     "etapas": {
      "tema": "definido",
@@ -384,6 +444,12 @@
     "video": "v011",
     "slug": "mosias-10",
     "tema": "Por que eles ensinavam os filhos a odiar",
+    "nota": {
+     "origem": "Mosias 10",
+     "forma": "\"por que…\" com resposta não óbvia",
+     "gancho": "versículos 12 e 17 (injustiçados pelos irmãos; ensinaram os filhos a odiar)",
+     "fecho": "versículos 12, 13 e 17 (a tradição dos pais, de que foram injustiçados; ódio eterno)"
+    },
     "fonte": "https://www.churchofjesuschrist.org/study/scriptures/bofm/mosiah/10?lang=por",
     "etapas": {
      "tema": "definido",
@@ -397,6 +463,12 @@
     "video": "v012",
     "slug": "mosias-11",
     "tema": "O imposto de um quinto que bancava o luxo do rei",
+    "nota": {
+     "origem": "Mosias 11",
+     "forma": "objeto + o que ele causou",
+     "gancho": "versículos 3, 9, 12 e 13 (um quinto de tudo; o palácio e as torres, feitos com os impostos)",
+     "fecho": "versículos 6, 27 e 28 (os tributos sustentam o rei; ao ouvir o aviso, ele manda trazer Abinádi)"
+    },
     "fonte": "https://www.churchofjesuschrist.org/study/scriptures/bofm/mosiah/11?lang=por",
     "etapas": {
      "tema": "definido",
@@ -410,6 +482,12 @@
     "video": "v013",
     "slug": "mosias-12",
     "tema": "Foram interrogar o preso… e saíram interrogados",
+    "nota": {
+     "origem": "Mosias 12",
+     "forma": "situação… virada",
+     "gancho": "versículos 17 a 19 (a prisão; o interrogatório para fazê-lo cair em contradição; ele os confunde)",
+     "fecho": "versículos 27 a 29 e 37 (dizem ensinar a lei de Moisés e não a guardam)"
+    },
     "fonte": "https://www.churchofjesuschrist.org/study/scriptures/bofm/mosiah/12?lang=por",
     "etapas": {
      "tema": "definido",
@@ -423,6 +501,12 @@
     "video": "v014",
     "slug": "mosias-13",
     "tema": "Por que ninguém teve coragem de tocar nele",
+    "nota": {
+     "origem": "Mosias 13",
+     "forma": "\"por que…\" com resposta não óbvia",
+     "gancho": "versículos 1, 2 e 5 (o rei manda matar; ninguém se atreve a pôr as mãos)",
+     "fecho": "versículos 3, 5 e 7 (o Espírito do Senhor estava sobre ele; a mensagem ainda não tinha sido entregue)"
+    },
     "fonte": "https://www.churchofjesuschrist.org/study/scriptures/bofm/mosiah/13?lang=por",
     "etapas": {
      "tema": "definido",
@@ -436,6 +520,12 @@
     "video": "v015",
     "slug": "mosias-14",
     "tema": "O desprezado que carregava a dor de todo mundo",
+    "nota": {
+     "origem": "Mosias 14",
+     "forma": "contradição em uma linha",
+     "gancho": "versículos 3 e 4 (escondemos dele o rosto; tomou sobre si nossas dores)",
+     "fecho": "versículos 3, 4 e 6 (desprezado, não fizemos caso dele; carregou nossos pesares, as iniquidades de todos nós)"
+    },
     "fonte": "https://www.churchofjesuschrist.org/study/scriptures/bofm/mosiah/14?lang=por",
     "etapas": {
      "tema": "definido",
@@ -449,6 +539,12 @@
     "video": "v016",
     "slug": "mosias-15",
     "tema": "O Deus que ia descer e ser rejeitado pelo próprio povo",
+    "nota": {
+     "origem": "Mosias 15",
+     "forma": "contradição em uma linha",
+     "gancho": "versículos 1 e 5 (o próprio Deus descerá; rejeitado por seu povo)",
+     "fecho": "versículos 8 e 11 (rompe as ligaduras da morte; quem acreditou é a sua semente)"
+    },
     "fonte": "https://www.churchofjesuschrist.org/study/scriptures/bofm/mosiah/15?lang=por",
     "etapas": {
      "tema": "definido",
@@ -462,6 +558,12 @@
     "video": "v017",
     "slug": "mosias-16",
     "tema": "Por que a morte perdeu o ferrão",
+    "nota": {
+     "origem": "Mosias 16",
+     "forma": "\"por que…\" com resposta não óbvia",
+     "gancho": "versículos 6 a 8 (coisas futuras ditas como se já tivessem acontecido; a sepultura não tem vitória)",
+     "fecho": "versículos 8 e 9 (há uma ressurreição, o aguilhão da morte é desfeito em Cristo, a luz sem fim)"
+    },
     "fonte": "https://www.churchofjesuschrist.org/study/scriptures/bofm/mosiah/16?lang=por",
     "etapas": {
      "tema": "definido",
@@ -475,6 +577,12 @@
     "video": "v018",
     "slug": "mosias-17",
     "tema": "Por que ele não voltou atrás nem pra salvar a vida",
+    "nota": {
+     "origem": "Mosias 17",
+     "forma": "\"por que…\" com resposta não óbvia",
+     "gancho": "versículos 8 a 10 (será morto, salvo se se retratar; ele diz que não se retrata)",
+     "fecho": "versículos 9 e 20 (as palavras são verdadeiras; selou a verdade delas com a morte)"
+    },
     "fonte": "https://www.churchofjesuschrist.org/study/scriptures/bofm/mosiah/17?lang=por",
     "etapas": {
      "tema": "definido",
@@ -488,6 +596,12 @@
     "video": "v019",
     "slug": "mosias-18",
     "tema": "O fugitivo do rei que fundou uma igreja escondido",
+    "nota": {
+     "origem": "Mosias 18",
+     "forma": "contradição em uma linha",
+     "gancho": "versículos 1, 5 e 17 (fugiu dos servos do rei; esconde-se no bosque das buscas do rei; são chamados Igreja de Cristo)",
+     "fecho": "versículos 17, 31, 34 e 35 (a Igreja; feito longe do conhecimento do rei; avisados, partem para o deserto)"
+    },
     "fonte": "https://www.churchofjesuschrist.org/study/scriptures/bofm/mosiah/18?lang=por",
     "etapas": {
      "tema": "definido",
@@ -501,6 +615,12 @@
     "video": "v020",
     "slug": "mosias-19",
     "tema": "O rei mandou abandonar as famílias… e muitos ficaram",
+    "nota": {
+     "origem": "Mosias 19",
+     "forma": "situação… virada",
+     "gancho": "versículos 11 e 12 (o rei ordena abandonar esposas e filhos; muitos não quiseram)",
+     "fecho": "versículos 15 e 20 (os lamanitas poupam a vida dos que ficaram; o rei morre no deserto)"
+    },
     "fonte": "https://www.churchofjesuschrist.org/study/scriptures/bofm/mosiah/19?lang=por",
     "etapas": {
      "tema": "definido",
@@ -514,6 +634,12 @@
     "video": "v021",
     "slug": "mosias-20",
     "tema": "O rei que atacou o povo errado… e acabou pedindo por ele",
+    "nota": {
+     "origem": "Mosias 20",
+     "forma": "situação… virada",
+     "gancho": "versículos 5 a 7, 12 e 25 (pensaram que fora o povo de Lími; o rei ferido; o rei intercede pelo povo de Lími)",
+     "fecho": "versículos 6 e 25 (o engano sobre quem levou as filhas; o rei dos lamanitas intercede)"
+    },
     "fonte": "https://www.churchofjesuschrist.org/study/scriptures/bofm/mosiah/20?lang=por",
     "etapas": {
      "tema": "definido",
@@ -527,6 +653,12 @@
     "video": "v022",
     "slug": "mosias-21",
     "tema": "Perderam três guerras… e o alívio veio de outro jeito",
+    "nota": {
+     "origem": "Mosias 21",
+     "forma": "situação… virada",
+     "gancho": "versículos 8, 11, 12 e 15 (três derrotas; depois a carga começa a ser aliviada)",
+     "fecho": "versículos 13 a 15 (humilham-se, clamam a Deus, e o Senhor abranda o coração dos lamanitas)"
+    },
     "fonte": "https://www.churchofjesuschrist.org/study/scriptures/bofm/mosiah/21?lang=por",
     "etapas": {
      "tema": "definido",
@@ -540,6 +672,12 @@
     "video": "v023",
     "slug": "mosias-22",
     "tema": "Os guardas beberam… e o povo inteiro fugiu",
+    "nota": {
+     "origem": "Mosias 22",
+     "forma": "situação… virada",
+     "gancho": "versículos 2 e 11 (impossível lutar; partem durante a noite)",
+     "fecho": "versículos 6, 7 e 10 (a passagem nos fundos e o vinho de presente)"
+    },
     "fonte": "https://www.churchofjesuschrist.org/study/scriptures/bofm/mosiah/22?lang=por",
     "etapas": {
      "tema": "definido",
@@ -553,6 +691,12 @@
     "video": "v024",
     "slug": "mosias-23",
     "tema": "Alma recusou ser rei… e a terra ganhou um rei mesmo assim",
+    "nota": {
+     "origem": "Mosias 23",
+     "forma": "situação… virada",
+     "gancho": "versículos 6 e 7 (o povo deseja que Alma seja rei; ele diz que não é aconselhável ter rei)",
+     "fecho": "versículos 7 e 39 (Alma recusa; o rei dos lamanitas permite que Amulon seja rei na terra de Helã)"
+    },
     "fonte": "https://www.churchofjesuschrist.org/study/scriptures/bofm/mosiah/23?lang=por",
     "etapas": {
      "tema": "definido",
@@ -566,6 +710,12 @@
     "video": "v025",
     "slug": "mosias-24",
     "tema": "Proibidos de orar… e oraram mesmo assim",
+    "nota": {
+     "origem": "Mosias 24",
+     "forma": "situação… virada",
+     "gancho": "versículos 11 e 12 (quem fosse encontrado clamando a Deus seria morto; eles não levantam a voz, abrem o coração)",
+     "fecho": "versículos 12 e 13 (Deus conhecia os pensamentos deles, e a voz do Senhor respondeu)"
+    },
     "fonte": "https://www.churchofjesuschrist.org/study/scriptures/bofm/mosiah/24?lang=por",
     "etapas": {
      "tema": "definido",
@@ -579,6 +729,12 @@
     "video": "v026",
     "slug": "mosias-25",
     "tema": "As sete igrejas que eram uma só",
+    "nota": {
+     "origem": "Mosias 25",
+     "forma": "contradição em uma linha",
+     "gancho": "versículos 22 e 23 (muitas igrejas, todas uma só; eram sete na terra de Zaraenla)",
+     "fecho": "versículo 22 (em nenhuma delas se pregava outra coisa além de arrependimento e fé em Deus)"
+    },
     "fonte": "https://www.churchofjesuschrist.org/study/scriptures/bofm/mosiah/25?lang=por",
     "etapas": {
      "tema": "definido",
@@ -592,6 +748,12 @@
     "video": "v027",
     "slug": "mosias-26",
     "tema": "O rei que não quis julgar",
+    "nota": {
+     "origem": "Mosias 26",
+     "forma": "contradição em uma linha",
+     "gancho": "versículos 10 a 12 (Alma leva os acusados ao rei; Mosias diz que não os julgará e os entrega a Alma)",
+     "fecho": "versículos 29, 30 e 34 (perdoar quem confessa e se arrepende, tantas vezes quantas se arrepender; Alma julga pela palavra do Senhor)"
+    },
     "fonte": "https://www.churchofjesuschrist.org/study/scriptures/bofm/mosiah/26?lang=por",
     "etapas": {
      "tema": "definido",
@@ -605,6 +767,12 @@
     "video": "v028",
     "slug": "mosias-27",
     "tema": "Por que o pai se alegrou ao ver o filho mudo",
+    "nota": {
+     "origem": "Mosias 27",
+     "forma": "\"por que…\" com resposta não óbvia",
+     "gancho": "versículos 19 e 20 (Alma fica mudo e sem forças, é carregado até o pai; o pai se regozija)",
+     "fecho": "versículos 14 e 20 (o pai orava com muita fé pelo filho; sabia que era o poder de Deus)"
+    },
     "fonte": "https://www.churchofjesuschrist.org/study/scriptures/bofm/mosiah/27?lang=por",
     "etapas": {
      "tema": "definido",
@@ -618,6 +786,12 @@
     "video": "v029",
     "slug": "mosias-28",
     "tema": "O trono que nenhum filho quis",
+    "nota": {
+     "origem": "Mosias 28",
+     "forma": "\"ninguém\", \"nenhum\", \"impossível\"",
+     "gancho": "versículo 10 (o rei não tinha a quem deixar o reino; nenhum dos filhos queria aceitá-lo)",
+     "fecho": "versículos 1, 5 e 10 (os filhos pedem licença para pregar aos lamanitas; nenhum aceita o reino)"
+    },
     "fonte": "https://www.churchofjesuschrist.org/study/scriptures/bofm/mosiah/28?lang=por",
     "etapas": {
      "tema": "definido",
@@ -631,6 +805,12 @@
     "video": "v030",
     "slug": "mosias-29",
     "tema": "O rei que acabou com os reis",
+    "nota": {
+     "origem": "Mosias 29",
+     "forma": "contradição em uma linha",
+     "gancho": "versículos 2, 30 e 37 (o povo pede Aarão como rei; Mosias ordena que não tenham rei; o povo se convence)",
+     "fecho": "versículos 25, 41 e 47 (juízes escolhidos pela voz do povo; termina o reinado dos reis)"
+    },
     "fonte": "https://www.churchofjesuschrist.org/study/scriptures/bofm/mosiah/29?lang=por",
     "etapas": {
      "tema": "definido",
@@ -655,5 +835,5 @@
  },
  "anteriores": [],
  "fonte": "copia",
- "geradoEm": "2026-12-23T21:25:46.363Z"
+ "geradoEm": "2026-12-24T17:32:18.905Z"
 }
