@@ -3,6 +3,18 @@
 Uma seção por versão, a mais nova em cima, em linguagem de quem usa. A versão de cima é a `versao` do módulo no
 `modulos.json` (o `ferramentas/checar.sh` confere).
 
+## 0.30.0
+
+- **Abrir temas.** O cartão "Tema" do painel ganhou o botão **Abrir temas**: ele abre uma tela só dos temas, história
+  por história, com o tema escolhido, o capítulo de onde ele vem, a forma, o gancho e o fecho (as linhas da nota do
+  tema), o link do texto completo e o botão de criar ou de trocar. As histórias que ainda esperam o tema vêm com a
+  borda dourada.
+- **No app, a tela abre numa aba nova**, ao lado do painel ("Temas · Estúdio Flovatar"), e clicar nessa aba copia o
+  ID dela. Em app mais antigo (ou no navegador) a tela abre na mesma aba, com um "Voltar ao painel" no topo.
+- As linhas da nota (capítulo, forma, gancho e fecho) passam a ir na cópia do andamento: numa máquina que só vê a
+  cópia, elas aparecem depois que o computador da série atualizar o motor e publicar o andamento de novo; até lá a
+  tela mostra o título de cada tema.
+
 ## 0.29.1
 
 - **A aprovação aparece segundos depois de a conversa concluir.** Na página que só vê a cópia do andamento (o app), a

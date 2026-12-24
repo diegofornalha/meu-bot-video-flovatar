@@ -101,7 +101,7 @@ async function comEstudio(opcoes, f) {
   const base = `http://127.0.0.1:${porta}`;
   try {
     for (let i = 0; i < 50; i++) { try { await fetch(`${base}/api/saude`); break; } catch { await new Promise(r => setTimeout(r, 100)); } }
-    await f(async (rota, corpo) => { const r = await fetch(base + rota, corpo === undefined ? {} : { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(corpo) }); return [r.status, await r.json()]; });
+    await f(async (rota, corpo) => { const r = await fetch(base + rota, corpo === undefined ? {} : { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(corpo) }); return [r.status, await r.json()]; }, base);
   } finally { filho.kill(); fs.rmSync(tmp, { recursive: true, force: true }); }
 }
 
@@ -251,6 +251,11 @@ test('a primeira etapa, o tema: sai da nota do capítulo no motor dos roteiros, 
     assert.equal(hist().v003.fonte, undefined, 'livro sem endereço não ganha link');
     fs.writeFileSync(path.join(trab, 'serie.json'), JSON.stringify({ fontes: { mosias: 'javascript:alert(1)//{cap}' } })); assert.equal(hist().v004.fonte, undefined, 'só https vira link');
     const c = exportar(d).conteudo; assert.deepEqual(c.tema, { definido: 4, criar: 1 }, 'a cópia leva a contagem da etapa'); assert.equal(c.historias[3].tema, 'Por que um anjo acordou o rei');
+    // a tela dos temas mostra a nota inteira: o capítulo (o rótulo do fim do título), a forma, o gancho e o fecho
+    assert.deepEqual(hist().v004.nota, { origem: 'Mosias 3', forma: 'por que', gancho: 'versículo 2', fecho: 'versículo 3' }); assert.deepEqual(c.historias[3].nota, hist().v004.nota, 'a cópia leva a nota');
+    assert.equal(hist().v001.nota, undefined, 'sem a nota, nada'); assert.equal(hist().v005.nota, undefined);
+    fs.writeFileSync(path.join(trab, 'notas', '004.md'), 'título: Só o título\n'); assert.equal(hist().v004.tema, 'Só o título'); assert.equal(hist().v004.nota, undefined, 'nota só com o título: não há o que detalhar');
+    fs.writeFileSync(path.join(trab, 'notas', '004.md'), `título: Um título | Mosias 3\ngancho: ${'g'.repeat(900)}\n`); assert.equal(hist().v004.nota.gancho.length, 400, 'linha comprida é cortada'); assert.equal(hist().v004.nota.forma, undefined);
   } finally { fs.rmSync(d, { recursive: true, force: true }); }
 });
 
@@ -300,4 +305,14 @@ test('um por vez: o Gerar põe o rascunho do roteiro em entregas/1-textos, e o p
       const [st2, e] = await pede('/api/texto/gerar', { video: 'v003' }); assert.equal(st2, 409); assert.match(e.erro, /já está em/);
     });
   } finally { fs.rmSync(d, { recursive: true, force: true }); }
+});
+
+test('a tela dos temas: /temas é a mesma página do Estúdio, e outro caminho não existe', async () => {
+  await comEstudio({ SERIE_DIR: path.join(os.tmpdir(), 'nao-existe-serie-xyz') }, async (pede, base) => {
+    const inicio = await fetch(`${base}/`), temas = await fetch(`${base}/temas`);
+    assert.equal(temas.status, 200); assert.match(temas.headers.get('content-type') || '', /text\/html/); assert.equal(await temas.text(), await inicio.text(), 'a mesma página: o app.js vê o endereço');
+    assert.match(temas.headers.get('content-security-policy') || '', /default-src 'none'/, 'com a mesma política da página');
+    for (const rota of ['/temas/', '/temas/x', '/outra', '/Temas']) assert.equal((await fetch(base + rota)).status, 404, rota);
+    const [, s] = await pede('/api/serie'); const tema = s.perfil.etapas.find(e => e.k === 'tema'); assert.equal(tema.tela, 'temas'); assert.equal(tema.abrir, 'Abrir temas');
+  });
 });

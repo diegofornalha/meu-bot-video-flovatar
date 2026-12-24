@@ -2,6 +2,14 @@ import { preencher, valoresDoPedido, acaoDe } from './preencher.js';
 // A página do Estúdio: um cartão por vídeo, com o que a pessoa decide em cada etapa (planos, folha de teste) e o andamento.
 // Só DOM e textContent (nada vindo do servidor vira HTML). Atualiza a cada 3 s sem apagar o que a pessoa está digitando.
 const $ = s => document.querySelector(s);
+// A tela: o painel inteiro (/) ou o detalhe de uma etapa (/temas), que o botão do cartão dela abre. O app que abre abas diz isso
+// no user-agent (MeuBotAbas/1): ali a tela abre numa aba nova, ao lado do painel, pela ação "aba" (a ponte /__meu-bot/acao). Sem a
+// marca (app antigo, ou o navegador), ela abre nesta mesma aba, com um "voltar ao painel" no topo.
+const TELAS = { temas: { caminho: '/temas', titulo: 'Temas' } };
+const TELA = Object.keys(TELAS).find(k => TELAS[k].caminho === location.pathname) || null;
+const COM_ABAS = /\bMeuBotAbas\/\d/.test(navigator.userAgent);
+const abrirTela = k => { const t = TELAS[k]; if (!t) return; if (COM_ABAS) window.open(`/__meu-bot/acao?acao=aba&caminho=${encodeURIComponent(t.caminho)}&titulo=${encodeURIComponent(t.titulo)}`); else location.assign(t.caminho); };
+const botaoTela = e => el('button', { class: 'leve', title: COM_ABAS ? 'Abre numa aba nova, história por história' : 'Abre história por história', on: { click: () => abrirTela(e.tela) } }, e.abrir);
 const el = (tag, props = {}, ...filhos) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(props)) { if (k === 'on') for (const [ev, f] of Object.entries(v)) e.addEventListener(ev, f); else if (k === 'class') e.className = v; else e[k] = v; } for (const f of filhos.flat()) if (f !== null && f !== undefined && f !== false) e.append(f instanceof Node ? f : String(f)); return e; };
 const api = async (rota, metodo = 'GET', corpo, bruto = false) => {
   const r = await fetch(rota, { method: metodo, headers: bruto ? {} : { 'content-type': 'application/json' }, body: corpo === undefined ? undefined : bruto ? corpo : JSON.stringify(corpo) });
@@ -60,7 +68,7 @@ let assinatura = '';
 async function atualizar() {
   let e; try { e = await api('/api/estado'); } catch (err) { $('#ferramentas').textContent = `sem conexão com o Estúdio (${err.message})`; return; }
   // "Vídeo novo" desligado nas opções: a página é só o andamento da série (somem o formulário, os projetos e as ferramentas do Estúdio)
-  const novo = e.opcoes?.VIDEO_NOVO === true; $('#novo').hidden = !novo; $('#projetos').hidden = !novo;
+  const novo = e.opcoes?.VIDEO_NOVO === true && !TELA; $('#novo').hidden = !novo; $('#projetos').hidden = !novo;
   const f = e.ferramentas; $('#ferramentas').textContent = novo ? `ffmpeg ${f.ffmpeg ? '✓' : '✗'} · Claude Code ${f.claude ? '✓' : '✗'} · lemo-opuscar ${f.lemo ? '✓' : '✗ (preparando ou faltando)'} · catálogo do Flovatar ${f.catalogo ? '✓' : `✗ (falta ${e.catalogo})`} · reconhecimento de fala ${f.voz ? '✓' : '✗ (envie o JSON de tempos)'} · revisões ${e.opcoes.REVISOES_MAX} · v${e.versao} · entregas em ${e.entregas}` : `v${e.versao}`;
   if (!novo) { assinatura = ''; $('#projetos').replaceChildren(); return; }
   const s = JSON.stringify(e.projetos); if (s === assinatura && document.activeElement && document.activeElement.closest('#projetos')) return; assinatura = s;
@@ -281,7 +289,7 @@ const etapasDoConteudo = (c, itens, det, P) => { limparPedidas(c);
       el('div', { class: 'etapa-conta' }, el('b', {}, feitos), ` de ${total}${porCap ? ` ${total === 1 ? 'capítulo' : 'capítulos'}` : ''}`),
       el('div', { class: `etapa-barra${total > 80 ? ' muitas' : ''}`, role: 'img', ariaLabel: `${e.nome}: ${feitos} de ${total}` }, cores(e.k, de).map(x => el('span', { class: `seg ${x}` }))),
       ls.length ? el('ul', { class: 'etapa-leg' }, ls.map(([cor, t]) => el('li', { class: cor }, cor === 'vez' ? `Sua vez: ${t}` : t))) : null,
-      e.pasta ? el('div', { class: 'etapa-pasta' }, botaoPasta(e.pasta, e.abrir)) : null); };
+      e.pasta ? el('div', { class: 'etapa-pasta' }, botaoPasta(e.pasta, e.abrir)) : e.tela && TELAS[e.tela] ? el('div', { class: 'etapa-pasta' }, botaoTela(e)) : null); };
   // uma célula: o que espera um clique vira botão (um por vez); etapa que ainda não chegou, um traço
   const celula = (e, x, valores, itemYt) => { const k = e.k, st = x.etapas[k], t = SITUACAO[k]?.[st], td = (...f) => el('td', { class: `c-${k}` }, el('span', { class: 'hist-rot' }, e.rotulo), ...f);
     // os versículos de uma parte: o bloco dela (verde depois da divisão aprovada); quem divide e aprova é a linha do capítulo
@@ -335,6 +343,21 @@ const etapasDoConteudo = (c, itens, det, P) => { limparPedidas(c);
       el('p', { class: 'sutil' }, 'O vídeo completo, na ordem em que os pedaços entram:'), el('ol', { class: 'final-ordem' }, ordem), resumo,
       botoes.length ? el('div', { class: 'final-botoes' }, botoes) : null,
       f.completo?.tempos?.length ? el('details', {}, el('summary', {}, 'Tempos para a descrição do YouTube'), el('pre', { class: 'final-tempos' }, f.completo.tempos.join('\n'))) : null); };
+  // A tela dos temas (/temas): cada história num bloco, com o tema escolhido e as linhas da nota dele (de que capítulo vem, a
+  // forma, o gancho e o fecho), o link do texto completo e o botão de criar ou de trocar. Uma coluna: cabe no celular.
+  if (TELA === 'temas') { const et = P.etapas.find(e => e.k === 'tema'); if (!et) return el('p', { class: 'sutil' }, 'Esta série não tem a etapa do tema.');
+    const total = c.historias.length, feitos = c.historias.filter(h => h.etapas.tema === 'definido').length;
+    const linha = (rot, t) => (t ? [el('dt', {}, rot), el('dd', {}, t)] : []);
+    const botao = (qual, rotulo, valores, classe) => { const a = acaoDe(et, qual); return a ? el('button', { class: classe, title: preencher(a.title, valoresDe(valores)), on: { click: executar(et, qual, valores) } }, rotulo) : null; };
+    const bloco = h => { const valores = valoresDaHistoria(h), def = h.etapas.tema === 'definido', n = h.nota || {};
+      return el('li', { class: `tema-bloco${def ? '' : ' falta'}` },
+        el('div', { class: 'tema-topo' }, el('span', { class: 'hist-v' }, h.video), el('b', {}, nome(h)), el('span', { class: `sit sit-${def ? 'pronto' : 'aprovar'}` }, def ? 'definido' : 'para criar')),
+        h.tema ? el('p', { class: 'tema-titulo' }, h.tema) : el('p', { class: 'sutil' }, def ? 'O tema desta história não ficou anotado: ela é de antes das notas.' : 'Ainda sem tema: ele sai do texto completo do capítulo.'),
+        h.tema && h.nota ? el('dl', { class: 'tema-nota' }, linha('capítulo', n.origem), linha('forma', n.forma), linha('gancho', n.gancho), linha('fecho', n.fecho)) : null,
+        el('div', { class: 'tema-pe' }, def ? botao('trocar', 'Trocar o tema', valores, 'leve') : botao('criar', 'Criar o tema', valores, 'gerar'), h.fonte ? el('a', { class: 'hist-fonte', href: h.fonte, target: '_blank', rel: 'noopener', title: 'Abre o texto completo do capítulo, de onde sai o tema' }, 'texto completo ↗') : null)); };
+    return el('section', { class: 'temas' },
+      el('p', {}, el('b', {}, `${feitos} de ${total} ${total === 1 ? 'história' : 'histórias'} com tema`), total - feitos ? ` · ${total - feitos} para criar` : ''),
+      el('p', { class: 'sutil' }, et.oque), textoRecado, el('ol', { class: 'temas-lista' }, c.historias.map(bloco))); }
   // debaixo do capítulo, as partes na ordem do vídeo: a recapitulação (a parte 0) vem primeiro, mesmo com o número de narração maior
   const soltas = c.historias.filter(h => !h.capitulo || !caps.some(x => x.id === h.capitulo));
   const linhas = caps.length ? [...caps.flatMap(x => [linhaDoCapitulo(x), ...c.historias.filter(h => h.capitulo === x.id).sort((p, q) => (q.recap ? 1 : 0) - (p.recap ? 1 : 0)).map(linhaDaHistoria)]), ...soltas.map(linhaDaHistoria)] : c.historias.map(linhaDaHistoria);
@@ -343,13 +366,13 @@ const etapasDoConteudo = (c, itens, det, P) => { limparPedidas(c);
     caps.map(finalizacao));
 };
 async function atualizarSerie(agora = false) {
-  const topo = (n = null) => el('div', { class: 'serie-topo' }, n ? tituloDaRodada(n) : el('h2', {}, 'Andamento da série'), serieBotao, serieHora);
+  const topo = (n = null) => el('div', { class: 'serie-topo' }, TELA ? el('h2', {}, `${TELAS[TELA].titulo}${n ? ` · ${nomeDaRodada(serieVista, n)}` : ''}`) : n ? tituloDaRodada(n) : el('h2', {}, 'Andamento da série'), serieBotao, serieHora);
   let s; try { s = await api(agora === true ? '/api/serie?agora=1' : '/api/serie'); } catch (err) { serieAssin = ''; serieHora.textContent = ''; $('#serie').replaceChildren(topo(), el('p', { class: 'erro' }, err.message)); return; }
   if (nomeandoRodada) return;
   serieHora.textContent = s.ok ? `${s.fonte === 'copia' && s.geradoEm ? `dados das ${hora(s.geradoEm)} · ` : ''}conferido às ${hora(Date.now())}` : '';
   serieVista = s;
   // o nome da página é o do perfil da série (curtos, verticais; ou longos, horizontais)
-  if (s.perfil) { $('#titulo-pagina').textContent = s.perfil.titulo; $('#marca-pagina').textContent = s.perfil.marca; document.title = `${s.perfil.titulo} ${s.perfil.marca}`; }
+  if (s.perfil) { $('#titulo-pagina').textContent = s.perfil.titulo; $('#marca-pagina').textContent = s.perfil.marca; document.title = `${TELA ? `${TELAS[TELA].titulo} · ` : ''}${s.perfil.titulo} ${s.perfil.marca}`; }
   const a = JSON.stringify(s); if (a === serieAssin) return; serieAssin = a;
   // cópia publicada por um motor de antes das rodadas: é a rodada 1, e "completa" sai dos números
   const rd = s.ok ? s.rodada || { numero: 1, pendencias: s.resumo.total > 0 && s.resumo.feitos === s.resumo.total && s.resumo.youtube?.faltam === 0 ? [] : ['?'] } : null;
@@ -357,6 +380,9 @@ async function atualizarSerie(agora = false) {
   if (!s.ok) return $('#serie').replaceChildren(h, el('p', { class: 'sutil' }, `${s.erro}. Mude a pasta em “Pasta da série” nas opções do módulo.`));
   const r = s.resumo, aberto = $('#serie details[open]') ? new Set([...document.querySelectorAll('#serie details[open]')].map(d => d.dataset.k)) : new Set();
   const det = (k, resumo, ...corpo) => { const d = el('details', { open: aberto.has(k) }, el('summary', {}, resumo), ...corpo); d.dataset.k = k; return d; };
+  // a tela de uma etapa (/temas): só ela, sem o resto do painel; fora do app que abre abas, com o caminho de volta
+  if (TELA) return $('#serie').replaceChildren(...[h, COM_ABAS ? null : el('p', {}, el('a', { href: '/' }, '← Voltar ao painel')),
+    s.conteudo?.historias?.length ? etapasDoConteudo(s.conteudo, s.itens, det, s.perfil) : el('p', { class: 'sutil' }, 'Esta rodada ainda não tem histórias.')].filter(Boolean));
   const num = (n, rot, cls) => el('div', { class: `num ${cls}` }, el('b', {}, n), el('span', {}, rot));
   const quadros = itens => el('div', { class: 'grade' }, itens.map(i => el('span', { class: `vid ${i.estado}${i.youtube ? ` yt-${i.youtube.estado}` : ''}`, title: `${i.video} · áudio ${i.audio} ${i.slug} · ${ESTADOS[i.estado]}${i.titulo ? ` · ${i.titulo}` : ''}${i.historia ? ` · ${i.historia}` : ''}${i.youtube ? ` · YouTube: ${i.youtube.estado} ${quando(i.youtube.quando)}${i.youtube.historico?.length ? ` (antes: ${i.youtube.historico.map(h => `${h.estado} ${quando(h.quando)}`).join('; ')})` : ''}` : ''}` }, i.video.slice(1))));
   // em produção (ou na fila) só com o mp3 do texto atual; sem ele, o vídeo aparece como "texto gerado, sem mp3", mesmo que alguém já tenha marcado uma etapa;

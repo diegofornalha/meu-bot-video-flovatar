@@ -11,7 +11,7 @@ import { argsDoAgente } from './estudio/prompts.mjs';
 import { catalogoCaminho } from './tools/comum.mjs';
 import { lista } from './tools/montar.mjs';
 import { lerSerie, apagarRodada, gerarTexto, aprovarAudio, audioParaOuvir, aprovarCompleto, PASTAS, novaRodada, urlDaCopia, copiaNoGit, shaDoRamo } from './serie.mjs';
-import { lerPerfil } from './perfil.mjs';
+import { lerPerfil, TELAS } from './perfil.mjs';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url)), UI = path.join(AQUI, 'ui');
 const PORTA = Number(process.env.PORTA || 8884);
@@ -287,7 +287,8 @@ export const servidor = http.createServer(async (req, res) => {
     }
     const a = /^\/projetos\/([\w-]+)\/((?:revisao-\d{1,2}\/)?[\w.-]+\.(?:jpg|mp4|mp3))$/.exec(rota);
     if (a && idOk(a[1]) && !a[2].includes('..')) return arquivo(req, res, E.pasta(a[1], a[2]), u.searchParams.has('baixar') ? { 'content-disposition': `attachment; filename="${a[1]}-${path.basename(a[2])}"` } : {});
-    const nome = rota === '/' ? 'index.html' : rota.slice(1);
+    // as telas de detalhe (/temas) são a mesma página: o app.js vê o endereço e desenha só a etapa
+    const nome = rota === '/' || TELAS.some(t => rota === `/${t}`) ? 'index.html' : rota.slice(1);
     if (/^[a-z0-9-]+\.(html|js|css|svg)$/.test(nome)) return arquivo(req, res, path.join(UI, nome), { 'content-security-policy': CSP, 'referrer-policy': 'no-referrer' });
     return json(res, 404, { erro: 'não existe' });
   } catch (e) { log('ERRO', rota, e.message); return json(res, 500, { erro: e.message }); }

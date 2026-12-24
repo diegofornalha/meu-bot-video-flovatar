@@ -18,6 +18,9 @@ const AQUI = path.dirname(fileURLToPath(import.meta.url));
 /** Os tipos de etapa que o motor sabe ler. Por história (ou parte): tema, versiculos, texto, audio, video, short. Por capítulo: juntar, publicar. */
 export const TIPOS = ['tema', 'versiculos', 'texto', 'audio', 'video', 'short', 'juntar', 'publicar'];
 export const POR_CAPITULO = ['juntar', 'publicar'];
+/** As telas de detalhe que a página tem (ui/app.js): a etapa que diz "tela" ganha no cartão o botão que abre a tela dela
+ *  (o rótulo é o "abrir"), numa aba nova do app. O endereço é o nome: /temas. */
+export const TELAS = ['temas'];
 /** As vinhetas que uma série pode ter: vídeos prontos, guardados na pasta da série (nunca no repositório), que entram em todo vídeo.
  *  fecho: no fim de cada vídeo (tools/render.sh). abertura: no começo do vídeo juntado (o juntar dos vídeos longos). */
 export const VINHETAS = ['abertura', 'fecho'];
@@ -54,6 +57,11 @@ export function conferirPerfil(p) {
     if (vistos.has(e.k)) throw new Error(`perfil: a etapa "${e.k}" aparece duas vezes`); vistos.add(e.k);
     for (const k of ['nome', 'rotulo', 'motor', 'oque']) texto(e[k], 160, `"${k}" da etapa ${e.k}`);
     if (e.pasta !== undefined) { texto(e.pasta, 20, `"pasta" da etapa ${e.k}`); texto(e.abrir, 40, `"abrir" da etapa ${e.k}`); }
+    if (e.tela !== undefined) {
+      if (!TELAS.includes(e.tela)) throw new Error(`perfil: não existe a tela "${String(e.tela).slice(0, 30)}" (há: ${TELAS.join(', ')})`);
+      if (e.pasta !== undefined) throw new Error(`perfil: a etapa ${e.k} tem "pasta" e "tela", e o cartão só tem um botão`);
+      texto(e.abrir, 40, `"abrir" da etapa ${e.k}`);
+    }
     for (const [nome, a] of Object.entries(e.acoes || {})) {
       const inteira = a.herda ? { ...e.acoes[a.herda], ...a } : a;
       if (a.herda && !e.acoes[a.herda]) throw new Error(`perfil: a ação "${nome}" da etapa ${e.k} herda de "${a.herda}", que não existe`);

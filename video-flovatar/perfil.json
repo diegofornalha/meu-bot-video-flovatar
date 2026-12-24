@@ -24,6 +24,8 @@
       "rotulo": "tema",
       "motor": "fonte: o texto do capítulo",
       "oque": "O capítulo vira o tema da história. Quem escolhe é você.",
+      "tela": "temas",
+      "abrir": "Abrir temas",
       "acoes": {
         "criar": {
           "botao": "Criar",
