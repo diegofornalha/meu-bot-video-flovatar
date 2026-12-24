@@ -613,6 +613,11 @@ export function lerConteudo(dir, motor, rodada, itens, { perfil = lerPerfil(), p
   // completo do capítulo, e o link desse texto sai do serie.json dos roteiros ("fontes": por livro, o endereço https com {cap})
   const serieJson = lerJson(path.join(trabalho, 'serie.json')), fontes = serieJson.fontes || {};
   const temaDe = n => { const m = /^\s*t[ií]tulo\s*:\s*(.+)$/im.exec(ler(path.join(trabalho, 'notas', `${String(n).padStart(3, '0')}.md`), 2000) || ''), t = m ? limpar(m[1].split('|')[0]).trim().slice(0, 140) : ''; return t || null; };
+  // as outras linhas da nota (de que capítulo vem, a forma, o gancho e o fecho): a tela dos temas mostra o tema inteiro
+  const linhaDaNota = (t, re, max) => { const m = re.exec(t); return m ? limpar(m[1]).trim().slice(0, max) : ''; };
+  const notaDe = n => { const t = ler(path.join(trabalho, 'notas', `${String(n).padStart(3, '0')}.md`), 2000) || '';
+    const o = Object.entries({ origem: linhaDaNota(t, /^\s*t[ií]tulo\s*:[^|\n]*\|\s*(.+)$/im, 60), forma: linhaDaNota(t, /^\s*forma\s*:\s*(.+)$/im, 200), gancho: linhaDaNota(t, /^\s*gancho\s*:\s*(.+)$/im, 400), fecho: linhaDaNota(t, /^\s*fecho\s*:\s*(.+)$/im, 400) }).filter(([, v]) => v);
+    return o.length ? Object.fromEntries(o) : null; };
   const fonteDe = slug => { const m = /^(.+?)-(\d{2})(?:-|$)/.exec(slug || ''), u = m ? fontes[m[1]] : null; return typeof u === 'string' && /^https:\/\/[^\s"'<>\\]+$/.test(u) && u.includes('{cap}') ? u.replace('{cap}', String(Number(m[2]))) : null; };
   const historias = [...new Set([...porAudio.keys(), ...emUso.keys(), ...rascunhos.keys(), ...novos.keys(), ...porParte.keys()])].sort((a, b) => a - b).map(n => {
     const i = porAudio.get(n), novo = novos.get(n), atual = emUso.get(n), e = estado[String(n).padStart(3, '0')], adotado = !!novo && novo.texto === atual?.texto;
@@ -620,7 +625,7 @@ export function lerConteudo(dir, motor, rodada, itens, { perfil = lerPerfil(), p
     const pb = porParte.get(n), versiculos = pb ? (pb.cap.aprovado ? 'definido' : 'aprovar') : 'falta';
     const texto = novo ? 'gerado' : longo && versiculos !== 'definido' ? 'espera' : 'gerar';
     // história que já tem texto gerado ou narração tinha tema, mesmo sem a nota: só espera o tema quem ainda não saiu do zero
-    const titulo = ks.includes('tema') ? temaDe(n) : null, tema = titulo || novo || i ? 'definido' : 'criar', fonte = fonteDe(novo?.slug ?? rascunhos.get(n)?.slug ?? atual?.slug ?? i?.slug ?? pb?.b.slug);
+    const titulo = ks.includes('tema') ? temaDe(n) : null, nota = titulo ? notaDe(n) : null, tema = titulo || novo || i ? 'definido' : 'criar', fonte = fonteDe(novo?.slug ?? rascunhos.get(n)?.slug ?? atual?.slug ?? i?.slug ?? pb?.b.slug);
     // a narração que existe é a do texto que vale agora? Pelas palavras que ela fala; sem o _timestamps.json, pelo roteiro em uso
     const mp3 = i ? audioDe(motor, n) : null, faladas = mp3 ? faladasDe(mp3) : null;
     const doTexto = !!mp3 && (novo && faladas ? narra(novo.texto, faladas) : !novo || adotado);
@@ -634,7 +639,7 @@ export function lerConteudo(dir, motor, rodada, itens, { perfil = lerPerfil(), p
     const y = i?.youtube && i.youtube.estado !== 'removido' ? i.youtube.estado : null, short = y || (feito === 'pronto' ? 'agendar' : 'espera');
     // o nome só vai aqui quando a história ainda não tem narração: nas outras ele já está em `itens`
     const todas = { tema, versiculos, texto, audio, video, short };
-    return { video: vDe(n), ...(i ? {} : { slug: novo?.slug ?? rascunhos.get(n)?.slug ?? atual?.slug ?? pb.b.slug }), ...(titulo ? { tema: titulo } : {}), ...(fonte ? { fonte } : {}), ...(mp3 && audio === 'aprovar' ? { mp3: path.basename(mp3) } : {}),
+    return { video: vDe(n), ...(i ? {} : { slug: novo?.slug ?? rascunhos.get(n)?.slug ?? atual?.slug ?? pb.b.slug }), ...(titulo ? { tema: titulo } : {}), ...(nota ? { nota } : {}), ...(fonte ? { fonte } : {}), ...(mp3 && audio === 'aprovar' ? { mp3: path.basename(mp3) } : {}),
       ...(pb ? { capitulo: pb.cap.id, parte: pb.b.parte, ...(pb.b.recap ? { recap: true, resume: pb.b.fonte } : { versos: [pb.b.de, pb.b.ate] }), ...(pb.b.titulo ? { titulo: pb.b.titulo } : {}) } : {}), etapas: Object.fromEntries(daParte.map(k => [k, todas[k]])) };
   });
   const conta = (k, de = historias) => de.reduce((o, h) => { o[h.etapas[k]] = (o[h.etapas[k]] || 0) + 1; return o; }, {});

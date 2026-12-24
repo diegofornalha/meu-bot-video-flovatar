@@ -6,7 +6,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { PERFIL_BASE, juntarPerfil, lerPerfil, preencher, valoresDoPedido, acaoDe } from '../video-flovatar/perfil.mjs';
+import { fileURLToPath } from 'node:url';
+import { PERFIL_BASE, TELAS, conferirPerfil, juntarPerfil, lerPerfil, preencher, valoresDoPedido, acaoDe } from '../video-flovatar/perfil.mjs';
 import { lerSerie, lerConteudo, conferirBlocos, lerBlocos, aprovarBlocos, marcarCompleto, aprovarCompleto, marcarPostado, lerPostados, pastaDoVideo, pastaDoCompleto, parteDe, exportar } from '../video-flovatar/serie.mjs';
 import { tmp, copiarLeitor } from './ajuda.mjs';
 
@@ -179,4 +180,23 @@ test('série dos vídeos longos: versículos → texto → áudio → vídeo por
     // a mesma pasta lida com o perfil dos curtos não tem capítulos nem etapas de capítulo: nada muda para a série curta
     const curto = lerConteudo(d, motor, { deAudio: 1 }, s.itens); assert.equal(curto.capitulos, undefined); assert.deepEqual(Object.keys(curto.historias[0].etapas), ['tema', 'texto', 'audio', 'video', 'short']);
   } finally { fs.rmSync(d, { recursive: true, force: true }); }
+});
+
+test('perfil: a etapa do tema abre a tela dos temas; tela que não existe, ou junto de uma pasta, é recusada', () => {
+  const tema = PERFIL_BASE.etapas.find(e => e.k === 'tema'); assert.equal(tema.tela, 'temas'); assert.equal(tema.abrir, 'Abrir temas'); assert.ok(TELAS.includes('temas'));
+  const com = troca => conferirPerfil({ ...PERFIL_BASE, etapas: PERFIL_BASE.etapas.map(e => (e.k === 'tema' ? { ...e, ...troca } : e)) });
+  assert.throws(() => com({ tela: 'outra' }), /não existe a tela "outra" \(há: temas\)/);
+  assert.throws(() => com({ abrir: '' }), /"abrir" da etapa tema/);
+  assert.throws(() => com({ pasta: 'textos' }), /tem "pasta" e "tela"/);
+  // quem não tem tela continua como era
+  for (const e of PERFIL_BASE.etapas.filter(x => x.k !== 'tema')) assert.equal(e.tela, undefined);
+});
+
+test('página: o botão da tela abre uma aba nova no app que abre abas, e nesta mesma aba fora dele', () => {
+  const js = fs.readFileSync(fileURLToPath(new URL('../video-flovatar/ui/app.js', import.meta.url)), 'utf8');
+  assert.match(js, /const TELAS = \{ temas: \{ caminho: '\/temas', titulo: 'Temas' \} \};/, 'a tela e o endereço dela (o servidor responde em /<tela>)');
+  assert.match(js, /COM_ABAS = \/\\bMeuBotAbas\\\/\\d\/\.test\(navigator\.userAgent\)/, 'o app diz que abre abas pelo user-agent');
+  assert.match(js, /if \(COM_ABAS\) window\.open\(`\/__meu-bot\/acao\?acao=aba&caminho=\$\{encodeURIComponent\(t\.caminho\)\}&titulo=\$\{encodeURIComponent\(t\.titulo\)\}`\); else location\.assign\(t\.caminho\);/);
+  assert.match(js, /COM_ABAS \? null : el\('p', \{\}, el\('a', \{ href: '\/' \}, '← Voltar ao painel'\)\)/, 'fora do app que abre abas há o caminho de volta');
+  assert.match(js, /e\.tela && TELAS\[e\.tela\] \? el\('div', \{ class: 'etapa-pasta' \}, botaoTela\(e\)\)/, 'o cartão da etapa ganha o botão');
 });
